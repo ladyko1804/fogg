@@ -310,12 +310,14 @@ tr.tot td{color:#cfe3ff}
 
 .ibtn.addmark{position:absolute;right:10px;top:38px;z-index:2;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:800;line-height:1}
 
-.card{position:relative;padding-right:52px !important}
-.rightcol{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3}
-.rightcol .rc{width:28px;height:28px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-size:13px;font-weight:700;line-height:1}
-.rightcol .rc.danger{background:#3a1f22;border-color:#7a3439;color:#ffb4b4}
-.rightcol .rc[disabled]{opacity:.3}
+.card{position:relative;padding-right:56px !important}
+.rightcol{position:absolute;right:8px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:space-between;z-index:3}
+.rctop,.rcbot{display:flex;flex-direction:column;gap:6px}
+.rightcol .rc{width:32px;height:32px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1;cursor:pointer}
+.rightcol .rc.info{background:#2563c9;border:1px solid #2563c9;color:#ffffff}
+.rightcol .rc.plus{background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff}
+.rightcol .rc.trash{background:#39424d;border:1px solid #5a6673;color:#e3eaf2}
+.rightcol .rc.xdel{background:#3a1f22;border:1px solid #7a3439;color:#ffb4b4}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -341,7 +343,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v306 -->
+<!-- версия v307 -->
 </head>
 <body>
 <script>
@@ -1074,7 +1076,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="306";
+const APP_VER="307";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2476,12 +2478,14 @@ function _renderRoute(){
     const timLabel=p.kind==="km"?("ТИМ "+(p.tim||"КМ")):"ТИМ КСО";
     const rems=storeReminders(p.tt);
     el.innerHTML=`<div class="rightcol">
-        <button class="rc" data-info="${idx0(idxs)}" title="Информация о магазине">i</button>
-        <button class="rc" data-addmark="${rows[0].tt}" title="Добавить отметку: IR или инвент">+</button>
-        <button class="rc" data-up="${idx0(idxs)}" ${(pos===0||isDone||running)?"disabled":""}>↑</button>
-        <button class="rc" data-down="${idx0(idxs)}" ${(pos===groups.length-1||isDone||running)?"disabled":""}>↓</button>
-        <button class="rc danger" data-void="${idx0(idxs)}" title="Удалить визит — обнулить отметки">🗑</button>
-        <button class="rc danger" data-del="${idx0(idxs)}" title="Удалить точку из маршрута">✕</button>
+        <div class="rctop">
+          <button class="rc info" data-info="${idx0(idxs)}" title="Информация о магазине">i</button>
+          <button class="rc plus" data-addmark="${rows[0].tt}" title="Добавить отметку: IR или инвент">+</button>
+        </div>
+        <div class="rcbot">
+          <button class="rc trash" data-void="${idx0(idxs)}" title="Удалить визит — обнулить отметки">🗑</button>
+          <button class="rc xdel" data-del="${idx0(idxs)}" title="Удалить точку из маршрута">✕</button>
+        </div>
       </div><div class="row">
       <div class="num ${isDone?"done":(running?"run":(pos===curG?"cur":""))}">${isDone?"✓":pos+1}</div>
       <div style="flex:1;min-width:0">
