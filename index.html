@@ -111,7 +111,7 @@ header{display:block}
 header{position:relative}
 #mapwrap{position:fixed;inset:0;background:#0b0f14;z-index:70;display:none;flex-direction:column}
 #mapwrap.on{display:flex}
-#mapbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+#mapbar{display:flex;align-items:center;justify-content:flex-end;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
 .maprow2{flex-basis:100%;display:flex;gap:8px;margin-top:2px}
 #mapfilters{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 #mapfilters select{background:#12171d;color:#cfd8e3;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12.5px;max-width:40vw}
@@ -308,7 +308,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v293 -->
+<!-- версия v294 -->
 </head>
 <body>
 <script>
@@ -1041,7 +1041,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="293";
+const APP_VER="294";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2250,13 +2250,15 @@ function drawMap(){
   // конец маршрута — возврат домой
   if(ps.length){
     const last=ps[ps.length-1];
-    const startIsHome=true;
-    if(state.backHome!==false&&last.la!=null&&!startIsHome){
+    const startIsHome=st0&&Math.abs(st0.la-HOME.la)<0.0012&&Math.abs(st0.lo-HOME.lo)<0.0018;
+    const lastIsHome=Math.abs(last.la-HOME.la)<0.0012&&Math.abs(last.lo-HOME.lo)<0.0018;
+    if(state.backHome!==false&&last.la!=null&&!lastIsHome){
       L.polyline([[last.la,last.lo],[HOME.la,HOME.lo]],{color:"#000",weight:3,opacity:.75,dashArray:"7 7"}).addTo(mapObj);
-      const hh=`<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#2e7d32" stroke="#ffffff" stroke-width="3"/><path d="M9 14.5 L15 9.5 L21 14.5 L21 21 L9 21 Z" fill="#ffffff"/></svg>`;
-      L.marker([HOME.la,HOME.lo],{icon:L.divIcon({html:hh,className:"",iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:900})
-        .addTo(mapObj).bindPopup("<b>Дом</b><br>"+(HOME.addr||""));
-      if(st0) L.polyline([[last.la,last.lo],[HOME.la,HOME.lo]],{color:"transparent",weight:0}).addTo(mapObj);
+      if(!startIsHome){
+        const hh=`<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#2e7d32" stroke="#ffffff" stroke-width="3"/><path d="M9 14.5 L15 9.5 L21 14.5 L21 21 L9 21 Z" fill="#ffffff"/></svg>`;
+        L.marker([HOME.la,HOME.lo],{icon:L.divIcon({html:hh,className:"",iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:900})
+          .addTo(mapObj).bindPopup("<b>Дом</b><br>"+(HOME.addr||""));
+      }
     }
   }
   ps.forEach((p,i)=>{
