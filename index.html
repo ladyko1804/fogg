@@ -300,6 +300,9 @@ tr.tot td{color:#cfe3ff}
 .mbtn.yax{background:#7a1f24;border-color:#c0392b;color:#ffd9d6}
 .mbtn.nav{background:#123a63;border-color:#3f7fd0;color:#d6e8ff}
 #mapbar #map-close{background:#1b2836;border:1px solid #33465c;color:#c7d3e0;border-radius:10px;padding:8px 10px;font-size:12.5px}
+
+#toastbox{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(20px);background:#1d3350;color:#e6f0ff;border:1px solid #3f7fd0;border-radius:12px;padding:12px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:9500;max-width:88vw;text-align:center}
+#toastbox.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -325,7 +328,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v297 -->
+<!-- версия v299 -->
 </head>
 <body>
 <script>
@@ -1058,7 +1061,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="297";
+const APP_VER="299";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1560,8 +1563,9 @@ async function reorderDay(kind){
   state.keepTt=null;
   state.reorderTs=Date.now();
   state.reorderNext=out[0]&&out[0][0]?(out[0][0].net+" "+out[0][0].addr):"";
-  save(); renderRoute();
-  if(window.toastMsg)toastMsg((kind==="time"?"Пересобрал по времени работы":(kind==="near"?"Пересобрал от тебя по удалённости":"Пересобрал по важности"))+(m?" · по дорогам":" · по прямой"));
+  save(); renderRoute(); try{ if(mapObj)drawMap(); }catch(e){}
+  const names=out.slice(0,3).map(g=>g[0]?g[0].net:"").filter(Boolean).join(" → ");
+  toastMsg((kind==="time"?"По времени":(kind==="near"?"От тебя":"По важности"))+": "+names+(out.length>3?" …":"")+(m?"":" (по прямой)"));
 }
 function autoReorder(){
   const arr=pts(state.active);
@@ -2261,8 +2265,8 @@ function drawMap(){
         ps[idx].la=ps[idx].la+Math.sin(a)*R; ps[idx].lo=ps[idx].lo+Math.cos(a)*R;});
     });
   }
-  const st0=(state.start&&state.start.la!=null)?state.start
-    :((state.me&&state.me.la!=null)?{la:state.me.la,lo:state.me.lo,label:"где я"}:{la:HOME.la,lo:HOME.lo,label:"дом"});
+  const st0=(state.me&&state.me.la!=null)?{la:state.me.la,lo:state.me.lo,label:"где я"}
+    :((state.start&&state.start.la!=null)?state.start:{la:HOME.la,lo:HOME.lo,label:"дом"});
   const ll=(st0?[[st0.la,st0.lo]]:[]).concat(ps.map(p=>[p.la,p.lo]));
   if(ll.length>1) L.polyline(ll,{color:"#000",weight:3.5,opacity:.9}).addTo(mapObj);
   if(st0){
@@ -2884,6 +2888,14 @@ function openYandexNavi(){
   window.location.href=u;
   setTimeout(()=>{ try{ window.open("https://yandex.ru/maps/?rtext=~"+u.split("lat_to=")[1]," _blank") }catch(e){} },1200);
 }
+function toastMsg(text){
+  let el=document.getElementById("toastbox");
+  if(!el){ el=document.createElement("div"); el.id="toastbox"; document.body.appendChild(el); }
+  el.textContent=text; el.classList.add("on");
+  clearTimeout(window.__toastT);
+  window.__toastT=setTimeout(()=>el.classList.remove("on"),2800);
+}
+window.toastMsg=toastMsg;
 function openMenu(title, items){
   const w=document.createElement("div"); w.className="menuwrap on";
   w.innerHTML='<div class="menubox"><div class="menuhead"><b>'+title+'</b><span class="menux">✕</span></div>'+
