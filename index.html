@@ -308,7 +308,7 @@ tr.tot td{color:#cfe3ff}
 #mapbar #map-close{margin-left:auto;background:#a3262c !important;border:1px solid #c0392b !important;color:#ffe3e3 !important;font-weight:700}
 .chk.addir{border-style:dashed;color:#8fc0ff}
 
-.ibtn.addmark{top:34px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:800}
+.ibtn.addmark{position:absolute;right:10px;top:38px;z-index:2;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:800;line-height:1}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -334,7 +334,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v304 -->
+<!-- версия v305 -->
 </head>
 <body>
 <script>
@@ -1067,7 +1067,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="304";
+const APP_VER="305";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
