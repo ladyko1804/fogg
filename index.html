@@ -310,9 +310,11 @@ tr.tot td{color:#cfe3ff}
 
 .ibtn.addmark{position:absolute;right:10px;top:38px;z-index:2;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:800;line-height:1}
 
-.card{position:relative;padding-right:56px !important}
+.card{position:relative;padding-right:56px !important;padding-bottom:12px !important}
+.card .rptbtn{width:calc(100% - 44px) !important}
 .rightcol{position:absolute;right:8px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:space-between;z-index:3}
-.rctop,.rcbot{display:flex;flex-direction:column;gap:6px}
+.rctop{display:flex;flex-direction:column;gap:6px}
+.rcbot{display:flex;flex-direction:column;gap:12px}
 .rightcol .rc{width:32px;height:32px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1;cursor:pointer}
 .rightcol .rc.info{background:#2563c9;border:1px solid #2563c9;color:#ffffff}
 .rightcol .rc.plus{background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff}
@@ -343,7 +345,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v307 -->
+<!-- версия v308 -->
 </head>
 <body>
 <script>
@@ -1076,7 +1078,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="307";
+const APP_VER="308";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
