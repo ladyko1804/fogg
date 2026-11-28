@@ -331,7 +331,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v301 -->
+<!-- версия v302 -->
 </head>
 <body>
 <script>
@@ -1064,7 +1064,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="301";
+const APP_VER="302";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1973,7 +1973,7 @@ function gotoCard(tt){
   renderRoute();
   setTimeout(()=>{
     const el=document.querySelector(`[data-tt="${tt}"]`);
-    if(el){ el.classList.add("moved"); el.scrollIntoView({behavior:"smooth",block:"center"});
+    if(el){ el.classList.add("moved"); el.scrollIntoView?el.scrollIntoView({behavior:"smooth",block:"center"}):0;
       setTimeout(()=>el.classList.remove("moved"),2500); }
   },80);
 }
@@ -2682,7 +2682,7 @@ function moveGroup(idxs,dir){
   state.movedTt=block[0]?String(block[0].tt):null;
   save();renderRoute();
   const el=document.querySelector(`.card[data-tt="${state.movedTt}"]`);
-  if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+  if(el)el.scrollIntoView?el.scrollIntoView({block:"center",behavior:"smooth"}):0;
   clearTimeout(window.__movedTimer);
   window.__movedTimer=setTimeout(()=>{state.movedTt=null;renderRoute()},2500);
 }
