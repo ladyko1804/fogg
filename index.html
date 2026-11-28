@@ -307,6 +307,8 @@ tr.tot td{color:#cfe3ff}
 .mbtn.yax{background:#8a6b12 !important;border-color:#d4a017 !important;color:#fff3c4 !important}
 #mapbar #map-close{margin-left:auto;background:#a3262c !important;border:1px solid #c0392b !important;color:#ffe3e3 !important;font-weight:700}
 .chk.addir{border-style:dashed;color:#8fc0ff}
+
+.ibtn.addmark{top:34px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:800}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -332,7 +334,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v303 -->
+<!-- версия v304 -->
 </head>
 <body>
 <script>
@@ -1065,7 +1067,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="303";
+const APP_VER="304";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2199,6 +2201,30 @@ function openHistory(monArg){
   w.querySelector("#h-clear").onclick=()=>{qi.value="";apply()};
   apply();
 }
+function openAddMark(tt){
+  const rows=pts(state.active).filter(x=>String(x.tt)===String(tt));
+  if(!rows.length)return;
+  const w=document.createElement("div"); w.className="menuwrap on";
+  let pick={ir:rows.some(x=>x.ir),inv:rows.some(x=>x.inv)};
+  const render=()=>{
+    w.innerHTML='<div class="menubox"><div class="menuhead"><b>Добавить отметку</b><span class="menux">✕</span></div>'+
+      '<button class="menubtn '+(pick.ir?"on":"")+'" data-p="ir">IR'+(pick.ir?" ✓":"")+'</button>'+
+      '<button class="menubtn '+(pick.inv?"on":"")+'" data-p="inv">Инвентаризация'+(pick.inv?" ✓":"")+'</button>'+
+      '<button class="menubtn ok" data-save="1">Добавить</button></div>';
+    w.querySelector(".menux").onclick=()=>w.remove();
+    w.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ const k=b.dataset.p; pick[k]=!pick[k]; render(); });
+    w.querySelector("[data-save]").onclick=()=>{
+      pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){
+        if(pick.ir)x.ir=true; if(pick.inv)x.inv=true;
+      }});
+      save(); w.remove(); renderRoute(); if(mapObj)drawMap();
+      toastMsg("Добавлено: "+(pick.ir?"IR ":"")+(pick.inv?"инвент":""));
+    };
+  };
+  render();
+  w.onclick=e=>{ if(e.target===w)w.remove(); };
+  document.body.appendChild(w);
+}
 function openIr(tt){
   const w=pts(state.active).filter(x=>String(x.tt)===String(tt)&&x.ir);
   if(!w.length)return;
@@ -2442,7 +2468,7 @@ function _renderRoute(){
     const started=rows.some(x=>x.start);
     const timLabel=p.kind==="km"?("ТИМ "+(p.tim||"КМ")):"ТИМ КСО";
     const rems=storeReminders(p.tt);
-    el.innerHTML=`<button class="ibtn top" data-info="${idx0(idxs)}" title="Информация о магазине">i</button><button class="vdel" data-void="${idx0(idxs)}" title="Удалить визит — обнулить отметки">🗑</button><button class="xdel" data-del="${idx0(idxs)}" title="Удалить точку из маршрута">✕</button><div class="row">
+    el.innerHTML=`<button class="ibtn top" data-info="${idx0(idxs)}" title="Информация о магазине">i</button><button class="ibtn addmark" data-addmark="${rows[0].tt}" title="Добавить отметку: IR или инвент">+</button><button class="vdel" data-void="${idx0(idxs)}" title="Удалить визит — обнулить отметки">🗑</button><button class="xdel" data-del="${idx0(idxs)}" title="Удалить точку из маршрута">✕</button><div class="row">
       <div class="num ${isDone?"done":(running?"run":(pos===curG?"cur":""))}">${isDone?"✓":pos+1}</div>
       <div style="flex:1;min-width:0">
         <div class="t">${netBadge(p.net,p.proj)}${p.net}${/^\d+$/.test(String(p.tt))?`<span class="code">glz_${p.tt}</span>`:""}</div>
@@ -2460,7 +2486,6 @@ function _renderRoute(){
           ${tim!==null?(()=>{const mk=rows.some(x=>x.timMarked),dn=rows.filter(x=>x.kind!=="none").every(x=>x.timDone&&x.timMarked);
             const sh=rows.find(x=>x.shelves&&x.shelves>0);
             return `<button class="chk ${dn?"on":(mk?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} data-tim="${idx0(idxs)}">${dn?timLabel+" : ✓"+(sh?" "+sh.shelves:""):(mk?timLabel+" : ✗ "+((rows.find(x=>x.timReason)||{}).timReason||"нет"):timLabel)}</button>`;})():""}
-          ${!rows.some(x=>x.ir)?`<button class="chk addir" data-addir="${rows[0].tt}">+ IR</button>`:""}
           ${rows.some(x=>x.ir)?`<button class="chk ${rows.filter(x=>x.ir).some(x=>x.irSkip)?"past":(rows.filter(x=>x.ir).every(x=>x.irDone)?"on":"")}" ${(started||canEdit())?"":"disabled"} data-ir="${idx0(idxs)}" data-tt="${rows[0].tt}">${(()=>{const w=rows.filter(x=>x.ir);const done=w.every(x=>x.irDone),warn=w.some(x=>x.irWarn);return w.some(x=>x.irSkip)?"IR — не надо":(done?(warn?"IR : ✓ ⚠️":"IR : ✓"):"IR")})()}</button>`:""}
           ${pns!==null?(()=>{const pf=rows.find(x=>x.pnFaces),pr=rows.find(x=>x.pnReason);const marked=rows.some(x=>x.pnMarked);
             const label=pns?("ПН : ✓"+(pf?" "+pf.pnFaces+" фейсов":"")):(marked?("ПН : ✗ "+((pr&&pr.pnReason)||"нет")+(pf?" · "+pf.pnFaces+" фейсов":"")):"ПН");
@@ -2585,13 +2610,8 @@ function _renderRoute(){
   wrap.querySelectorAll("[data-inv]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return;}state.keepTt=gRows(rowsOf(b.dataset.inv))[0].tt;openInv(b.dataset.inv)});
   wrap.querySelectorAll("[data-shelf]").forEach(b=>{b.onclick=()=>{state.keepTt=gRows(rowsOf(b.dataset.shelf.split("|")[0]))[0].tt;const [i,n]=b.dataset.shelf.split("|");const g=rowsOf(i);const v=+n;gRows(g)[0].shelves=(+gRows(g)[0].shelves===v?null:v);save();renderRoute()}});
   wrap.querySelectorAll("[data-tim]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return;}state.keepTt=gRows(rowsOf(b.dataset.tim))[0].tt;openTim(b.dataset.tim)});
+  wrap.querySelectorAll("[data-addmark]").forEach(b=>b.onclick=()=>{ if(!canEdit()){ toastMsg("День закрыт — открой правку в меню Маршрут"); return } openAddMark(b.dataset.addmark); });
   wrap.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return}openIr(b.dataset.tt)});
-  wrap.querySelectorAll("[data-addir]").forEach(b=>b.onclick=()=>{
-    if(!canEdit()){ toastMsg("День закрыт — открой правку в меню Маршрут"); return }
-    const tt=String(b.dataset.addir);
-    pts(state.active).forEach(x=>{ if(String(x.tt)===tt){ x.ir=true; } });
-    save(); renderRoute(); openIr(tt);
-  });
   wrap.querySelectorAll("[data-pn]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return;}
     state.keepTt=gRows(rowsOf(b.dataset.pn))[0].tt;
     const g=rowsOf(b.dataset.pn), w=gRows(g).filter(p=>p.kind==="km");
