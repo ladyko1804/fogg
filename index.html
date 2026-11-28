@@ -283,6 +283,14 @@ tr.tot td{color:#cfe3ff}
 .menubtn:active{background:#24384d}
 .menubig{flex:1;padding:14px 8px;border-radius:12px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:700;font-size:13.5px;cursor:pointer}
 .chkline .menubig+.menubig{margin-left:8px}
+
+.mbtn{padding:8px 10px;border-radius:10px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-size:12.5px;font-weight:700;cursor:pointer;margin-right:6px}
+#mapbar{flex-wrap:wrap;gap:6px;justify-content:flex-start}
+
+.menulabel{margin:12px 0 4px;color:#8b9aab;font-size:12px}
+.menubtn.on{background:#1f4d2b;border-color:#2e7d32;color:#d6f5d6}
+.menubtn.danger{background:#4a2a2f;border-color:#a04a54;color:#ffd0d6}
+.menubtn.ok{background:#2563c9;border-color:#2563c9;color:#fff}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -308,7 +316,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v294 -->
+<!-- версия v296 -->
 </head>
 <body>
 <script>
@@ -450,8 +458,8 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
 </div>
 
 <div id="mapwrap">
-  <div id="mapbar"><button id="map-close">Закрыть</button></div>
-  <div id="mapfilters">
+  <div id="mapbar"><button class="mbtn" id="map-filters">Фильтры</button><button class="mbtn" id="map-re-time">По времени</button><button class="mbtn" id="map-re-prio">По важности</button><button class="mbtn" id="map-re-near">От меня</button><button class="mbtn" id="map-y10">Яндекс</button><button class="mbtn" id="map-nav">Навигатор</button><button id="map-close">Закрыть</button></div>
+  <div id="mapfilters" style="display:none">
   <select id="map-f-net"></select>
   <span class="chip2" id="map-f-inv">Инвент</span>
   <span class="chip2" id="map-f-ir">IR</span>
@@ -1041,7 +1049,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="294";
+const APP_VER="296";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1186,7 +1194,8 @@ function projShort(x){return String(x||"").replace("Oral Care","Oral").replace("
 
 function passFilter(p){
   const f=state.filter||{};
-  if(f.net&&String(p.net)!==String(f.net))return false;
+  const nets=f.nets||(f.net?[f.net]:[]);
+  if(nets.length&&!nets.includes(String(p.net)))return false;
   if(f.inv&&!(p.inv&&!p.invClosed))return false;
   if(f.ir&&!p.ir)return false;
   if(f.tim&&!/ДК|КМ/.test(String(p.net||"")))return false;
@@ -2223,6 +2232,7 @@ function drawMe(){
 }
 function drawMap(){
   if(!mapObj)return;
+  try{ wireMapButtons(); }catch(e){}
   fillMapFilters();
   drawMe();
   mapObj.eachLayer(l=>{ if(l instanceof L.Marker || l instanceof L.Polyline) mapObj.removeLayer(l) });
@@ -2881,6 +2891,53 @@ function copyDayText(){
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(t).then(()=>{ if(window.toastMsg)toastMsg("Итоги скопированы") }).catch(()=>prompt("Скопируй:",t));
   } else prompt("Скопируй:",t);
+}
+function openMapFilters(){
+  const w=document.createElement("div"); w.className="menuwrap on";
+  document.body.appendChild(w);
+  const render=()=>{
+    const f=state.filter=state.filter||{};
+    const nets=[...new Set(pts(state.active).map(p=>p.net).filter(Boolean))].sort();
+    const sel=f.nets||(f.net?[f.net]:[]);
+    w.innerHTML='<div class="menubox"><div class="menuhead"><b>Фильтры</b><span class="menux">✕</span></div>'+
+      '<div class="menulabel">Сети — можно несколько</div>'+
+      nets.map(n=>'<button class="menubtn '+(sel.includes(n)?"on":"")+'" data-net="'+n+'">'+n+(sel.includes(n)?" ✓":"")+'</button>').join("")+
+      '<div class="menulabel">Отметки</div>'+
+      [["inv","Инвент"],["ir","IR"],["tim","ТИМ"]].map(([k,t])=>'<button class="menubtn '+(f[k]?"on":"")+'" data-f="'+k+'">'+t+(f[k]?" ✓":"")+'</button>').join("")+
+      '<button class="menubtn danger" data-reset="1">Сбросить всё</button>'+
+      '<button class="menubtn ok" data-done="1">Готово</button></div>';
+    w.querySelector(".menux").onclick=()=>w.remove();
+    w.querySelector("[data-done]").onclick=()=>w.remove();
+    w.querySelector("[data-reset]").onclick=()=>{ state.filter={}; save(); renderRoute(); drawMap(); render(); };
+    w.querySelectorAll("[data-net]").forEach(b=>b.onclick=()=>{
+      const f2=state.filter=state.filter||{}; const n=b.dataset.net;
+      const cur=f2.nets||(f2.net?[f2.net]:[]); f2.net=null;
+      f2.nets=cur.includes(n)?cur.filter(x=>x!==n):cur.concat([n]);
+      if(!f2.nets.length)delete f2.nets;
+      save(); renderRoute(); drawMap(); render();
+    });
+    w.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
+      const k=b.dataset.f; state.filter[k]=!state.filter[k];
+      save(); renderRoute(); drawMap(); render();
+    });
+  };
+  render();
+  w.onclick=e=>{ if(e.target===w)w.remove(); };
+}
+function wireMapButtons(){
+  const q=id=>document.getElementById(id);
+  if(q("map-filters")&&!q("map-filters")._w){ q("map-filters")._w=1; q("map-filters").onclick=openMapFilters; }
+  if(q("map-re-time")&&!q("map-re-time")._w){ q("map-re-time")._w=1; q("map-re-time").onclick=()=>reorderDay("time"); }
+  if(q("map-re-prio")&&!q("map-re-prio")._w){ q("map-re-prio")._w=1; q("map-re-prio").onclick=()=>reorderDay("prio"); }
+  if(q("map-re-near")&&!q("map-re-near")._w){ q("map-re-near")._w=1; q("map-re-near").onclick=()=>reorderDay("near"); }
+  if(q("map-y10")&&!q("map-y10")._w){ q("map-y10")._w=1; q("map-y10").onclick=()=>{
+      const rest=pts(state.active).filter(p=>!p.done&&p.la!=null);
+      if(rest.length>10){ openMenu("Яндекс Карты",[
+        {t:"Первые 10 ("+Math.min(10,rest.length)+")", fn:()=>openYandexRoute(0)},
+        {t:"Следующие 10 →", fn:()=>openYandexRoute(10)}
+      ]); } else openYandexRoute(0);
+  }; }
+  if(q("map-nav")&&!q("map-nav")._w){ q("map-nav")._w=1; q("map-nav").onclick=openYandexNavi; }
 }
 function openMenuRoute(){
   openMenu("Маршрут",[
