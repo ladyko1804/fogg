@@ -291,6 +291,15 @@ tr.tot td{color:#cfe3ff}
 .menubtn.on{background:#1f4d2b;border-color:#2e7d32;color:#d6f5d6}
 .menubtn.danger{background:#4a2a2f;border-color:#a04a54;color:#ffd0d6}
 .menubtn.ok{background:#2563c9;border-color:#2563c9;color:#fff}
+
+#mapbar{padding-top:16px !important}
+.mbtn.fil{background:#2b3a4a;border-color:#46586b;color:#d6e2f0}
+.mbtn.tim{background:#8a4b12;border-color:#c77718;color:#ffe6c7}
+.mbtn.pri{background:#5a2f7a;border-color:#8e4fc0;color:#f0dcff}
+.mbtn.near{background:#15532f;border-color:#2c8a4f;color:#d8ffe6}
+.mbtn.yax{background:#7a1f24;border-color:#c0392b;color:#ffd9d6}
+.mbtn.nav{background:#123a63;border-color:#3f7fd0;color:#d6e8ff}
+#mapbar #map-close{background:#1b2836;border:1px solid #33465c;color:#c7d3e0;border-radius:10px;padding:8px 10px;font-size:12.5px}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -316,7 +325,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v296 -->
+<!-- версия v297 -->
 </head>
 <body>
 <script>
@@ -458,7 +467,7 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
 </div>
 
 <div id="mapwrap">
-  <div id="mapbar"><button class="mbtn" id="map-filters">Фильтры</button><button class="mbtn" id="map-re-time">По времени</button><button class="mbtn" id="map-re-prio">По важности</button><button class="mbtn" id="map-re-near">От меня</button><button class="mbtn" id="map-y10">Яндекс</button><button class="mbtn" id="map-nav">Навигатор</button><button id="map-close">Закрыть</button></div>
+  <div id="mapbar"><button class="mbtn fil" id="map-filters">Фильтры</button><button class="mbtn tim" id="map-re-time">По времени</button><button class="mbtn pri" id="map-re-prio">По важности</button><button class="mbtn near" id="map-re-near">От меня</button><button class="mbtn yax" id="map-y10">Яндекс</button><button class="mbtn nav" id="map-nav">Навигатор</button><button id="map-close">Закрыть</button></div>
   <div id="mapfilters" style="display:none">
   <select id="map-f-net"></select>
   <span class="chip2" id="map-f-inv">Инвент</span>
@@ -1049,7 +1058,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="296";
+const APP_VER="297";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1488,13 +1497,17 @@ function storeRank(g){
 async function roadMatrix(coords){
   try{
     const q=coords.map(c=>`${c[1]},${c[0]}`).join(";");
-    const r=await fetch(`https://router.project-osrm.org/table/v1/driving/${q}?annotations=distance`,{cache:"no-store"});
+    const ctrl=new AbortController();
+    const to=setTimeout(()=>ctrl.abort(),4500);
+    const r=await fetch(`https://router.project-osrm.org/table/v1/driving/${q}?annotations=distance`,{cache:"no-store",signal:ctrl.signal});
+    clearTimeout(to);
     const j=await r.json();
     if(j.code==="Ok"&&j.distances)return j.distances;
   }catch(e){}
   return null;
 }
 async function reorderDay(kind){
+  if(window.toastMsg)toastMsg("Пересобираю маршрут…");
   const arr=pts(state.active);
   if(arr.length<2)return;
   const done=arr.filter(p=>p.done);
@@ -2248,8 +2261,8 @@ function drawMap(){
         ps[idx].la=ps[idx].la+Math.sin(a)*R; ps[idx].lo=ps[idx].lo+Math.cos(a)*R;});
     });
   }
-  const st0=(state.start&&state.start.la!=null)?state.start:{la:HOME.la,lo:HOME.lo,label:"дом"};
-  const explStart=!!(state.start&&state.start.la!=null);
+  const st0=(state.start&&state.start.la!=null)?state.start
+    :((state.me&&state.me.la!=null)?{la:state.me.la,lo:state.me.lo,label:"где я"}:{la:HOME.la,lo:HOME.lo,label:"дом"});
   const ll=(st0?[[st0.la,st0.lo]]:[]).concat(ps.map(p=>[p.la,p.lo]));
   if(ll.length>1) L.polyline(ll,{color:"#000",weight:3.5,opacity:.9}).addTo(mapObj);
   if(st0){
