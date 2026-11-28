@@ -306,6 +306,7 @@ tr.tot td{color:#cfe3ff}
 
 .mbtn.yax{background:#8a6b12 !important;border-color:#d4a017 !important;color:#fff3c4 !important}
 #mapbar #map-close{margin-left:auto;background:#a3262c !important;border:1px solid #c0392b !important;color:#ffe3e3 !important;font-weight:700}
+.chk.addir{border-style:dashed;color:#8fc0ff}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -331,7 +332,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v302 -->
+<!-- версия v303 -->
 </head>
 <body>
 <script>
@@ -1064,7 +1065,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="302";
+const APP_VER="303";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2459,6 +2460,7 @@ function _renderRoute(){
           ${tim!==null?(()=>{const mk=rows.some(x=>x.timMarked),dn=rows.filter(x=>x.kind!=="none").every(x=>x.timDone&&x.timMarked);
             const sh=rows.find(x=>x.shelves&&x.shelves>0);
             return `<button class="chk ${dn?"on":(mk?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} data-tim="${idx0(idxs)}">${dn?timLabel+" : ✓"+(sh?" "+sh.shelves:""):(mk?timLabel+" : ✗ "+((rows.find(x=>x.timReason)||{}).timReason||"нет"):timLabel)}</button>`;})():""}
+          ${!rows.some(x=>x.ir)?`<button class="chk addir" data-addir="${rows[0].tt}">+ IR</button>`:""}
           ${rows.some(x=>x.ir)?`<button class="chk ${rows.filter(x=>x.ir).some(x=>x.irSkip)?"past":(rows.filter(x=>x.ir).every(x=>x.irDone)?"on":"")}" ${(started||canEdit())?"":"disabled"} data-ir="${idx0(idxs)}" data-tt="${rows[0].tt}">${(()=>{const w=rows.filter(x=>x.ir);const done=w.every(x=>x.irDone),warn=w.some(x=>x.irWarn);return w.some(x=>x.irSkip)?"IR — не надо":(done?(warn?"IR : ✓ ⚠️":"IR : ✓"):"IR")})()}</button>`:""}
           ${pns!==null?(()=>{const pf=rows.find(x=>x.pnFaces),pr=rows.find(x=>x.pnReason);const marked=rows.some(x=>x.pnMarked);
             const label=pns?("ПН : ✓"+(pf?" "+pf.pnFaces+" фейсов":"")):(marked?("ПН : ✗ "+((pr&&pr.pnReason)||"нет")+(pf?" · "+pf.pnFaces+" фейсов":"")):"ПН");
@@ -2584,6 +2586,12 @@ function _renderRoute(){
   wrap.querySelectorAll("[data-shelf]").forEach(b=>{b.onclick=()=>{state.keepTt=gRows(rowsOf(b.dataset.shelf.split("|")[0]))[0].tt;const [i,n]=b.dataset.shelf.split("|");const g=rowsOf(i);const v=+n;gRows(g)[0].shelves=(+gRows(g)[0].shelves===v?null:v);save();renderRoute()}});
   wrap.querySelectorAll("[data-tim]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return;}state.keepTt=gRows(rowsOf(b.dataset.tim))[0].tt;openTim(b.dataset.tim)});
   wrap.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return}openIr(b.dataset.tt)});
+  wrap.querySelectorAll("[data-addir]").forEach(b=>b.onclick=()=>{
+    if(!canEdit()){ toastMsg("День закрыт — открой правку в меню Маршрут"); return }
+    const tt=String(b.dataset.addir);
+    pts(state.active).forEach(x=>{ if(String(x.tt)===tt){ x.ir=true; } });
+    save(); renderRoute(); openIr(tt);
+  });
   wrap.querySelectorAll("[data-pn]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return;}
     state.keepTt=gRows(rowsOf(b.dataset.pn))[0].tt;
     const g=rowsOf(b.dataset.pn), w=gRows(g).filter(p=>p.kind==="km");
