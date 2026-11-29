@@ -102,7 +102,6 @@ ul.tasks li.checked .txt{text-decoration:line-through;color:var(--dim)}
 .calhead .mname{font-weight:600}
 .calhead button{padding:6px 12px}
 )
-#btn-map,#btn-opt-top{font-size:12px;padding:6px 9px;border-radius:10px;background:#1d2b3d;border:1px solid var(--line);color:#cfe3ff}
 header{display:block}
 .h1line{font-size:18px;font-weight:700;color:#e6edf5}
 .h1line .dow{font-weight:400;font-size:14px;color:#9fb0c4;margin-left:6px}
@@ -320,11 +319,15 @@ tr.tot td{color:#cfe3ff}
 .rightcol .rc.plus{background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff}
 .rightcol .rc.trashbtn{background:#39424d;border:1px solid #5a6673;color:#e3eaf2}
 .rightcol .rc.xbtn{background:#3a1f22;border:1px solid #7a3439;color:#ffb4b4}
+
+header{position:relative}
+.mapbtn{position:absolute;right:12px;top:10px;padding:14px 12px;min-width:78px;height:64px;border-radius:12px;
+  background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-size:14px;font-weight:700;cursor:pointer}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
 document.getElementById("btn-map").onclick=openMap;
-document.getElementById("btn-opt-top").onclick=openOpt;
+
 document.getElementById("cmt-ok").onclick=saveCmt;
 document.getElementById("rpt-send").onclick=sendRpt;
 document.getElementById("inv-ok").onclick=saveInv;
@@ -345,7 +348,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v309 -->
+<!-- версия v310 -->
 </head>
 <body>
 <script>
@@ -372,9 +375,9 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
 </script>
 
 <header>
+  <button id="btn-map" class="mapbtn" title="Карта точек">Карта</button>
   <div class="h1line"><span id="h-date">Сегодня</span> <span id="h-dow" class="dow">—</span></div>
   <div class="sub" id="h-sub">—</div>
-  <div class="topbtns"><button id="btn-map" title="Карта точек">Карта</button><button id="btn-opt-top" title="Оптимизировать маршрут">Оптимизировать</button></div>
 </header>
 
 <div id="todowrap">
@@ -1078,7 +1081,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="309";
+const APP_VER="310";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -3055,7 +3058,7 @@ setTimeout(checkNewVersion,1500);
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 
 document.getElementById("btn-map").onclick=openMap;
-document.getElementById("btn-opt-top").onclick=openOpt;
+
 document.getElementById("cmt-ok").onclick=saveCmt;
 document.getElementById("rpt-send").onclick=sendRpt;
 document.getElementById("inv-ok").onclick=saveInv;
