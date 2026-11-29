@@ -356,7 +356,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v316 -->
+<!-- версия v317 -->
 </head>
 <body>
 <div id="app">
@@ -1091,7 +1091,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="316";
+const APP_VER="317";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2228,13 +2228,17 @@ function openHistory(monArg){
 function openAddMark(tt){
   const rows=pts(state.active).filter(x=>String(x.tt)===String(tt));
   if(!rows.length)return;
+  const hasIr=rows.some(x=>x.ir), hasInv=rows.some(x=>x.inv);
   const w=document.createElement("div"); w.className="menuwrap on";
-  let pick={ir:rows.some(x=>x.ir),inv:rows.some(x=>x.inv)};
+  let pick={ir:hasIr,inv:hasInv};
   const render=()=>{
     w.innerHTML='<div class="menubox"><div class="menuhead"><b>Добавить отметку</b><span class="menux">✕</span></div>'+
       '<button class="menubtn '+(pick.ir?"on":"")+'" data-p="ir">IR'+(pick.ir?" ✓":"")+'</button>'+
       '<button class="menubtn '+(pick.inv?"on":"")+'" data-p="inv">Инвентаризация'+(pick.inv?" ✓":"")+'</button>'+
-      '<button class="menubtn ok" data-save="1">Добавить</button></div>';
+      '<button class="menubtn ok" data-save="1">Добавить</button>'+
+      (rows.some(x=>x.ir)?'<button class="menubtn danger" data-rmir="1">Убрать отметку IR</button>':"")+
+      (rows.some(x=>x.inv)?'<button class="menubtn danger" data-rminv="1">Убрать инвентаризацию</button>':"")+
+      '</div>';
     w.querySelector(".menux").onclick=()=>w.remove();
     w.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ const k=b.dataset.p; pick[k]=!pick[k]; render(); });
     w.querySelector("[data-save]").onclick=()=>{
@@ -2243,6 +2247,16 @@ function openAddMark(tt){
       }});
       save(); w.remove(); renderRoute(); if(mapObj)drawMap();
       toastMsg("Добавлено: "+(pick.ir?"IR ":"")+(pick.inv?"инвент":""));
+    };
+    const rmi=w.querySelector("[data-rmir]");
+    if(rmi)rmi.onclick=()=>{
+      pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){ x.ir=false; x.irDone=false; x.irWarn=false; x.irSkip=false; } });
+      save(); w.remove(); renderRoute(); if(mapObj)drawMap(); toastMsg("IR убран из этого визита");
+    };
+    const rmv=w.querySelector("[data-rminv]");
+    if(rmv)rmv.onclick=()=>{
+      pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){ x.inv=false; x.invDone=false; x.invClosed=false; x.invReason=null; } });
+      save(); w.remove(); renderRoute(); if(mapObj)drawMap(); toastMsg("Инвентаризация убрана из этого визита");
     };
   };
   render();
