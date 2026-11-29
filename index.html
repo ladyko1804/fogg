@@ -360,7 +360,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v337 -->
+<!-- версия v338 -->
 </head>
 <body>
 <div id="app">
@@ -1108,7 +1108,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="337";
+const APP_VER="338";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1118,7 +1118,7 @@ if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo
   if(!Array.isArray(state.history))state.history=[];
   if(!state.active)state.active=todayISO;
   if(!state.sent)state.sent=[];
-  if(state.unlock===undefined)state.unlock=false;
+  state.unlock=false;
 })();
 function load(){
   let s=null;
@@ -1192,6 +1192,14 @@ function snapRestore(i){
   state.days=s.days||{}; state.tasks=s.tasks||[]; save(); renderRoute(); renderTasks(); renderCal();
   alert("Восстановлено: "+snapWhen(s.ts));
 }
+function closeUnlock(){
+  if(!state||!state.unlock)return;
+  state.unlock=false; save();
+  try{renderRoute();renderCal()}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) try{closeUnlock()}catch(e){} });
+window.addEventListener("pagehide",()=>{ try{closeUnlock()}catch(e){} });
+window.addEventListener("blur",()=>{});
 function save(){localStorage.setItem("moi-day2",JSON.stringify(state)); try{snapMake()}catch(e){}}
 const EMBED_MARKS={"2026-11-27":{"106976":{"pnDone":false,"pnMarked":true,"pnFaces":10,"pnReason":"Запрет директора"}},"2026-11-28":{"106977":{"timMarked":true,"timDone":false,"timReason":"Другое","pnDone":true,"pnMarked":true,"pnFaces":16}}};
 const SENT_LOG={"2026-11-16": {"107069": 1, "107062": 1, "107061": 1, "177201": 1}, "2026-11-17": {"133420": 1, "106977": 2}, "2026-11-18": {"107070": 1, "107064": 1, "107072": 1, "106974": 2}, "2026-11-19": {"107071": 1, "163719": 2, "107060": 1, "107057": 1, "107065": 1, "166733": 1, "163836": 1, "177198": 1, "106975": 2, "107052": 1}, "2026-11-20": {"107056": 1, "107058": 1, "107073": 1, "106976": 2, "106977": 2}, "2026-11-21": {"123457954": 1, "107051": 1}, "2026-11-22": {"163700": 1}, "2026-11-24": {"107054": 1, "133519": 1, "163822": 1}, "2026-11-25": {"107070": 1, "106974": 2, "107072": 1, "107064": 1}, "2026-11-26": {"107057": 1, "106975": 2, "107071": 1}, "2026-11-27": {"107056": 1, "107058": 1, "107073": 1, "106976": 2}, "2026-11-28": {"106977": 2}};
