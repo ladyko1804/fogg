@@ -357,7 +357,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v327 -->
+<!-- версия v328 -->
 </head>
 <body>
 <div id="app">
@@ -1092,7 +1092,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="327";
+const APP_VER="328";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
