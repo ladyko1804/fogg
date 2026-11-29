@@ -347,6 +347,8 @@ document.getElementById("opt-ok").onclick=runOpt;
 document.getElementById("todo-ok").onclick=saveTodo;
 document.getElementById("todo-cancel").onclick=()=>document.getElementById("todowrap").classList.remove("on");
 document.getElementById("bkp-copy").onclick=backupCopy;
+try{document.getElementById("bkp-save").onclick=backupSave;}catch(e){}
+try{document.getElementById("bkp-load").onclick=backupLoad;}catch(e){}
 document.getElementById("bkp-paste").onclick=backupPaste;
 document.getElementById("bkp-close").onclick=()=>document.getElementById("bkpwrap").classList.remove("on");
 document.getElementById("inf-close").onclick=()=>document.getElementById("infwrap").classList.remove("on");
@@ -358,7 +360,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v334 -->
+<!-- версия v336 -->
 </head>
 <body>
 <div id="app">
@@ -404,7 +406,9 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
     <div class="cmthead">Копия данных</div>
     <textarea id="bkp-text" style="width:100%;min-height:150px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.4 monospace"></textarea>
     <div class="hint" id="bkp-status">«Скопировать» — заберёт всё в буфер. «Вставить» — восстановит из буфера.</div>
-    <div class="cmtfoot"><button id="bkp-copy" class="primary small">Скопировать</button><button id="bkp-paste" class="small">Вставить</button><button id="bkp-close" class="small">Закрыть</button></div>
+    <div class="cmtfoot"><button id="bkp-save" class="primary small">Сохранить файл</button><button id="bkp-load" class="small">Загрузить файл</button></div>
+    <div class="cmtfoot"><button id="bkp-copy" class="small">Скопировать</button><button id="bkp-paste" class="small">Вставить</button><button id="bkp-close" class="small">Закрыть</button></div>
+    <input id="bkp-file" type="file" accept=".json,application/json" style="display:none">
   </div>
 </div>
 
@@ -1101,7 +1105,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="334";
+const APP_VER="336";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1662,15 +1666,32 @@ function openBackup(){
   st.textContent="«Скопировать» — заберёт всё в буфер. «Вставить» — восстановит из буфера.";
   document.getElementById("bkpwrap").classList.add("on");
 }
+function backupSave(){
+  const t=document.getElementById("bkp-text").value||JSON.stringify({days:state.days,tasks:state.tasks,pVer:PRESET_VER,sent:sentLog()});
+  const d=new Date(), pad=n=>String(n).padStart(2,"0");
+  const name="fogg-kopiya-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".json";
+  const blob=new Blob([t],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  localStorage.setItem("moi-lastbackup", String(Date.now()));
+  document.getElementById("bkp-status").textContent="Файл "+name+" сохранён в загрузки телефона.";
+}
+function backupLoad(){
+  const f=document.getElementById("bkp-file");
+  if(!f)return; f.value=""; f.onchange=()=>{
+    const file=f.files&&f.files[0]; if(!file)return;
+    const rd=new FileReader();
+    rd.onload=()=>{ const txt=String(rd.result||""); document.getElementById("bkp-text").value=txt; applyBackup(txt); };
+    rd.readAsText(file);
+  };
+  f.click();
+}
 async function backupCopy(){
   const t=document.getElementById("bkp-text").value;
-  try{ await navigator.clipboard.writeText(t); document.getElementById("bkp-status").textContent="Скопировано в буфер."; }
+  try{ await navigator.clipboard.writeText(t); localStorage.setItem("moi-lastbackup", String(Date.now())); document.getElementById("bkp-status").textContent="Скопировано в буфер."; }
   catch(e){ document.getElementById("bkp-text").select(); document.getElementById("bkp-status").textContent="Выдели текст и скопируй вручную."; }
 }
-async function backupPaste(){
-  let t="";
-  try{ t=await navigator.clipboard.readText(); }catch(e){}
-  if(!t){ const el=document.getElementById("bkp-text"); el.focus(); document.getElementById("bkp-status").textContent="Вставь текст в поле и нажми «Вставить» ещё раз."; return; }
+function applyBackup(t){
   try{
     const o=JSON.parse(t);
     if(o.days){state.days=o.days;}
@@ -1678,7 +1699,16 @@ async function backupPaste(){
     if(o.sent){localStorage.setItem("moi-sent",JSON.stringify(o.sent));}
     save();renderRoute();renderTasks();renderCal();
     document.getElementById("bkp-status").textContent="Данные восстановлены.";
-  }catch(e){document.getElementById("bkp-status").textContent="Не получилось разобрать текст."}
+    return true;
+  }catch(e){document.getElementById("bkp-status").textContent="Не получилось разобрать файл.";return false;}
+}
+async function backupPaste(){
+  const box=document.getElementById("bkp-text");
+  if(box&&box.value.trim()&&applyBackup(box.value.trim()))return;
+  let t="";
+  try{ t=await navigator.clipboard.readText(); }catch(e){}
+  if(!t){ box.focus(); document.getElementById("bkp-status").textContent="Вставь текст в поле и нажми «Вставить» ещё раз."; return; }
+  applyBackup(t);
 }
 function commentHistory(tt){
   const out=[];
@@ -3088,11 +3118,18 @@ function openMenuReports(){
     {t:"История работы за месяц", fn:()=>openHistory()}
   ]);
 }
+function backupMenuLabel(){
+  const last=parseInt(localStorage.getItem("moi-lastbackup")||"0",10);
+  if(!last) return "Сделать копию данных";
+  const d=Math.floor((Date.now()-last)/86400000);
+  if(d>=7) return "Сделать копию данных ⚠ давно не делала";
+  return "Копия данных (сделана "+d+" дн. назад)";
+}
 function openMenuApp(){
   openMenu("Приложение",[
     {t:"Версия приложения: v"+APP_VER, fn:()=>{}},
     {t:"Обновить приложение", fn:()=>hardRefresh()},
-    {t:"Копировать данные", fn:()=>openBackup()}
+    {t:backupMenuLabel(), fn:()=>openBackup()}
   ]);
 }
 function checkNewVersion(){
