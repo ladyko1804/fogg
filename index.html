@@ -358,7 +358,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v329 -->
+<!-- версия v330 -->
 </head>
 <body>
 <div id="app">
@@ -443,9 +443,6 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
 
     <label>Координаты (не обязательно) — ссылка или «59.98, 30.33»</label>
     <input id="add-coord" placeholder="59.9821, 30.3187">
-    <label>Время на визит, мин</label>
-    <input id="add-min" type="number" inputmode="numeric" min="1" max="240" placeholder="20">
-
     <label>Комментарий (не обязательно)</label>
     <input id="add-comment" placeholder="что угодно: что купить, что уточнить">
 
@@ -601,6 +598,8 @@ function humanDate(s){
 }
 
 /* ---------- данные ---------- */
+const BASE_TIME={"169217":26,"107034":20,"107070":7,"153537":20,"153793":20,"106975":17,"107052":7,"107042":24,"106971":28,"107045":17,"107072":7,"107061":7,"122578":18,"107060":20,"107064":7,"107044":26,"133420":20,"106976":17,"107073":7,"106974":17,"107058":7,"177198":26,"107046":24,"107043":24,"106977":17,"107036":18,"107038":24,"107051":7,"107035":24,"107062":7,"107039":24,"107075":20,"107059":7,"107069":7,"107047":17,"163700":26,"163719":26,"166733":26,"123457954":26,"163822":26,"163765":26,"163836":26,"107033":15,"107056":7,"107071":20,"177201":26,"107032":20,"107050":7,"159341":7,"107041":18,"107054":7,"107037":24,"158204":20,"107031":20,"107055":7,"107063":7,"107065":7,"133519":20,"107057":7,"107048":20,"107049":20,"141415":15,"141417":15,"141428":15,"141432":15,"141456":15,"141459":15,"141559":15,"141566":15,"142268":15,"142633":15,"142653":15,"143301":15,"146012":15,"146289":15,"146324":15,"146448":15,"146454":15,"147811":15,"155954":15,"155956":15,"106969":25,"106970":25,"201342":25};
+
 /* маршрут, собранный ассистентом: дата → точки по порядку с плановым временем */
 const PRESETS={
   "2026-12-01": [{"net": "Магнит ДК", "lvl": "Медь", "addr": "ул. Вавиловых, 10к1", "tt": "158204", "proj": "Gillette OSA", "hours": "09:00 – 22:30", "tim": "КСО", "t": 20, "la": 60.021771, "lo": 30.389909, "kind": "dk", "done": false, "per": "1р/мес", "prio": "🥈", "note": "Заказать сервис бокса! (Бокс не работает)."}, {"net": "Магнит ДК", "lvl": "Медь", "addr": "ул. Вавиловых, 13А", "tt": "107055", "proj": "Gillette OSA", "hours": "круглосуточно", "tim": "КСО", "t": 20, "la": 60.021518, "lo": 30.39152, "kind": "dk", "done": false, "per": "2р/мес", "prio": "🥈", "note": "Запрет на выкладку на не нашем оборудовании."}, {"net": "Магнит ДК", "lvl": "Медь", "addr": "ул. Вавиловых, 13А", "tt": "107055", "proj": "Oral Care OSA", "hours": "круглосуточно", "tim": "КСО", "t": 7, "la": 60.021518, "lo": 30.39152, "kind": "dk", "done": false, "per": "2р/мес", "prio": "🥈", "note": "Запрет на выкладку на не нашем оборудовании."}, {"net": "Верный", "lvl": "Железо", "addr": "ул. Вавиловых, 13А", "tt": "107031", "proj": "Gillette OSA", "hours": "09:00 – 23:00", "tim": "—", "t": 20, "la": 60.021518, "lo": 30.39152, "kind": "none", "done": false, "per": "2р/мес", "prio": "🥈", "note": "Дир Светлана Сергеевна."}, {"net": "Магнит ДК", "lvl": "Золото", "addr": "Гражданский пр., 75к7", "tt": "107072", "proj": "Gillette OSA", "hours": "08:00 – 23:00", "tim": "КСО", "t": 20, "la": 60.017376, "lo": 30.402845, "kind": "dk", "done": false, "per": "2р/мес", "prio": "🏆", "note": "Админ Майя. Запрет на ТИМ. Ценники: моментальная, мобайл 3."}, {"net": "Магнит ДК", "lvl": "Золото", "addr": "Гражданский пр., 75к7", "tt": "107072", "proj": "Oral Care OSA", "hours": "08:00 – 23:00", "tim": "КСО", "t": 7, "la": 60.017376, "lo": 30.402845, "kind": "dk", "done": false, "per": "2р/мес", "prio": "🏆", "note": "Админ Майя. Запрет на ТИМ. Ценники: моментальная, мобайл 3."}, {"net": "МВидео", "lvl": "—", "addr": "Гражданский пр., 41", "tt": "153537", "proj": "Braun OSA", "hours": "10:00 – 22:00", "tim": "—", "t": 30, "la": 60.010501, "lo": 30.395802, "kind": "none", "done": false, "per": "2р/мес", "prio": "🥈"}, {"net": "МВидео", "lvl": "—", "addr": "Гражданский пр., 41", "tt": "153537", "proj": "Oral Care OSA", "hours": "10:00 – 22:00", "tim": "—", "t": 20, "la": 60.010501, "lo": 30.395802, "kind": "none", "done": false, "per": "2р/мес", "prio": "🥈"}, {"net": "Эльдорадо", "lvl": "—", "addr": "Гражданский пр., 41", "tt": "153793", "proj": "Braun OSA", "hours": "10:00 – 22:00", "tim": "—", "t": 30, "la": 60.010501, "lo": 30.395802, "kind": "none", "done": false, "per": "2р/мес", "prio": "🥈"}, {"net": "Эльдорадо", "lvl": "—", "addr": "Гражданский пр., 41", "tt": "153793", "proj": "Oral Care OSA", "hours": "10:00 – 22:00", "tim": "—", "t": 20, "la": 60.010501, "lo": 30.395802, "kind": "none", "done": false, "per": "2р/мес", "prio": "🥈"}, {"net": "Подружка", "lvl": "—", "addr": "Гражданский пр., 41", "tt": "106969", "proj": "Gillette", "hours": "10:00 – 22:00", "tim": "—", "t": 25, "la": 60.010501, "lo": 30.395802, "kind": "none", "done": false, "per": "2р/мес", "prio": "🎗️"}, {"net": "Магнит КМ", "lvl": "Золото", "addr": "пр. Науки, 44", "tt": "106977", "proj": "Gillette", "hours": "10:00 – 21:30", "tim": "КМ1", "t": 41, "la": 60.007359, "lo": 30.424097, "kind": "km", "done": false, "per": "2р/мес", "prio": "🏆", "note": "Дир Дарья Дмитриевна. Сейфбоксы для Oral."}],
@@ -1069,7 +1068,7 @@ function enrichDay(date){
     if(!p.tim||p.tim==="—")p.tim=timFor(p.net||b.n,p.lvl||b.l);
     if(!p.per&&b.pe)p.per=b.pe;
     if(p.ip===undefined)p.ip=b.ip||0;
-    if(!p.t)p.t=20;
+    if(!p.t){const bt=BASE_TIME[String(p.tt).replace(/\D/g,"")]; if(bt)p.t=bt;}
   });
 }
 function lvlCls(l){
@@ -1097,7 +1096,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="329";
+const APP_VER="330";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1891,9 +1890,8 @@ function renderAddrSugg(q){
 }
 function openAdd(){
   addKind=null;addBase=null;addMarks={inv:false,ir:false,oral:false};
-  ["add-net","add-addr","add-coord","add-comment","add-min"].forEach(id=>{const el=document.getElementById(id); if(el)el.value=""});
+  ["add-net","add-addr","add-coord","add-comment"].forEach(id=>{const el=document.getElementById(id); if(el)el.value=""});
   document.getElementById("add-status").textContent="";
-  {const mi=document.getElementById("add-min"); if(mi)mi.value=20;}
   document.getElementById("net-sugg").innerHTML="";
   document.getElementById("addr-sugg").innerHTML="";
   document.querySelectorAll("#add-marks .chipbtn").forEach(b=>b.classList.remove("on"));
@@ -1929,8 +1927,7 @@ async function saveAdd(){
   const net=(document.getElementById("add-net").value||"").trim();
   const addr=(document.getElementById("add-addr").value||"").trim();
   const cmt=(document.getElementById("add-comment").value||"").trim();
-  const mEl=document.getElementById("add-min");
-  const mins=(mEl&&parseInt(mEl.value,10))>0?Math.min(240,parseInt(mEl.value,10)):20;
+
   if(!addKind){st.innerHTML='<span class="warn">Выбери: Работа или Личное дело</span>';return}
   if(!addr){st.innerHTML='<span class="warn">Нужен адрес</span>';return}
   let la=null,lo=null;
@@ -1943,7 +1940,7 @@ async function saveAdd(){
   if(addKind==="private"){
     const tt="p"+Date.now().toString().slice(-6);
     list.push({net:net||"Личное дело", lvl:"—", addr, tt, proj:"Личное дело", hours:"—", tim:"—",
-               t:mins, la, lo, kind:"none", done:false, ...(cmt?{comment:cmt}:{})});
+               t:null, la, lo, kind:"none", done:false, ...(cmt?{comment:cmt}:{})});
   }else{
     let b=addBase;
     if(!b){
@@ -1958,7 +1955,7 @@ async function saveAdd(){
     const proj=/Oral/i.test(nm)?"Oral Care OSA":(/КМ|Пятёрочка|Дикси/i.test(nm)?"Gillette":"Gillette OSA");
     const baseRow={net:nm, lvl:(b&&b.l)||"—", addr:(b&&b.a)||addr, tt, proj,
       hours:(b&&b.h)||"—", tim:(b&&timFor)?timFor(nm,(b&&b.l)||"—"):timFor(nm,"—"),
-      t:mins, la:(la!=null?la:(b?b.la:null)), lo:(lo!=null?lo:(b?b.lo:null)),
+      t:null, la:(la!=null?la:(b?b.la:null)), lo:(lo!=null?lo:(b?b.lo:null)),
       kind:kindOf(nm), done:false};
     if(b&&b.c)baseRow.note=b.c;
     if(b&&b.pe)baseRow.per=b.pe;
@@ -1968,9 +1965,10 @@ async function saveAdd(){
     if(cmt)baseRow.comment=cmt;
     list.push(baseRow);
     if(addMarks.oral)list.push({net:nm, lvl:baseRow.lvl, addr:baseRow.addr, tt, proj:"Oral Care OSA",
-      hours:baseRow.hours, tim:"—", t:mins, la:baseRow.la, lo:baseRow.lo, kind:baseRow.kind, done:false,
+      hours:baseRow.hours, tim:"—", t:null, la:baseRow.la, lo:baseRow.lo, kind:baseRow.kind, done:false,
       ...(b&&b.pe?{per:b.pe}:{})});
   }
+  list.forEach(x=>{ if(!x.t){const bt=BASE_TIME[String(x.tt).replace(/\D/g,"")]; if(bt)x.t=bt;} });
   state.days[state.active]=list;
   save();
   document.getElementById("addwrap").classList.remove("on");
