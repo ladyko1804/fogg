@@ -356,7 +356,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v314 -->
+<!-- версия v315 -->
 </head>
 <body>
 <div id="app">
@@ -1091,7 +1091,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="314";
+const APP_VER="315";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2584,7 +2584,7 @@ function _renderRoute(){
   // итоги дня одним текстом — чтобы переслать ассистенту
   {
     const box=document.createElement("div");box.className="card";
-    box.innerHTML=`<div class="chkline"><button class="rebtn time" id="btn-reorder-time">Пересобрать по времени работы</button><button class="rebtn prio" id="btn-reorder-prio">Пересобрать по важности</button><button class="rebtn near" id="btn-reorder-near">Пересобрать от меня</button></div>`+
+    box.innerHTML=`
       `<div class="chkline"><button class="small" id="btn-yroute">Яндекс: следующие 10</button><button class="small" id="btn-yroute2">Следующие 10 →</button><button class="small" id="btn-ynavi">Навигатор до следующей</button></div>`+
       `<div class="chkline"><button class="menubig" id="btn-m-route">Маршрут</button><button class="menubig" id="btn-m-reports">Отчёты</button><button class="menubig" id="btn-m-app">Приложение</button></div>";
 `;
@@ -2604,9 +2604,6 @@ function _renderRoute(){
     const restN=pts(state.active).filter(p=>!p.done&&p.la!=null).length;
     if(byr2)byr2.style.display=restN>10?"inline-block":"none";
     if(byr)byr.textContent="Яндекс: "+(restN>10?"первые 10":"маршрут")+" ("+Math.min(restN,10)+")";
-    const rt=box.querySelector("#btn-reorder-time"); if(rt)rt.onclick=()=>{reorderDay("time")};
-    const rp=box.querySelector("#btn-reorder-prio"); if(rp)rp.onclick=()=>{reorderDay("prio")};
-    const rn=box.querySelector("#btn-reorder-near"); if(rn)rn.onclick=()=>{reorderDay("near")};
     const bmr=box.querySelector("#btn-m-route"); if(bmr)bmr.onclick=openMenuRoute;
     const bmrp=box.querySelector("#btn-m-reports"); if(bmrp)bmrp.onclick=openMenuReports;
     const bma=box.querySelector("#btn-m-app"); if(bma)bma.onclick=openMenuApp;
