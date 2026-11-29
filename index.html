@@ -280,7 +280,7 @@ tr.tot td{color:#cfe3ff}
 .menux{cursor:pointer;color:#9fb0c4;font-size:18px;padding:0 4px}
 .menubtn{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 12px;border-radius:12px;background:#1b2836;border:1px solid #33465c;color:#dbe8f6;font-size:14px;text-align:left;cursor:pointer}
 .menubtn:active{background:#24384d}
-.menubig{flex:1 1 0;min-width:0;padding:13px 4px;border-radius:12px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menubig{flex:1 1 0;min-width:0;padding:12px 2px;border-radius:12px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:700;font-size:11.8px;cursor:pointer;white-space:nowrap;overflow:visible}
 .chkline .menubig+.menubig{margin-left:6px}
 
 .mbtn{padding:8px 10px;border-radius:10px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-size:12.5px;font-weight:700;cursor:pointer;margin-right:6px}
@@ -326,7 +326,7 @@ header{position:relative}
 
 html,body{height:100%;margin:0}
 body{overflow:hidden}
-#app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:calc(58px + env(safe-area-inset-bottom));box-sizing:border-box}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:calc(var(--navh,72px) + env(safe-area-inset-bottom));box-sizing:border-box}
 #app>header{flex:0 0 auto}
 #app>section{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:14px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
@@ -357,7 +357,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v325 -->
+<!-- версия v326 -->
 </head>
 <body>
 <div id="app">
@@ -1092,7 +1092,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="325";
+const APP_VER="326";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2946,6 +2946,16 @@ function openYandexNavi(){
   window.location.href=u;
   setTimeout(()=>{ try{ window.open("https://yandex.ru/maps/?rtext=~"+u.split("lat_to=")[1]," _blank") }catch(e){} },1200);
 }
+function syncNavHeight(){
+  const n=document.querySelector("nav");
+  if(!n)return;
+  const h=n.getBoundingClientRect().height||n.offsetHeight||72;
+  document.documentElement.style.setProperty("--navh", Math.ceil(h)+"px");
+}
+window.addEventListener("resize",syncNavHeight);
+window.addEventListener("orientationchange",()=>setTimeout(syncNavHeight,250));
+setTimeout(syncNavHeight,200);
+setTimeout(syncNavHeight,1200);
 function toastMsg(text){
   let el=document.getElementById("toastbox");
   if(!el){ el=document.createElement("div"); el.id="toastbox"; document.body.appendChild(el); }
