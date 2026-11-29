@@ -326,9 +326,9 @@ header{position:relative}
 
 html,body{height:100%;margin:0}
 body{overflow:hidden}
-#app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:calc(var(--navh,72px) + env(safe-area-inset-bottom));box-sizing:border-box}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;box-sizing:border-box}
 #app>header{flex:0 0 auto}
-#app>section{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:14px}
+#app>section{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(var(--navh,96px) + 40px + env(safe-area-inset-bottom))}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .mbtn.re{background:#4a3a12;border-color:#a8830f;color:#ffeec2}
 .menuline{flex-wrap:nowrap !important}
@@ -357,7 +357,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v326 -->
+<!-- версия v327 -->
 </head>
 <body>
 <div id="app">
@@ -1092,7 +1092,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="326";
+const APP_VER="327";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
