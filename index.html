@@ -140,7 +140,8 @@ header{position:relative}
 .rptbtn.sent{background:#1f4d2b;border-color:#2e7d32;color:#d6f5d6}
 .closing{font-size:12.5px;font-weight:700}
 .closing.bad{color:#ff6b6b}
-.addr.hours{font-size:12px;color:#93a7bd;margin-top:1px}
+.addr.visitmin{color:#8fb7e8;font-size:12px;margin-top:2px}
+  .addr.hours{font-size:12px;color:#93a7bd;margin-top:1px}
 .vdel{position:absolute;right:36px;bottom:7px;width:26px;height:26px;border-radius:8px;padding:0;
   background:#1a1f26;border:1px solid var(--line);color:#c9d4e0;font-size:12px;line-height:24px;text-align:center}
 .xdel{position:absolute;right:7px;bottom:7px;width:26px;height:26px;border-radius:8px;padding:0;
@@ -357,7 +358,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v327 -->
+<!-- версия v329 -->
 </head>
 <body>
 <div id="app">
@@ -442,6 +443,9 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
 
     <label>Координаты (не обязательно) — ссылка или «59.98, 30.33»</label>
     <input id="add-coord" placeholder="59.9821, 30.3187">
+    <label>Время на визит, мин</label>
+    <input id="add-min" type="number" inputmode="numeric" min="1" max="240" placeholder="20">
+
     <label>Комментарий (не обязательно)</label>
     <input id="add-comment" placeholder="что угодно: что купить, что уточнить">
 
@@ -1065,6 +1069,7 @@ function enrichDay(date){
     if(!p.tim||p.tim==="—")p.tim=timFor(p.net||b.n,p.lvl||b.l);
     if(!p.per&&b.pe)p.per=b.pe;
     if(p.ip===undefined)p.ip=b.ip||0;
+    if(!p.t)p.t=20;
   });
 }
 function lvlCls(l){
@@ -1092,7 +1097,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="327";
+const APP_VER="329";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1886,8 +1891,9 @@ function renderAddrSugg(q){
 }
 function openAdd(){
   addKind=null;addBase=null;addMarks={inv:false,ir:false,oral:false};
-  ["add-net","add-addr","add-coord","add-comment"].forEach(id=>{const el=document.getElementById(id); if(el)el.value=""});
+  ["add-net","add-addr","add-coord","add-comment","add-min"].forEach(id=>{const el=document.getElementById(id); if(el)el.value=""});
   document.getElementById("add-status").textContent="";
+  {const mi=document.getElementById("add-min"); if(mi)mi.value=20;}
   document.getElementById("net-sugg").innerHTML="";
   document.getElementById("addr-sugg").innerHTML="";
   document.querySelectorAll("#add-marks .chipbtn").forEach(b=>b.classList.remove("on"));
@@ -1923,6 +1929,8 @@ async function saveAdd(){
   const net=(document.getElementById("add-net").value||"").trim();
   const addr=(document.getElementById("add-addr").value||"").trim();
   const cmt=(document.getElementById("add-comment").value||"").trim();
+  const mEl=document.getElementById("add-min");
+  const mins=(mEl&&parseInt(mEl.value,10))>0?Math.min(240,parseInt(mEl.value,10)):20;
   if(!addKind){st.innerHTML='<span class="warn">Выбери: Работа или Личное дело</span>';return}
   if(!addr){st.innerHTML='<span class="warn">Нужен адрес</span>';return}
   let la=null,lo=null;
@@ -1935,7 +1943,7 @@ async function saveAdd(){
   if(addKind==="private"){
     const tt="p"+Date.now().toString().slice(-6);
     list.push({net:net||"Личное дело", lvl:"—", addr, tt, proj:"Личное дело", hours:"—", tim:"—",
-               t:null, la, lo, kind:"none", done:false, ...(cmt?{comment:cmt}:{})});
+               t:mins, la, lo, kind:"none", done:false, ...(cmt?{comment:cmt}:{})});
   }else{
     let b=addBase;
     if(!b){
@@ -1950,7 +1958,7 @@ async function saveAdd(){
     const proj=/Oral/i.test(nm)?"Oral Care OSA":(/КМ|Пятёрочка|Дикси/i.test(nm)?"Gillette":"Gillette OSA");
     const baseRow={net:nm, lvl:(b&&b.l)||"—", addr:(b&&b.a)||addr, tt, proj,
       hours:(b&&b.h)||"—", tim:(b&&timFor)?timFor(nm,(b&&b.l)||"—"):timFor(nm,"—"),
-      t:null, la:(la!=null?la:(b?b.la:null)), lo:(lo!=null?lo:(b?b.lo:null)),
+      t:mins, la:(la!=null?la:(b?b.la:null)), lo:(lo!=null?lo:(b?b.lo:null)),
       kind:kindOf(nm), done:false};
     if(b&&b.c)baseRow.note=b.c;
     if(b&&b.pe)baseRow.per=b.pe;
@@ -1960,7 +1968,7 @@ async function saveAdd(){
     if(cmt)baseRow.comment=cmt;
     list.push(baseRow);
     if(addMarks.oral)list.push({net:nm, lvl:baseRow.lvl, addr:baseRow.addr, tt, proj:"Oral Care OSA",
-      hours:baseRow.hours, tim:"—", t:null, la:baseRow.la, lo:baseRow.lo, kind:baseRow.kind, done:false,
+      hours:baseRow.hours, tim:"—", t:mins, la:baseRow.la, lo:baseRow.lo, kind:baseRow.kind, done:false,
       ...(b&&b.pe?{per:b.pe}:{})});
   }
   state.days[state.active]=list;
@@ -2523,6 +2531,7 @@ function _renderRoute(){
         <div class="t2">${p.lvl&&p.lvl!=="—"?`<span class="lvl ${lvlCls(p.lvl)}">${p.lvl}</span>`:""}${p.per?`<span class="per">${p.per}</span>`:""}</div>
         <div class="addr">${p.addr}</div>
         ${p.hours&&p.hours!=="—"?`<div class="addr hours">${p.hours}</div>`:""}
+        ${p.t?`<div class="addr visitmin">визит ~${p.t} мин</div>`:""}
         ${(()=>{const ci=closeInfo(p.hours); if(!ci||ci.left>=1e8) return "";
           if(ci.closed) return `<div class="closing bad">магазин закрыт</div>`;
           if(ci.left<=60) return `<div class="closing bad">до закрытия магазина осталось ${ci.left} мин</div>`;
