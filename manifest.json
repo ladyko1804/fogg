@@ -9,8 +9,8 @@
   "standalone"
  ],
  "orientation": "portrait",
- "background_color": "#0f1216",
- "theme_color": "#0f1216",
+ "background_color": "#0A121B",
+ "theme_color": "#0F1A26",
  "lang": "ru",
  "icons": [
   {
@@ -26,7 +26,7 @@
    "purpose": "any"
   },
   {
-   "src": "icon-512.png",
+   "src": "icon-maskable.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
