@@ -358,7 +358,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v330 -->
+<!-- версия v333 -->
 </head>
 <body>
 <div id="app">
@@ -1096,7 +1096,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="330";
+const APP_VER="333";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2393,7 +2393,7 @@ function isPastDay(){return state.active<todayISO}
 function canEdit(){return !isPastDay()||!!state.unlock}
 function _renderRoute(){
   enrichDay(state.active);
-  const isPast=state.active<todayISO;
+  const isPast=(state.active<todayISO)&&!state.unlock;
   const all=pts(state.active), doneCount=all.filter(p=>p.done).length;
   {
     const dow=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"][new Date(state.active+"T12:00:00").getDay()];
@@ -2679,13 +2679,18 @@ function _renderRoute(){
       const ended=gil.length&&gil.every(y=>!!y.end);
       const endTs=gil.reduce((m,y)=>Math.max(m,y.end?new Date(y.end).getTime():0),0);
       const secs=ended?Math.round((Date.now()-endTs)/1000):null;
-      if(!ended&&!confirm("Gillette в этой точке ещё не закрыт. Всё равно начать Oral?"))return;
-      if(ended&&secs<60&&!confirm("После Gillette прошло "+secs+" с. По правилу Oral не раньше минуты. Всё равно начать?"))return;
+      if(!state.unlock&&!ended&&!confirm("Gillette в этой точке ещё не закрыт. Всё равно начать Oral?"))return;
+      if(!state.unlock&&ended&&secs<60&&!confirm("После Gillette прошло "+secs+" с. По правилу Oral не раньше минуты. Всё равно начать?"))return;
     }
-    const p=pts(state.active)[+b.dataset.pstart];p.start=new Date().toISOString();p.end=null;p.done=false;save();renderRoute()});
+    const p=pts(state.active)[+b.dataset.pstart];
+    if(state.unlock&&state.active<todayISO){ p.done=true; p.start=null; p.end=null; }
+    else { p.start=new Date().toISOString(); p.end=null; p.done=false; }
+    save();renderRoute()});
   wrap.querySelectorAll("[data-pend]").forEach(b=>b.onclick=()=>{
     const arr=pts(state.active), p=arr[+b.dataset.pend];
-    p.end=new Date().toISOString(); p.done=true; save();
+    if(state.unlock&&state.active<todayISO){ p.done=true; p.start=null; p.end=null; }
+    else { p.end=new Date().toISOString(); p.done=true; }
+    save();
     autoReorder(); renderRoute();
   });
   wrap.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{const g=gRows(rowsOf(b.dataset.start));g.forEach(p=>{p.start=new Date().toISOString();p.end=null});save();renderRoute()});
