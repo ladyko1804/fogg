@@ -347,6 +347,7 @@ document.getElementById("opt-ok").onclick=runOpt;
 document.getElementById("todo-ok").onclick=saveTodo;
 document.getElementById("todo-cancel").onclick=()=>document.getElementById("todowrap").classList.remove("on");
 document.getElementById("bkp-copy").onclick=backupCopy;
+try{document.getElementById("bkp-share").onclick=backupShare;}catch(e){}
 try{document.getElementById("bkp-save").onclick=backupSave;}catch(e){}
 try{document.getElementById("bkp-load").onclick=backupLoad;}catch(e){}
 document.getElementById("bkp-paste").onclick=backupPaste;
@@ -360,7 +361,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v338 -->
+<!-- версия v339 -->
 </head>
 <body>
 <div id="app">
@@ -405,10 +406,11 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
   <div class="cmtbox">
     <div class="cmthead">Копия данных</div>
     <textarea id="bkp-text" style="width:100%;min-height:150px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.4 monospace"></textarea>
-    <div class="hint" id="bkp-status">«Сохранить файл» — копия в загрузки телефона. «Загрузить файл» — вернуть данные из такой копии.</div>
+    <div class="hint" id="bkp-status">«Отправить в облако» — выбери Google Диск или Telegram. «Загрузить файл» — вернуть данные из копии.</div>
     <div style="margin-top:12px;font-size:12.5px;color:#8b9aab">Автоматические снимки (приложение делает их само)</div>
     <div id="bkp-snaps" style="margin-top:6px"></div>
-    <div class="cmtfoot"><button id="bkp-save" class="primary small">Сохранить файл</button><button id="bkp-load" class="small">Загрузить файл</button></div>
+    <div class="cmtfoot"><button id="bkp-share" class="primary small">Отправить в облако</button><button id="bkp-save" class="small">В загрузки</button></div>
+    <div class="cmtfoot"><button id="bkp-load" class="small">Загрузить файл</button></div>
     <div class="cmtfoot"><button id="bkp-copy" class="small">Скопировать</button><button id="bkp-paste" class="small">Вставить</button><button id="bkp-close" class="small">Закрыть</button></div>
     <input id="bkp-file" type="file" accept=".json,application/json" style="display:none">
   </div>
@@ -1108,7 +1110,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="338";
+const APP_VER="339";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1707,6 +1709,22 @@ function renderSnaps(){
   box.innerHTML=a.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0">
       <span style="font-size:12.5px;color:#cfd8e3;flex:1">${snapWhen(x.ts)} · дней ${Object.keys(x.days||{}).length}</span>
       <button class="small" onclick="snapRestore(${i})">вернуть</button></div>`).reverse().join("");
+}
+function backupShare(){
+  const t=document.getElementById("bkp-text").value||JSON.stringify({days:state.days,tasks:state.tasks,pVer:PRESET_VER,sent:sentLog()});
+  const d=new Date(), pad=n=>String(n).padStart(2,"0");
+  const name="fogg-kopiya-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".json";
+  try{
+    const file=new File([t],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:"Fogg — копия данных",text:"Копия данных Fogg от "+pad(d.getDate())+"."+pad(d.getMonth()+1)+"."+d.getFullYear()})
+        .then(()=>{localStorage.setItem("moi-lastbackup",String(Date.now()));
+          document.getElementById("bkp-status").textContent="Отправлено. Проверь, что файл появился на Диске.";})
+        .catch(()=>{});
+      return;
+    }
+  }catch(e){}
+  document.getElementById("bkp-status").textContent="Телефон не умеет отправлять файлы из браузера — сохрани в загрузки и перешли вручную.";
 }
 function backupSave(){
   const t=document.getElementById("bkp-text").value||JSON.stringify({days:state.days,tasks:state.tasks,pVer:PRESET_VER,sent:sentLog()});
