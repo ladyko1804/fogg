@@ -356,7 +356,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v323 -->
+<!-- версия v324 -->
 </head>
 <body>
 <div id="app">
@@ -1091,7 +1091,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="323";
+const APP_VER="324";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2593,8 +2593,7 @@ function _renderRoute(){
   // итоги дня одним текстом — чтобы переслать ассистенту
   {
     const box=document.createElement("div");box.className="card";
-    box.innerHTML=`<div class="chkline"><button class="small" id="btn-yroute">Яндекс: следующие 10</button><button class="small" id="btn-yroute2">Следующие 10 →</button><button class="small" id="btn-ynavi">Навигатор до следующей</button></div>`+
-      `<div class="chkline"><button class="menubig" id="btn-m-route">Маршрут</button><button class="menubig" id="btn-m-reports">Отчёты</button><button class="menubig" id="btn-m-app">Приложение</button></div>`;
+    box.innerHTML=`<div class="chkline"><button class="menubig" id="btn-m-route">Маршрут</button><button class="menubig" id="btn-m-reports">Отчёты</button><button class="menubig" id="btn-m-app">Приложение</button></div>`;
 
     if(pts(state.active).some(x=>/oral/i.test(x.proj||"")&&!x.start)){
     clearTimeout(window._oralTick);
@@ -2605,12 +2604,6 @@ function _renderRoute(){
     const bst=box.querySelector("#btn-stats"); if(bst)bst.onclick=openStats;
     const bhs=box.querySelector("#btn-hist"); if(bhs)bhs.onclick=openHistory;
     const brf=box.querySelector("#btn-refresh"); if(brf)brf.onclick=hardRefresh;
-    const byr=box.querySelector("#btn-yroute"); if(byr)byr.onclick=()=>openYandexRoute(0);
-    const byr2=box.querySelector("#btn-yroute2"); if(byr2)byr2.onclick=()=>openYandexRoute(10);
-    const byn=box.querySelector("#btn-ynavi"); if(byn)byn.onclick=openYandexNavi;
-    const restN=pts(state.active).filter(p=>!p.done&&p.la!=null).length;
-    if(byr2)byr2.style.display=restN>10?"inline-block":"none";
-    if(byr)byr.textContent="Яндекс: "+(restN>10?"первые 10":"маршрут")+" ("+Math.min(restN,10)+")";
     const bmr=box.querySelector("#btn-m-route"); if(bmr)bmr.onclick=openMenuRoute;
     const bmrp=box.querySelector("#btn-m-reports"); if(bmrp)bmrp.onclick=openMenuReports;
     const bma=box.querySelector("#btn-m-app"); if(bma)bma.onclick=openMenuApp;
