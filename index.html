@@ -356,7 +356,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v315 -->
+<!-- версия v316 -->
 </head>
 <body>
 <div id="app">
@@ -1091,7 +1091,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="315";
+const APP_VER="316";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2584,10 +2584,8 @@ function _renderRoute(){
   // итоги дня одним текстом — чтобы переслать ассистенту
   {
     const box=document.createElement("div");box.className="card";
-    box.innerHTML=`
-      `<div class="chkline"><button class="small" id="btn-yroute">Яндекс: следующие 10</button><button class="small" id="btn-yroute2">Следующие 10 →</button><button class="small" id="btn-ynavi">Навигатор до следующей</button></div>`+
-      `<div class="chkline"><button class="menubig" id="btn-m-route">Маршрут</button><button class="menubig" id="btn-m-reports">Отчёты</button><button class="menubig" id="btn-m-app">Приложение</button></div>";
-`;
+    box.innerHTML=`<div class="chkline"><button class="small" id="btn-yroute">Яндекс: следующие 10</button><button class="small" id="btn-yroute2">Следующие 10 →</button><button class="small" id="btn-ynavi">Навигатор до следующей</button></div>`+
+      `<div class="chkline"><button class="menubig" id="btn-m-route">Маршрут</button><button class="menubig" id="btn-m-reports">Отчёты</button><button class="menubig" id="btn-m-app">Приложение</button></div>`;
 
     if(pts(state.active).some(x=>/oral/i.test(x.proj||"")&&!x.start)){
     clearTimeout(window._oralTick);
