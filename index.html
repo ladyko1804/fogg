@@ -330,6 +330,7 @@ body{overflow:hidden}
 #app>header{flex:0 0 auto}
 #app>section{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:14px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
+.mbtn.re{background:#4a3a12;border-color:#a8830f;color:#ffeec2}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -355,7 +356,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v321 -->
+<!-- версия v322 -->
 </head>
 <body>
 <div id="app">
@@ -498,7 +499,7 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
 </div>
 
 <div id="mapwrap">
-  <div id="mapbar"><button class="mbtn fil" id="map-filters">Фильтры</button><button class="mbtn yax" id="map-y10">Яндекс</button><button class="mbtn nav" id="map-nav">Навигатор</button><button id="map-close">Закрыть</button></div>
+  <div id="mapbar"><button class="mbtn fil" id="map-filters">Фильтры</button><button class="mbtn re" id="map-reorder">Пересобрать</button><button id="map-close">Закрыть</button></div>
   <div id="mapfilters" style="display:none">
   <select id="map-f-net"></select>
   <span class="chip2" id="map-f-inv">Инвент</span>
@@ -1090,7 +1091,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="321";
+const APP_VER="322";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2981,6 +2982,31 @@ function copyDayText(){
     navigator.clipboard.writeText(t).then(()=>{ if(window.toastMsg)toastMsg("Итоги скопированы") }).catch(()=>prompt("Скопируй:",t));
   } else prompt("Скопируй:",t);
 }
+function openMapReorderMenu(){
+  openMenu("Пересобрать маршрут",[
+    {t:"🕒 По времени работы", fn:()=>reorderDay("time")},
+    {t:"⭐ По приоритетности", fn:()=>reorderDay("prio")},
+    {t:"📍 По удалённости от меня", fn:()=>reorderDay("near")},
+    {t:"🧭 Первые 5 точек — в Навигатор", fn:()=>openYandexFirst(5)},
+    {t:"🧭 Первые 10 точек — в Навигатор", fn:()=>openYandexFirst(10)}
+  ]);
+}
+function openYandexFirst(limit){
+  const me=(state.me&&state.me.la!=null)?[state.me.la,state.me.lo]:null;
+  const build=(start)=>{
+    const rest=pts(state.active).filter(p=>!p.done&&p.la!=null).slice(0,limit);
+    if(!rest.length){ toastMsg("Нет непройденных точек с координатами"); return; }
+    const seq=(start?[{la:start[0],lo:start[1]}]:[]).concat(rest);
+    const url="https://yandex.ru/maps/?rtext="+seq.map(p=>`${p.la},${p.lo}`).join("~")+"&rtt=auto";
+    window.open(url,"_blank");
+  };
+  if(me){ build(me); return; }
+  if(!navigator.geolocation){ build(null); return; }
+  navigator.geolocation.getCurrentPosition(
+    p=>{ state.me={la:p.coords.latitude,lo:p.coords.longitude}; save(); build([p.coords.latitude,p.coords.longitude]); },
+    ()=>build(null),{enableHighAccuracy:true,timeout:9000,maximumAge:60000}
+  );
+}
 function openMapFilters(){
   const w=document.createElement("div"); w.className="menuwrap on";
   document.body.appendChild(w);
@@ -3016,14 +3042,7 @@ function openMapFilters(){
 function wireMapButtons(){
   const q=id=>document.getElementById(id);
   if(q("map-filters")&&!q("map-filters")._w){ q("map-filters")._w=1; q("map-filters").onclick=openMapFilters; }
-  if(q("map-y10")&&!q("map-y10")._w){ q("map-y10")._w=1; q("map-y10").onclick=()=>{
-      const rest=pts(state.active).filter(p=>!p.done&&p.la!=null);
-      if(rest.length>10){ openMenu("Яндекс Карты",[
-        {t:"Первые 10 ("+Math.min(10,rest.length)+")", fn:()=>openYandexRoute(0)},
-        {t:"Следующие 10 →", fn:()=>openYandexRoute(10)}
-      ]); } else openYandexRoute(0);
-  }; }
-  if(q("map-nav")&&!q("map-nav")._w){ q("map-nav")._w=1; q("map-nav").onclick=openYandexNavi; }
+  if(q("map-reorder")&&!q("map-reorder")._w){ q("map-reorder")._w=1; q("map-reorder").onclick=openMapReorderMenu; }
 }
 function openMenuReorder(){
   openMenu("Пересобрать маршрут",[
