@@ -356,7 +356,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v322 -->
+<!-- версия v323 -->
 </head>
 <body>
 <div id="app">
@@ -1091,7 +1091,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="322";
+const APP_VER="323";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2994,7 +2994,7 @@ function openMapReorderMenu(){
 function openYandexFirst(limit){
   const me=(state.me&&state.me.la!=null)?[state.me.la,state.me.lo]:null;
   const build=(start)=>{
-    const rest=pts(state.active).filter(p=>!p.done&&p.la!=null).slice(0,limit);
+    const rest=pts(state.active).filter(p=>!p.done&&p.la!=null&&passFilter(p)).slice(0,limit);
     if(!rest.length){ toastMsg("Нет непройденных точек с координатами"); return; }
     const seq=(start?[{la:start[0],lo:start[1]}]:[]).concat(rest);
     const url="https://yandex.ru/maps/?rtext="+seq.map(p=>`${p.la},${p.lo}`).join("~")+"&rtt=auto";
