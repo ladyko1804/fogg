@@ -254,7 +254,6 @@ tr.tot td{color:#cfe3ff}
 
 .donehead{background:#2a323c;border:1px solid #3a4552;border-radius:11px;padding:11px 13px;margin:14px 0 8px;color:#c3cedb;font-weight:700;font-size:13px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 #donebox{background:#222a33;border:1px dashed #3a4552;border-radius:11px;padding:8px}
-.reorderbar{background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;border-radius:10px;padding:9px 12px;margin:8px 0;font-size:12.5px}
 .card.flash{animation:flashCard 1.8s ease}
 @keyframes flashCard{0%{box-shadow:0 0 0 2px #3f7fd0}100%{box-shadow:none}}
 
@@ -356,7 +355,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v320 -->
+<!-- версия v321 -->
 </head>
 <body>
 <div id="app">
@@ -1091,7 +1090,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="320";
+const APP_VER="321";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2575,11 +2574,6 @@ function _renderRoute(){
     if(isDone){el.classList.add("dim");doneEls.push(el);}
     else wrap.appendChild(el);
   });
-  if(state.reorderNext&&(Date.now()-(state.reorderTs||0))<120000){
-    const bar=document.createElement("div");bar.className="reorderbar";
-    bar.innerHTML="маршрут перестроен · следующая: <b>"+state.reorderNext+"</b>";
-    wrap.appendChild(bar);
-  }
   if(doneEls.length){
     const h=document.createElement("div");h.className="donehead";
     h.innerHTML=`<span>Завершено · ${doneEls.length}</span><span class="caret">${state.doneOpen?"▾":"▸"}</span>`;
