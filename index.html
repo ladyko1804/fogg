@@ -318,8 +318,8 @@ tr.tot td{color:#cfe3ff}
 .rightcol .rc{width:32px;height:32px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1;cursor:pointer}
 .rightcol .rc.info{background:#2563c9;border:1px solid #2563c9;color:#ffffff}
 .rightcol .rc.plus{background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff}
-.rightcol .rc.trash{background:#39424d;border:1px solid #5a6673;color:#e3eaf2}
-.rightcol .rc.xdel{background:#3a1f22;border:1px solid #7a3439;color:#ffb4b4}
+.rightcol .rc.trashbtn{background:#39424d;border:1px solid #5a6673;color:#e3eaf2}
+.rightcol .rc.xbtn{background:#3a1f22;border:1px solid #7a3439;color:#ffb4b4}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -345,7 +345,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v308 -->
+<!-- версия v309 -->
 </head>
 <body>
 <script>
@@ -1078,7 +1078,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="308";
+const APP_VER="309";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2485,8 +2485,8 @@ function _renderRoute(){
           <button class="rc plus" data-addmark="${rows[0].tt}" title="Добавить отметку: IR или инвент">+</button>
         </div>
         <div class="rcbot">
-          <button class="rc trash" data-void="${idx0(idxs)}" title="Удалить визит — обнулить отметки">🗑</button>
-          <button class="rc xdel" data-del="${idx0(idxs)}" title="Удалить точку из маршрута">✕</button>
+          <button class="rc trashbtn" data-void="${idx0(idxs)}" title="Удалить визит — обнулить отметки">🗑</button>
+          <button class="rc xbtn" data-del="${idx0(idxs)}" title="Удалить точку из маршрута">✕</button>
         </div>
       </div><div class="row">
       <div class="num ${isDone?"done":(running?"run":(pos===curG?"cur":""))}">${isDone?"✓":pos+1}</div>
@@ -3032,7 +3032,7 @@ function openMenuReports(){
 function openMenuApp(){
   openMenu("Приложение",[
     {t:"Версия приложения: v"+APP_VER, fn:()=>{}},
-    {t:"Обновить приложение", fn:()=>location.reload(true)},
+    {t:"Обновить приложение", fn:()=>hardRefresh()},
     {t:"Копировать данные", fn:()=>openBackup()}
   ]);
 }
