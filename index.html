@@ -360,7 +360,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v336 -->
+<!-- версия v337 -->
 </head>
 <body>
 <div id="app">
@@ -405,7 +405,9 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
   <div class="cmtbox">
     <div class="cmthead">Копия данных</div>
     <textarea id="bkp-text" style="width:100%;min-height:150px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.4 monospace"></textarea>
-    <div class="hint" id="bkp-status">«Скопировать» — заберёт всё в буфер. «Вставить» — восстановит из буфера.</div>
+    <div class="hint" id="bkp-status">«Сохранить файл» — копия в загрузки телефона. «Загрузить файл» — вернуть данные из такой копии.</div>
+    <div style="margin-top:12px;font-size:12.5px;color:#8b9aab">Автоматические снимки (приложение делает их само)</div>
+    <div id="bkp-snaps" style="margin-top:6px"></div>
     <div class="cmtfoot"><button id="bkp-save" class="primary small">Сохранить файл</button><button id="bkp-load" class="small">Загрузить файл</button></div>
     <div class="cmtfoot"><button id="bkp-copy" class="small">Скопировать</button><button id="bkp-paste" class="small">Вставить</button><button id="bkp-close" class="small">Закрыть</button></div>
     <input id="bkp-file" type="file" accept=".json,application/json" style="display:none">
@@ -1105,7 +1107,8 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="336";
+try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
+const APP_VER="337";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1167,7 +1170,29 @@ function mergePreset(s,date){
       end:old?(old.end||p.end||null):(p.end||null)};
   });
 }
-function save(){localStorage.setItem("moi-day2",JSON.stringify(state))}
+const SNAP_KEY="moi-snaps";
+function snapList(){try{return JSON.parse(localStorage.getItem(SNAP_KEY)||"[]")}catch(e){return []}}
+function snapMake(force){
+  try{
+    const arr=snapList(); const now=Date.now();
+    if(!force&&arr.length&&now-arr[arr.length-1].ts<30*60*1000)return;
+    arr.push({ts:now,days:state.days,tasks:state.tasks||[],sent:(typeof sentLog==="function"?sentLog():[])});
+    while(arr.length>6)arr.shift();
+    try{localStorage.setItem(SNAP_KEY,JSON.stringify(arr))}
+    catch(e){ while(arr.length>3)arr.shift(); localStorage.setItem(SNAP_KEY,JSON.stringify(arr)); }
+  }catch(e){}
+}
+function snapWhen(ts){
+  const d=new Date(ts), pad=n=>String(n).padStart(2,"0");
+  return pad(d.getDate())+"."+pad(d.getMonth()+1)+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+}
+function snapRestore(i){
+  const a=snapList(), s=a[i]; if(!s)return;
+  if(!confirm("Вернуть данные на "+snapWhen(s.ts)+"?\nТекущее состояние заменится."))return;
+  state.days=s.days||{}; state.tasks=s.tasks||[]; save(); renderRoute(); renderTasks(); renderCal();
+  alert("Восстановлено: "+snapWhen(s.ts));
+}
+function save(){localStorage.setItem("moi-day2",JSON.stringify(state)); try{snapMake()}catch(e){}}
 const EMBED_MARKS={"2026-11-27":{"106976":{"pnDone":false,"pnMarked":true,"pnFaces":10,"pnReason":"Запрет директора"}},"2026-11-28":{"106977":{"timMarked":true,"timDone":false,"timReason":"Другое","pnDone":true,"pnMarked":true,"pnFaces":16}}};
 const SENT_LOG={"2026-11-16": {"107069": 1, "107062": 1, "107061": 1, "177201": 1}, "2026-11-17": {"133420": 1, "106977": 2}, "2026-11-18": {"107070": 1, "107064": 1, "107072": 1, "106974": 2}, "2026-11-19": {"107071": 1, "163719": 2, "107060": 1, "107057": 1, "107065": 1, "166733": 1, "163836": 1, "177198": 1, "106975": 2, "107052": 1}, "2026-11-20": {"107056": 1, "107058": 1, "107073": 1, "106976": 2, "106977": 2}, "2026-11-21": {"123457954": 1, "107051": 1}, "2026-11-22": {"163700": 1}, "2026-11-24": {"107054": 1, "133519": 1, "163822": 1}, "2026-11-25": {"107070": 1, "106974": 2, "107072": 1, "107064": 1}, "2026-11-26": {"107057": 1, "106975": 2, "107071": 1}, "2026-11-27": {"107056": 1, "107058": 1, "107073": 1, "106976": 2}, "2026-11-28": {"106977": 2}};
 function sentLog(){try{return JSON.parse(localStorage.getItem("moi-sent")||"[]")}catch(e){return []}}
@@ -1664,7 +1689,16 @@ function openBackup(){
   const st=document.getElementById("bkp-status");
   document.getElementById("bkp-text").value=JSON.stringify({days:state.days,tasks:state.tasks,pVer:PRESET_VER,sent:sentLog()});
   st.textContent="«Скопировать» — заберёт всё в буфер. «Вставить» — восстановит из буфера.";
+  renderSnaps();
   document.getElementById("bkpwrap").classList.add("on");
+}
+function renderSnaps(){
+  const box=document.getElementById("bkp-snaps"); if(!box)return;
+  const a=snapList();
+  if(!a.length){ box.innerHTML='<div style="font-size:12.5px;color:#6f7f92">пока нет</div>'; return; }
+  box.innerHTML=a.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0">
+      <span style="font-size:12.5px;color:#cfd8e3;flex:1">${snapWhen(x.ts)} · дней ${Object.keys(x.days||{}).length}</span>
+      <button class="small" onclick="snapRestore(${i})">вернуть</button></div>`).reverse().join("");
 }
 function backupSave(){
   const t=document.getElementById("bkp-text").value||JSON.stringify({days:state.days,tasks:state.tasks,pVer:PRESET_VER,sent:sentLog()});
