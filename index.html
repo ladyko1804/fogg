@@ -16,7 +16,9 @@ header{padding:12px 16px 10px;position:sticky;top:0;background:var(--bg);border-
 h1{margin:0;font-size:17px;font-weight:650}
 .sub{color:var(--dim);font-size:13px;margin-top:3px}
 .sub b{color:var(--text);font-weight:600}
-section{padding:12px 16px calc(96px + env(safe-area-inset-bottom));display:none}
+section{padding:12px 16px 12px;display:none}
+section.on{display:block;max-height:calc(100dvh - 148px - env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html,body{overscroll-behavior-y:contain}
 section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .row{display:flex;gap:10px;align-items:flex-start}
@@ -348,7 +350,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v311 -->
+<!-- версия v312 -->
 </head>
 <body>
 <script>
@@ -1081,7 +1083,7 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
-const APP_VER="311";
+const APP_VER="312";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
