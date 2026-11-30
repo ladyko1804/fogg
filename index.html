@@ -371,7 +371,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v341 -->
+<!-- версия v342 -->
 </head>
 <body>
 <div id="app">
@@ -416,14 +416,14 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
   <div class="cmtbox">
     <div class="cmthead">Копия данных</div>
     <textarea id="bkp-text" style="width:100%;min-height:150px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.4 monospace"></textarea>
-    <div class="hint" id="bkp-status">«Отправить в облако» — выбери Google Диск или Telegram. «Загрузить файл» — вернуть данные из копии.</div>
+    <div class="hint" id="bkp-status">«Отправить на Диск» — копия уйдёт в твой Google Диск. «Загрузить файл» — вернуть данные из копии.</div>
     <div style="margin-top:12px;font-size:12.5px;color:#8b9aab">Автоматические снимки (приложение делает их само)</div>
     <div id="bkp-snaps" style="margin-top:6px"></div>
-    <div class="cmtfoot"><button id="bkp-share" class="primary small">Отправить в облако</button><button id="bkp-save" class="small">В загрузки</button></div>
+    <div class="cmtfoot"><button id="bkp-save" class="primary small">Сохранить в файл</button></div>
     <div class="cmtfoot"><button id="bkp-load" class="small">Загрузить файл</button></div>
     <div style="margin-top:12px;font-size:12.5px;color:#8b9aab">Свой Google Диск (адрес скрипта)</div>
     <input id="bkp-url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;margin-top:6px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:9px;font:12px monospace">
-    <div class="cmtfoot"><button id="bkp-gdrive" class="small">Отправить на Диск</button><button id="bkp-urlsave" class="small">Запомнить адрес</button></div>
+    <div class="cmtfoot"><button id="bkp-gdrive" class="primary small">Отправить на Диск</button><button id="bkp-urlsave" class="small">Запомнить адрес</button></div>
     <div class="cmtfoot"><button id="bkp-copy" class="small">Скопировать</button><button id="bkp-paste" class="small">Вставить</button><button id="bkp-close" class="small">Закрыть</button></div>
     <input id="bkp-file" type="file" accept=".json,application/json" style="display:none">
   </div>
@@ -1123,7 +1123,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="341";
+const APP_VER="342";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
