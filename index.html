@@ -361,7 +361,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v339 -->
+<!-- версия v340 -->
 </head>
 <body>
 <div id="app">
@@ -1110,7 +1110,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="339";
+const APP_VER="340";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2156,7 +2156,7 @@ function openStats(){
   const data=monthVisitDates(mon);
   const all=Object.entries(data).map(([tt,x])=>{
     const plan=parseInt(String(x.per||"").replace(/\D/g,""),10)||0;
-    return {tt,...x,plan,left:plan?Math.max(0,plan-x.dates.length):0};
+    return {tt,...x,plan,left:plan?Math.max(0,plan-x.dates.length):0,over:plan?Math.max(0,x.dates.length-plan):0};
   }).sort((a,b)=>b.left-a.left||a.net.localeCompare(b.net));
   const monName=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"][+mon.slice(5,7)-1];
   const w=document.createElement("div"); w.className="statwrap on";
@@ -2168,13 +2168,13 @@ function openStats(){
   w.querySelector("#st-close").onclick=()=>w.remove();
   w.querySelector("#st-save").onclick=()=>{
     const head=["Магазин","Код","Адрес","План","Была","Осталось","Даты визитов"];
-    const rr=all.map(r=>[r.net,"glz_"+r.tt,r.addr,r.plan||"",r.dates.length,r.plan?r.left:"",r.dates.map(d=>d.split("-").reverse().slice(0,2).join(".")).join(", ")]);
+    const rr=all.map(r=>[r.net,"glz_"+r.tt,r.addr,r.plan||"",r.dates.length,r.plan?(r.over?"+"+r.over:r.left):"",r.dates.map(d=>d.split("-").reverse().slice(0,2).join(".")).join(", ")]);
     const ok=saveTextFile("Статистика-"+mon+".csv", toCSV(head,rr));
     if(!ok)copyText(toCSV(head,rr));
   };
   w.querySelector("#st-copy").onclick=()=>{
     const head=["Магазин","Код","Адрес","Периодичность","Визитов","Осталось"];
-    copyText(toCSV(head, all.map(r=>[r.net,"glz_"+r.tt,r.addr,r.per||"",r.dates.length,r.plan?r.left:""])));
+    copyText(toCSV(head, all.map(r=>[r.net,"glz_"+r.tt,r.addr,r.per||"",r.dates.length,r.plan?(r.over?"+"+r.over:r.left):""])));
   };
   w.onclick=e=>{ if(e.target===w)w.remove(); };
   const body=w.querySelector("#st-body"), hints=w.querySelector("#st-hints"), qi=w.querySelector("#st-q");
@@ -2182,11 +2182,12 @@ function openStats(){
     return `<tr><td><b>${r.net}</b><br><span class="st-addr">${r.addr}</span><br><span class="st-code">glz_${r.tt}</span></td>`+
       `<td>${r.plan||"—"}</td>`+
       `<td><button class="st-num" data-dates="${r.tt}">${r.dates.length}</button></td>`+
-      `<td style="color:${r.left?"#ffb4b4":"#8fd6a0"}">${r.plan?r.left:"—"}</td></tr>`;
+      `<td style="color:${!r.plan?"":(r.over?"#8fc0ff":(r.left?"#ffb4b4":"#8fd6a0"))}">${!r.plan?"—":(r.over?"+"+r.over:r.left)}</td></tr>`;
   }
   function paint(list){
     if(!list.length){ body.innerHTML='<div class="hint" style="padding:14px">Ничего не найдено.</div>'; return }
-    const tv=list.reduce((a,r)=>a+r.dates.length,0), tl=list.reduce((a,r)=>a+(r.plan?r.left:0),0);
+    const tv=list.reduce((a,r)=>a+r.dates.length,0), tdiff=list.reduce((a,r)=>a+(r.plan?r.plan-r.dates.length:0),0);
+    const tl=(tdiff<0?"+"+Math.abs(tdiff):tdiff);
     body.innerHTML='<table class="st"><thead><tr><th>Магазин</th><th>План</th><th>Была</th><th>Осталось</th></tr></thead><tbody>'+
       list.map(rowHtml).join("")+'</tbody><tfoot><tr class="tot"><td>Итого: '+list.length+' маг.</td><td>'+list.reduce((a,r)=>a+(r.plan||0),0)+'</td><td>'+tv+'</td><td>'+tl+'</td></tr></tfoot></table>';
     body.querySelectorAll("[data-dates]").forEach(b=>b.onclick=()=>{
