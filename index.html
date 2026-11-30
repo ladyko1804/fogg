@@ -348,6 +348,16 @@ document.getElementById("todo-ok").onclick=saveTodo;
 document.getElementById("todo-cancel").onclick=()=>document.getElementById("todowrap").classList.remove("on");
 document.getElementById("bkp-copy").onclick=backupCopy;
 try{document.getElementById("bkp-share").onclick=backupShare;}catch(e){}
+try{document.getElementById("bkp-gdrive").onclick=backupDrive;}catch(e){}
+try{
+  const u=document.getElementById("bkp-url");
+  if(u){ u.value=localStorage.getItem("moi-drive-url")||"";
+    document.getElementById("bkp-urlsave").onclick=()=>{
+      localStorage.setItem("moi-drive-url", (u.value||"").trim());
+      document.getElementById("bkp-status").textContent="Адрес запомнен.";
+    };
+  }
+}catch(e){}
 try{document.getElementById("bkp-save").onclick=backupSave;}catch(e){}
 try{document.getElementById("bkp-load").onclick=backupLoad;}catch(e){}
 document.getElementById("bkp-paste").onclick=backupPaste;
@@ -361,7 +371,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v340 -->
+<!-- версия v341 -->
 </head>
 <body>
 <div id="app">
@@ -411,6 +421,9 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
     <div id="bkp-snaps" style="margin-top:6px"></div>
     <div class="cmtfoot"><button id="bkp-share" class="primary small">Отправить в облако</button><button id="bkp-save" class="small">В загрузки</button></div>
     <div class="cmtfoot"><button id="bkp-load" class="small">Загрузить файл</button></div>
+    <div style="margin-top:12px;font-size:12.5px;color:#8b9aab">Свой Google Диск (адрес скрипта)</div>
+    <input id="bkp-url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;margin-top:6px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:9px;font:12px monospace">
+    <div class="cmtfoot"><button id="bkp-gdrive" class="small">Отправить на Диск</button><button id="bkp-urlsave" class="small">Запомнить адрес</button></div>
     <div class="cmtfoot"><button id="bkp-copy" class="small">Скопировать</button><button id="bkp-paste" class="small">Вставить</button><button id="bkp-close" class="small">Закрыть</button></div>
     <input id="bkp-file" type="file" accept=".json,application/json" style="display:none">
   </div>
@@ -1110,7 +1123,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="340";
+const APP_VER="341";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1709,6 +1722,21 @@ function renderSnaps(){
   box.innerHTML=a.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0">
       <span style="font-size:12.5px;color:#cfd8e3;flex:1">${snapWhen(x.ts)} · дней ${Object.keys(x.days||{}).length}</span>
       <button class="small" onclick="snapRestore(${i})">вернуть</button></div>`).reverse().join("");
+}
+async function backupDrive(){
+  const st=document.getElementById("bkp-status");
+  const url=(localStorage.getItem("moi-drive-url")||"").trim();
+  if(!url){ st.textContent="Сначала вставь адрес скрипта и нажми «Запомнить адрес»."; return; }
+  const t=document.getElementById("bkp-text").value||JSON.stringify({days:state.days,tasks:state.tasks,pVer:PRESET_VER,sent:sentLog()});
+  st.textContent="Отправляю на Диск…";
+  try{
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:t});
+    const txt=await r.text();
+    let ok=false; try{ok=!!JSON.parse(txt).ok}catch(e){ok=r.ok}
+    if(ok){ localStorage.setItem("moi-lastbackup",String(Date.now()));
+      st.textContent="Готово: файл сохранён на твоём Google Диске."; }
+    else st.textContent="Диск ответил ошибкой. Проверь, что скрипт развёрнут с доступом «все».";
+  }catch(e){ st.textContent="Не дошло до Диска. Проверь интернет и адрес скрипта."; }
 }
 function backupShare(){
   const t=document.getElementById("bkp-text").value||JSON.stringify({days:state.days,tasks:state.tasks,pVer:PRESET_VER,sent:sentLog()});
