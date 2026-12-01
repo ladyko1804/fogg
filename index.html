@@ -377,7 +377,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v350 -->
+<!-- версия v351 -->
 </head>
 <body>
 <div id="app">
@@ -1135,7 +1135,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="350";
+const APP_VER="351";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -3241,9 +3241,33 @@ function openMenuRoute(){
   items.push({t:"↻ Пересобрать маршрут", fn:openMenuReorder});
   openMenu("Маршрут", items);
 }
+function openIrList(){
+  const d=state.active, list=pts(d);
+  const rows=[];
+  list.forEach(x=>{ if(x.ir) rows.push(x); });
+  const uniq=new Map(); rows.forEach(x=>{ if(!uniq.has(String(x.tt))) uniq.set(String(x.tt),x); });
+  const arr=[...uniq.values()];
+  const done=arr.filter(x=>rows.some(y=>String(y.tt)===String(x.tt)&&y.irDone)).length;
+  const head=(arr.length?("IR отмечен в "+arr.length+" точк"+(arr.length===1?"е":(arr.length<5?"ах":"ах"))):"IR нигде не отмечен");
+  const body=arr.length?arr.map(x=>{
+    const st=rows.some(y=>String(y.tt)===String(x.tt)&&y.irDone)?"выполнен ✓":(rows.some(y=>String(y.tt)===String(x.tt)&&y.irSkip)?"не надо":"не выполнен");
+    return '<div style="padding:8px 0;border-bottom:1px solid #2a3440">'+
+      '<div style="font-size:13.5px;color:#e6edf5">'+x.net+' · '+x.addr+'</div>'+
+      '<div style="font-size:12px;color:#8b9aab">glz_'+x.tt+' · '+st+'</div></div>';
+  }).join(""):'<div style="padding:10px 0;color:#8b9aab;font-size:13px">Сегодня ни одной отметки IR нет.</div>';
+  const w=document.createElement("div"); w.className="menuwrap on";
+  w.innerHTML='<div class="menubox"><div class="menuhead"><b>IR · '+d.split("-").reverse().join(".")+'</b><span class="menux">✕</span></div>'+
+    '<div style="font-size:13px;color:#cfd8e3;margin-bottom:6px">'+head+(arr.length?' · выполнено: '+done:'')+'</div>'+
+    body+'<button class="menubtn ok" id="ir-list-close">Закрыть</button></div>';
+  document.body.appendChild(w);
+  w.querySelector(".menux").onclick=()=>w.remove();
+  w.querySelector("#ir-list-close").onclick=()=>w.remove();
+  w.onclick=e=>{ if(e.target===w)w.remove(); };
+}
 function openMenuReports(){
   openMenu("Отчёты",[
     {t:"Скопировать итоги дня текстом", fn:copyDayText},
+    {t:"Проверить IR за день", fn:()=>openIrList()},
     {t:"Статистика визитность", fn:()=>openStats()},
     {t:"История работы за месяц", fn:()=>openHistory()}
   ]);
