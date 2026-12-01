@@ -138,6 +138,9 @@ header{position:relative}
 .factline{font-size:12.5px;color:#9db4cc;margin:7px 0 2px}
 .rptbtn{margin-top:8px;font-size:13px;padding:9px 12px}
 .rptbtn.sent{background:#1f4d2b;border-color:#2e7d32;color:#d6f5d6}
+.photobtn{margin-top:8px;font-size:13px;padding:9px 12px;background:#a13a3a;border:1px solid #c0392b;color:#ffe3e3;font-weight:600}
+.photobtn.done{background:#1f4d2b;border-color:#2e7d32;color:#d6f5d6}
+.card .photobtn{width:calc(100% - 44px) !important}
 .closing{font-size:12.5px;font-weight:700}
 .closing.bad{color:#ff6b6b}
 .addr.visitmin{color:#8fb7e8;font-size:12px;margin-top:2px}
@@ -374,7 +377,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v348 -->
+<!-- версия v350 -->
 </head>
 <body>
 <div id="app">
@@ -1132,7 +1135,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="348";
+const APP_VER="350";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2370,22 +2373,24 @@ function openHistory(monArg){
 function openAddMark(tt){
   const rows=pts(state.active).filter(x=>String(x.tt)===String(tt));
   if(!rows.length)return;
-  const hasIr=rows.some(x=>x.ir), hasInv=rows.some(x=>x.inv);
+  const hasIr=rows.some(x=>x.ir), hasInv=rows.some(x=>x.inv), hasPhoto=rows.some(x=>x.photo);
   const w=document.createElement("div"); w.className="menuwrap on";
-  let pick={ir:hasIr,inv:hasInv};
+  let pick={ir:hasIr,inv:hasInv,photo:hasPhoto};
   const render=()=>{
     w.innerHTML='<div class="menubox"><div class="menuhead"><b>Добавить отметку</b><span class="menux">✕</span></div>'+
       '<button class="menubtn '+(pick.ir?"on":"")+'" data-p="ir">IR'+(pick.ir?" ✓":"")+'</button>'+
       '<button class="menubtn '+(pick.inv?"on":"")+'" data-p="inv">Инвентаризация'+(pick.inv?" ✓":"")+'</button>'+
+      '<button class="menubtn '+(pick.photo?"on":"")+'" data-p="photo">📷 Фото в группу'+(pick.photo?" ✓":"")+'</button>'+
       '<button class="menubtn ok" data-save="1">Добавить</button>'+
       (rows.some(x=>x.ir)?'<button class="menubtn danger" data-rmir="1">Убрать отметку IR</button>':"")+
       (rows.some(x=>x.inv)?'<button class="menubtn danger" data-rminv="1">Убрать инвентаризацию</button>':"")+
+      (rows.some(x=>x.photo)?'<button class="menubtn danger" data-rmphoto="1">Убрать «Фото в группу»</button>':"")+
       '</div>';
     w.querySelector(".menux").onclick=()=>w.remove();
     w.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ const k=b.dataset.p; pick[k]=!pick[k]; render(); });
     w.querySelector("[data-save]").onclick=()=>{
       pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){
-        if(pick.ir)x.ir=true; if(pick.inv)x.inv=true;
+        if(pick.ir)x.ir=true; if(pick.inv)x.inv=true; if(pick.photo)x.photo=true;
       }});
       save(); w.remove(); renderRoute(); if(mapObj)drawMap();
       toastMsg("Добавлено: "+(pick.ir?"IR ":"")+(pick.inv?"инвент":""));
@@ -2399,6 +2404,11 @@ function openAddMark(tt){
     if(rmv)rmv.onclick=()=>{
       pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){ x.inv=false; x.invDone=false; x.invClosed=false; x.invReason=null; } });
       save(); w.remove(); renderRoute(); if(mapObj)drawMap(); toastMsg("Инвентаризация убрана из этого визита");
+    };
+    const rmp=w.querySelector("[data-rmphoto]");
+    if(rmp)rmp.onclick=()=>{
+      pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){ x.photo=false; x.photoDone=false; } });
+      save(); w.remove(); renderRoute(); if(mapObj)drawMap(); toastMsg("«Фото в группу» убрано из этого визита");
     };
   };
   render();
@@ -2716,6 +2726,7 @@ function _renderRoute(){
         </div>
         ${p.start?`<div class="factline">${fmtHM(p.start)}${p.end?"–"+fmtHM(p.end):" – идёт сейчас"}</div>`:""}
         ${rows.some(x=>x.kind!=="none")?`<button class="wide rptbtn ${rows.some(x=>x.sent)?"sent":""}" data-rpt="${idx0(idxs)}">${rows.some(x=>x.sent)?"Отчёт отправлен ✓":"Отчёт"}</button>`:""}
+        ${rows.some(x=>x.photo)?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото в группу${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
         ${rems.map(r=>`<div class="reminder">📌 ${esc(r.text)} <button class="small" data-remdone="${r.id}">✓</button></div>`).join("")}
       </div>
     </div>`;
@@ -2785,6 +2796,12 @@ function _renderRoute(){
   wrap.querySelectorAll("[data-shelf]").forEach(b=>{b.onclick=()=>{state.keepTt=gRows(rowsOf(b.dataset.shelf.split("|")[0]))[0].tt;const [i,n]=b.dataset.shelf.split("|");const g=rowsOf(i);const v=+n;gRows(g)[0].shelves=(+gRows(g)[0].shelves===v?null:v);save();renderRoute()}});
   wrap.querySelectorAll("[data-tim]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return;}state.keepTt=gRows(rowsOf(b.dataset.tim))[0].tt;openTim(b.dataset.tim)});
   wrap.querySelectorAll("[data-addmark]").forEach(b=>b.onclick=()=>{ if(!canEdit()){ toastMsg("День закрыт — открой правку в меню Маршрут"); return } openAddMark(b.dataset.addmark); });
+  wrap.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>{
+    const g=rowsOf(b.dataset.photo); if(!g||!g.rows)return;
+    const on=!g.rows.some(x=>x.photoDone);
+    g.rows.forEach(x=>{ x.photoDone=on; });
+    save(); renderRoute();
+  });
   wrap.querySelectorAll("[data-chk]").forEach(b=>b.onclick=()=>{
     const g=rowsOf(b.dataset.chk); if(!g||!g.rows||!g.rows.length)return;
     const on=!g.rows.some(x=>x.chk);
