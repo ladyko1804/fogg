@@ -377,7 +377,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v353 -->
+<!-- версия v354 -->
 </head>
 <body>
 <div id="app">
@@ -1135,7 +1135,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="353";
+const APP_VER="354";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2565,6 +2565,8 @@ function _renderRoute(){
     const irT=tts.filter(t=>all.some(p=>String(p.tt)===t&&p.ir));
     const irTotal=irT.length;
     const irDone=irT.filter(t=>all.some(p=>String(p.tt)===t&&p.ir&&p.irDone)).length;
+    const phT=tts.filter(t=>all.some(p=>String(p.tt)===t&&p.photo));
+    const phDone=phT.filter(t=>all.some(p=>String(p.tt)===t&&p.photo&&p.photoDone)).length;
     const mon=state.active.slice(0,7), seenInv={};
     let invMonthDone=0;
     Object.keys(state.days).filter(d=>d.slice(0,7)===mon).forEach(d=>{
@@ -2593,7 +2595,7 @@ function _renderRoute(){
         const pers=all.length-work.length;
         return `визитов: <b>${doneRows}/${work.length}</b> · магазинов: <b>${closedStores}/${wt.length}</b>`+(pers?` · личных: <b>${pers}</b>`:"")+"<br>";})()+
       `IR: <b>${irDone}/${irTotal}</b> · инвент: <b>${invDone}/${invT.length}</b> · ТИМ: <b>${timGot}/${timNeed}</b><br>`+
-      `отчётов: <b>${sentRep}/${needRep}</b>`+
+      `отчётов: <b>${sentRep}/${needRep}</b>`+(phT.length?` · фото: <b>${phDone}/${phT.length}</b>`:"")+
       (state.reorderNext&&(Date.now()-(state.reorderTs||0))<300000?`<br><span style="color:#8fc0ff">маршрут перестроен · следующая: ${state.reorderNext}</span>`:"")+
       (worked?` · в магазинах ${fmtDur(worked)}`:"")+
       (navigator.onLine?"":" · офлайн")+
