@@ -371,7 +371,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v345 -->
+<!-- версия v346 -->
 </head>
 <body>
 <div id="app">
@@ -1129,7 +1129,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="345";
+const APP_VER="346";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1618,7 +1618,8 @@ async function reorderDay(kind){
   rest.forEach(p=>{ const k=String(p.tt); if(!seen.has(k)){seen.set(k,[]);groups.push(seen.get(k));} seen.get(k).push(p); });
   const last=done.length?done[done.length-1]:null;
   let start=(last&&last.la!=null)?[last.la,last.lo]:[HOME.la,HOME.lo];
-  if(kind==="home"){ start=[HOME.la,HOME.lo]; }
+  if(kind==="home"){ start=[HOME.la,HOME.lo]; state.routeStart="home"; }
+  if(kind==="near"){ state.routeStart="me"; }
   if(kind==="near"){
     const me=await new Promise(res=>{
       if(!navigator.geolocation){res(null);return}
@@ -2471,8 +2472,12 @@ function drawMap(){
         ps[idx].la=ps[idx].la+Math.sin(a)*R; ps[idx].lo=ps[idx].lo+Math.cos(a)*R;});
     });
   }
-  const st0=(state.me&&state.me.la!=null)?{la:state.me.la,lo:state.me.lo,label:"где я"}
-    :((state.start&&state.start.la!=null)?state.start:{la:HOME.la,lo:HOME.lo,label:"дом"});
+  let st0;
+  if(state.routeStart==="home"){ st0={la:HOME.la,lo:HOME.lo,label:"дом"}; }
+  else if(state.routeStart==="me"&&state.me&&state.me.la!=null){ st0={la:state.me.la,lo:state.me.lo,label:"где я"}; }
+  else if(state.me&&state.me.la!=null){ st0={la:state.me.la,lo:state.me.lo,label:"где я"}; }
+  else if(state.start&&state.start.la!=null){ st0=state.start; }
+  else { st0={la:HOME.la,lo:HOME.lo,label:"дом"}; }
   const ll=(st0?[[st0.la,st0.lo]]:[]).concat(ps.map(p=>[p.la,p.lo]));
   if(ll.length>1) L.polyline(ll,{color:"#000",weight:3.5,opacity:.9}).addTo(mapObj);
   if(st0){
