@@ -318,8 +318,9 @@ tr.tot td{color:#cfe3ff}
 .rightcol .rc{width:32px;height:32px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1;cursor:pointer}
 .rightcol .rc.info{background:#2563c9;border:1px solid #2563c9;color:#ffffff}
 .rightcol .rc.plus{background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff}
-.rightcol .rc.chk{background:#3a4149;border:1px solid #59636e}
-.rightcol .rc.chk.on{background:#2e7d32;border:1px solid #47a14b}
+.rightcol .rc.chk{background:#2a3138;border:1px solid #59636e}
+.rightcol .rc.chk .cdot{width:18px;height:18px;border-radius:50%;border:2px solid #93a2b3;background:transparent;display:block;box-sizing:border-box}
+.rightcol .rc.chk.on .cdot{border-color:#37b24d;background:#37b24d;box-shadow:inset 0 0 0 4px #1e242b}
 .rightcol .rc.trashbtn{background:#39424d;border:1px solid #5a6673;color:#e3eaf2}
 .rightcol .rc.xbtn{background:#3a1f22;border:1px solid #7a3439;color:#ffb4b4}
 
@@ -373,7 +374,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v347 -->
+<!-- версия v348 -->
 </head>
 <body>
 <div id="app">
@@ -1131,7 +1132,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="347";
+const APP_VER="348";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2655,7 +2656,7 @@ function _renderRoute(){
         <div class="rctop">
           <button class="rc info" data-info="${idx0(idxs)}" title="Информация о магазине">i</button>
           <button class="rc plus" data-addmark="${rows[0].tt}" title="Изменить визит: IR, инвентаризация">✎</button>
-          <button class="rc chk${rows.some(x=>x.chk)?" on":""}" data-chk="${rows[0].tt}" title="Отметить: сверила с рабочим приложением"></button>
+          <button class="rc chk${rows.some(x=>x.chk)?" on":""}" data-chk="${idx0(idxs)}" title="Отметить: сверила с рабочим приложением"><span class="cdot"></span></button>
         </div>
         <div class="rcbot">
           <button class="rc trashbtn" data-void="${idx0(idxs)}" title="Удалить визит — обнулить отметки">🗑</button>
@@ -2785,9 +2786,9 @@ function _renderRoute(){
   wrap.querySelectorAll("[data-tim]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return;}state.keepTt=gRows(rowsOf(b.dataset.tim))[0].tt;openTim(b.dataset.tim)});
   wrap.querySelectorAll("[data-addmark]").forEach(b=>b.onclick=()=>{ if(!canEdit()){ toastMsg("День закрыт — открой правку в меню Маршрут"); return } openAddMark(b.dataset.addmark); });
   wrap.querySelectorAll("[data-chk]").forEach(b=>b.onclick=()=>{
-    const g=rowsOf(String(b.dataset.chk)); if(!g.length)return;
-    const on=!g.some(x=>x.chk);
-    g.forEach(x=>{ x.chk=on; });
+    const g=rowsOf(b.dataset.chk); if(!g||!g.rows||!g.rows.length)return;
+    const on=!g.rows.some(x=>x.chk);
+    g.rows.forEach(x=>{ x.chk=on; });
     save(); renderRoute();
   });
   wrap.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return}openIr(b.dataset.tt)});
