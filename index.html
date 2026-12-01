@@ -371,7 +371,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v344 -->
+<!-- версия v345 -->
 </head>
 <body>
 <div id="app">
@@ -1129,7 +1129,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="344";
+const APP_VER="345";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1618,6 +1618,7 @@ async function reorderDay(kind){
   rest.forEach(p=>{ const k=String(p.tt); if(!seen.has(k)){seen.set(k,[]);groups.push(seen.get(k));} seen.get(k).push(p); });
   const last=done.length?done[done.length-1]:null;
   let start=(last&&last.la!=null)?[last.la,last.lo]:[HOME.la,HOME.lo];
+  if(kind==="home"){ start=[HOME.la,HOME.lo]; }
   if(kind==="near"){
     const me=await new Promise(res=>{
       if(!navigator.geolocation){res(null);return}
@@ -1645,7 +1646,7 @@ async function reorderDay(kind){
       if(kind==="time"){
         const d=hoursCloseMin(A.g[0].hours)-hoursCloseMin(B.g[0].hours);
         if(Math.abs(d)>0.5)return d;
-      }else if(kind==="near"){
+      }else if(kind==="near"||kind==="home"){
         /* только расстояние */
       }else{
         const d=storeRank(A.g)-storeRank(B.g);
@@ -3133,6 +3134,7 @@ function openMapReorderMenu(){
     {t:"🕒 По времени работы", fn:()=>reorderDay("time")},
     {t:"⭐ По приоритетности", fn:()=>reorderDay("prio")},
     {t:"📍 По удалённости от меня", fn:()=>reorderDay("near")},
+    {t:"🏠 От дома", fn:()=>reorderDay("home")},
     {t:"🧭 Первые 5 точек — в Навигатор", fn:()=>openYandexFirst(5)},
     {t:"🧭 Первые 10 точек — в Навигатор", fn:()=>openYandexFirst(10)}
   ]);
@@ -3194,7 +3196,8 @@ function openMenuReorder(){
   openMenu("Пересобрать маршрут",[
     {t:"🕒 По времени работы", fn:()=>reorderDay("time")},
     {t:"⭐ По приоритетности", fn:()=>reorderDay("prio")},
-    {t:"📍 По удалённости от меня", fn:()=>reorderDay("near")}
+    {t:"📍 По удалённости от меня", fn:()=>reorderDay("near")},
+    {t:"🏠 От дома", fn:()=>reorderDay("home")}
   ]);
 }
 function openMenuRoute(){
