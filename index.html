@@ -377,7 +377,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v352 -->
+<!-- версия v353 -->
 </head>
 <body>
 <div id="app">
@@ -1135,7 +1135,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="352";
+const APP_VER="353";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2562,7 +2562,9 @@ function _renderRoute(){
       if(w.some(p=>p.kind==="km")){ timNeed+=2; if(w.some(p=>p.timDone))timGot++; if(w.some(p=>p.pnDone))timGot++; }
       else { timNeed+=1; if(w.every(p=>p.timDone))timGot++; }
     });
-    const irTotal=all.filter(p=>p.ir).length, irDone=all.filter(p=>p.ir&&p.irDone).length;
+    const irT=tts.filter(t=>all.some(p=>String(p.tt)===t&&p.ir));
+    const irTotal=irT.length;
+    const irDone=irT.filter(t=>all.some(p=>String(p.tt)===t&&p.ir&&p.irDone)).length;
     const mon=state.active.slice(0,7), seenInv={};
     let invMonthDone=0;
     Object.keys(state.days).filter(d=>d.slice(0,7)===mon).forEach(d=>{
