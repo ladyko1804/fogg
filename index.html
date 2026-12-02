@@ -349,6 +349,7 @@ body{overflow:hidden}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .mbtn.re{background:#4a3a12;border-color:#a8830f;color:#ffeec2}
 .menuline{flex-wrap:nowrap !important}
+.menuline .menubig{padding-left:0 !important;padding-right:0 !important;font-size:11px !important;letter-spacing:-.2px}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -379,6 +380,7 @@ try{document.getElementById("bkp-load").onclick=backupLoad;}catch(e){}
 document.getElementById("bkp-paste").onclick=backupPaste;
 document.getElementById("bkp-close").onclick=()=>document.getElementById("bkpwrap").classList.remove("on");
 document.getElementById("inf-close").onclick=()=>document.getElementById("infwrap").classList.remove("on");
+try{document.getElementById("inf-edit").onclick=openShopEdit;}catch(e){}
 document.getElementById("opt-cancel").onclick=()=>document.getElementById("optwrap").classList.remove("on");
 document.getElementById("add-cancel").onclick=()=>document.getElementById("addwrap").classList.remove("on");
 document.getElementById("tim-cancel").onclick=()=>document.getElementById("timwrap").classList.remove("on");
@@ -387,7 +389,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v370 -->
+<!-- версия v372 -->
 </head>
 <body>
 <div id="app">
@@ -449,7 +451,7 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
   <div class="cmtbox">
     <div class="cmthead" id="inf-who">Информация</div>
     <div id="inf-body" style="font-size:13.5px;line-height:1.55;color:#cfd8e3"></div>
-    <div class="cmtfoot"><button id="inf-close" class="small">Закрыть</button></div>
+    <div class="cmtfoot"><button id="inf-edit" class="primary small">✎ Править</button><button id="inf-close" class="small">Закрыть</button></div>
   </div>
 </div>
 
@@ -1145,7 +1147,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="370";
+const APP_VER="372";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1155,6 +1157,7 @@ if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo
   if(!Array.isArray(state.history))state.history=[];
   if(!state.active)state.active=todayISO;
   if(!state.sent)state.sent=[];
+  if(!state.shops||typeof state.shops!=="object")state.shops={};
   state.unlock=false;
 })();
 function load(){
@@ -1836,8 +1839,31 @@ function commentHistory(tt){
   });
   return out;
 }
+function openShopEdit(){
+  const p=pts(state.active)[state._infIdx]; if(!p)return;
+  const tt=String(p.tt), b=baseOf(tt)||{}, sh=(state.shops&&state.shops[tt])||{};
+  const F=[["dir","Директор / админ"],["pp","Печать ценников"],["bx","Боксы"],["ks","КСО"],["kb","КСО с боксами"],["st","Где товар"],["ck","Отмечаться"]];
+  const w=document.createElement("div"); w.className="menuwrap on";
+  w.innerHTML='<div class="menubox"><div class="menuhead"><b>Карточка · '+esc(p.net)+'</b><span class="menux">✕</span></div>'+
+    F.map(f=>'<label style="font-size:12.5px;color:#8b9aab">'+f[1]+'</label>'+
+      '<input data-k="'+f[0]+'" value="'+esc(String(sh[f[0]]!=null?sh[f[0]]:(b[f[0]]||"")))+'" style="width:100%;margin:2px 0 8px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:9px">').join("")+
+    '<div class="cmtfoot"><button class="menubtn ok" data-ok="1">Сохранить</button></div></div>';
+  document.body.appendChild(w);
+  w.querySelector(".menux").onclick=()=>w.remove();
+  w.onclick=e=>{ if(e.target===w)w.remove(); };
+  w.querySelector("[data-ok]").onclick=()=>{
+    const obj={};
+    w.querySelectorAll("[data-k]").forEach(inp=>{ obj[inp.dataset.k]=inp.value.trim(); });
+    state.shops=state.shops||{}; state.shops[tt]=obj; save();
+    w.remove(); showInfo(state._infIdx); if(mapObj)drawMap();
+    toastMsg("Карточка сохранена");
+  };
+}
 function showInfo(i){
+  state._infIdx=+i;
   const p=pts(state.active)[+i]; const b=baseOf(p.tt)||{};
+  const sh=(state.shops&&state.shops[String(p.tt)])||{};
+  const pick=(k,fallback)=>(sh[k]!=null&&String(sh[k]).trim()!=="")?sh[k]:(fallback||"");
   const personal=/личн/i.test((p.proj||"")+" "+(p.net||""))||!/^\d+$/.test(String(p.tt));
   if(personal){
     document.getElementById("inf-who").textContent=(p.net||"Личное дело")+" · "+(p.addr||"");
@@ -1860,13 +1886,13 @@ function showInfo(i){
     ["Часы работы", val(p.hours!=="—"?p.hours:(b.h||""))],
     ["Уровень", val(p.lvl!=="—"?p.lvl:(b.l||""))],
     ["Приоритет", val(p.prio||b.p||"")],
-    ["Директор / админ", val(dir)],
-    ["Печать ценников", val(b.pp||"")],
-    ["Боксы", val(b.bx||"")],
-    ["КСО", val(b.ks||"")],
-    ["КСО с боксами", val(b.kb||"")],
-    ["Где товар", val(b.st||"")],
-    ["Отмечаться", val(b.ck||"")],
+    ["Директор / админ", val(pick("dir",dir))],
+    ["Печать ценников", val(pick("pp",b.pp))],
+    ["Боксы", val(pick("bx",b.bx))],
+    ["КСО", val(pick("ks",b.ks))],
+    ["КСО с боксами", val(pick("kb",b.kb))],
+    ["Где товар", val(pick("st",b.st))],
+    ["Отмечаться", val(pick("ck",b.ck))],
     ["Координаты", b.ap?"примерные — нужна геометка":"точные"]
   ];
   const body="<div>"+rows.map(([k,v])=>`<div style="display:flex;gap:8px;padding:3px 0"><span style="color:#8b9aab;min-width:132px">${k}:</span><span>${esc(v)}</span></div>`).join("")+"</div>"
