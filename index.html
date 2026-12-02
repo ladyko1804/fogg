@@ -389,7 +389,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v379 -->
+<!-- версия v380 -->
 </head>
 <body>
 <div id="app">
@@ -1127,8 +1127,6 @@ function shortReason(r){
   if(!t)return "Другое";
   if(t.includes("запрет"))return "ЗАПРЕТ ДМ";
   if(t.includes("нтз")||t.includes("товар")||t.includes("набор"))return "НТЗ";
-  if(t.includes("места"))return "Нет места";
-  if(t.includes("оборуд"))return "Нет оборудования";
   return "Другое";
 }
 function lvlCls(l){
@@ -1157,7 +1155,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="379";
+const APP_VER="380";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
