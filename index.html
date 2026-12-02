@@ -389,7 +389,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v383 -->
+<!-- версия v384 -->
 </head>
 <body>
 <div id="app">
@@ -1155,7 +1155,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="383";
+const APP_VER="384";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2738,7 +2738,7 @@ function _renderRoute(){
           ${(()=>{const ti=state.tasks.findIndex(t=>t&&t.tt&&String(t.tt)===String(p.tt)); if(ti<0)return "";
             const T=state.tasks[ti];
             return `<button class="chk ${T.done?"on":""}" data-task="${ti}" title="${esc(T.text)}">★ Задача${T.done?" : ✓":""}</button>`;})()}
-          ${p.kind==="km"?`<button class="chk ${rows.some(x=>x.in7Done)?"on":""}" ${(started||canEdit())?"":"disabled"} data-in7="${idx0(idxs)}">Инициатива 7${rows.some(x=>x.in7Done)?" : ✓":""}</button>`:""}
+          ${p.kind==="km"?`<button class="chk ${rows.some(x=>x.in7Done)?"on":""}" ${(started||canEdit())?"":"disabled"} data-in7="${idx0(idxs)}">ТИМ: Инициатива 7${rows.some(x=>x.in7Done)?" : ✓":""}</button>`:""}
           ${p.kind==="dk"?(()=>{const sd=rows.some(x=>x.skuDone);const sk=rows.find(x=>x.skuFaces)||{};const sb=rows.find(x=>x.shelves&&x.shelves>0);const sf=sk.skuFaces||(sb?sb.shelves:0);
   const rv=rows.find(x=>x.skuReason)||{};
   const mark=sd?(" : "+(sf||"✓")):(" : "+(sf?sf+" · ":"")+shortReason(rv.skuReason));
@@ -2749,7 +2749,7 @@ function _renderRoute(){
             return `<button class="chk ${dn?"on":(mk?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} data-tim="${idx0(idxs)}">${dn?(timLabel+" : "+(sh?sh.shelves:"✓")):(mk?(timLabel+" : "+shortReason((rows.find(x=>x.timReason)||{}).timReason)):timLabel)}</button>`;})():""}
           ${rows.some(x=>x.ir)?`<button class="chk ${rows.filter(x=>x.ir).some(x=>x.irSkip)?"past":(rows.filter(x=>x.ir).every(x=>x.irDone)?"on":"")}" ${(started||canEdit())?"":"disabled"} data-ir="${idx0(idxs)}" data-tt="${rows[0].tt}">${(()=>{const w=rows.filter(x=>x.ir);const done=w.every(x=>x.irDone),warn=w.some(x=>x.irWarn);return w.some(x=>x.irSkip)?"IR — не надо":(done?(warn?"IR : ✓ ⚠️":"IR : ✓"):"IR")})()}</button>`:""}
           ${pns!==null?(()=>{const pf=rows.find(x=>x.pnFaces),pr=rows.find(x=>x.pnReason);const marked=rows.some(x=>x.pnMarked);
-            const label=pns?("ПН : ✓"+(pf?" "+pf.pnFaces+" фейсов":"")):(marked?("ПН : ✗ "+((pr&&pr.pnReason)||"нет")+(pf?" · "+pf.pnFaces+" фейсов":"")):"ПН");
+            const label=pns?("ТИМ: ПН : "+(pf?pf.pnFaces+" фейсов":"✓")):(marked?("ТИМ: ПН : "+shortReason(pr&&pr.pnReason)):"ТИМ: ПН");
             return `<button class="chk ${pns?"on":(marked?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} data-pn="${idx0(idxs)}">${label}</button>`;})():""}
 
         </div>
