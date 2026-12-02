@@ -49,18 +49,19 @@ nav a.on{color:var(--accent)}
 nav a b{display:block;font-size:17px;font-weight:400}
 .hint{font-size:12.5px;color:var(--dim);margin-top:8px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
-ul.tasks{list-style:none;padding:0;margin:0}
-ul.tasks li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-ul.tasks li:last-child{border-bottom:0}
+ul.tasks{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+ul.tasks li{display:flex;gap:12px;align-items:center;position:relative;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:14px 56px 14px 14px;min-height:64px}
 ul.tasks li.checked .txt{text-decoration:line-through;color:var(--dim)}
-ul.tasks li{position:relative;padding-right:48px}
+ul.tasks li .txt{flex:1;font-size:14.5px;line-height:1.35;word-break:break-word}
 .taskcol{position:absolute;right:6px;top:6px;bottom:6px;display:flex;flex-direction:column;justify-content:space-between}
 .taskcol button{width:32px;height:32px;border-radius:10px;padding:0;font-size:15px;line-height:1;border:1px solid transparent}
 .taskcol .tedit{background:#1d3350;border-color:#3f7fd0;color:#cfe3ff}
 .taskcol .tdel{background:#3a1f22;border-color:#7a3439;color:#ffb4b4}
 .star{background:none;border:0;padding:0 6px 0 0;font-size:19px;line-height:1;color:#4d5a68}
 .star.on{color:#e03131}
-ul.tasks li.important{border-left:3px solid #e03131;padding-left:7px}
+ul.tasks li.important{border-left:3px solid #e03131;padding-left:12px}
 .txt[data-t]{cursor:pointer}
 .txt{flex:1}
 .code{font-size:16.5px;font-weight:700;letter-spacing:.2px;color:#eaf1f8;margin-left:8px}
@@ -386,7 +387,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v368 -->
+<!-- версия v369 -->
 </head>
 <body>
 <div id="app">
@@ -1144,7 +1145,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="368";
+const APP_VER="369";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
