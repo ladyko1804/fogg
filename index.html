@@ -389,7 +389,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v377 -->
+<!-- версия v378 -->
 </head>
 <body>
 <div id="app">
@@ -1148,7 +1148,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="377";
+const APP_VER="378";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2422,7 +2422,7 @@ function openAddMark(tt){
   const rows=pts(state.active).filter(x=>String(x.tt)===String(tt));
   if(!rows.length)return;
   const FLAGS=[["ir","IR"],["inv","Инвентаризация"],["photo","📷 Фото в группу"],
-               ["sku","Сезонные скю"],["gift","Подарочные наборы"],["in7","ТИМ Инициатива 7"]];
+               ["sku","ТИМ: Сезонные СКЮ"],["gift","Подарочные наборы"],["in7","ТИМ Инициатива 7"]];
   const initial={}; FLAGS.forEach(f=>{ initial[f[0]]=rows.some(x=>x[f[0]]); });
   let pick={}; FLAGS.forEach(f=>{ pick[f[0]]=initial[f[0]]; });
   const w=document.createElement("div"); w.className="menuwrap on";
@@ -2735,7 +2735,7 @@ function _renderRoute(){
           ${p.kind==="dk"?(()=>{const sd=rows.some(x=>x.skuDone);const sk=rows.find(x=>x.skuFaces)||{};const sf=sk.skuFaces||0;
   const mark=sd?(" : ✓"+(sf?" "+sf:"")):(sf?(" : ✗ "+sf):"");
   const cls=sd?"on":(sf?"no":"");
-  return `<button class="chk ${cls}" ${(started||canEdit())?"":"disabled"} data-sku="${idx0(idxs)}">Сезонные скю${mark}</button>`;})():""}
+  return `<button class="chk ${cls}" ${(started||canEdit())?"":"disabled"} data-sku="${idx0(idxs)}">ТИМ: Сезонные СКЮ${mark}</button>`;})():""}
           ${(tim!==null&&p.kind!=="dk")?(()=>{const mk=rows.some(x=>x.timMarked),dn=rows.filter(x=>x.kind!=="none").every(x=>x.timDone&&x.timMarked);
             const sh=rows.find(x=>x.shelves&&x.shelves>0);
             return `<button class="chk ${dn?"on":(mk?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} data-tim="${idx0(idxs)}">${dn?timLabel+" : ✓"+(sh?" "+sh.shelves:""):(mk?timLabel+" : ✗ "+((rows.find(x=>x.timReason)||{}).timReason||"нет"):timLabel)}</button>`;})():""}
