@@ -53,7 +53,11 @@ ul.tasks{list-style:none;padding:0;margin:0}
 ul.tasks li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 ul.tasks li:last-child{border-bottom:0}
 ul.tasks li.checked .txt{text-decoration:line-through;color:var(--dim)}
-.editbtn{padding:4px 8px;line-height:1}
+ul.tasks li{position:relative;padding-right:48px}
+.taskcol{position:absolute;right:6px;top:6px;bottom:6px;display:flex;flex-direction:column;justify-content:space-between}
+.taskcol button{width:32px;height:32px;border-radius:10px;padding:0;font-size:15px;line-height:1;border:1px solid transparent}
+.taskcol .tedit{background:#1d3350;border-color:#3f7fd0;color:#cfe3ff}
+.taskcol .tdel{background:#3a1f22;border-color:#7a3439;color:#ffb4b4}
 .star{background:none;border:0;padding:0 6px 0 0;font-size:19px;line-height:1;color:#4d5a68}
 .star.on{color:#e03131}
 ul.tasks li.important{border-left:3px solid #e03131;padding-left:7px}
@@ -382,7 +386,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v367 -->
+<!-- версия v368 -->
 </head>
 <body>
 <div id="app">
@@ -1140,7 +1144,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="367";
+const APP_VER="368";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -3089,8 +3093,7 @@ function renderTasks(){
   ul.innerHTML=remHtml+state.tasks.map((t,i)=>`<li class="${t.done?"checked":""}${t.imp?" important":""}">
     <button class="star ${t.imp?"on":""}" data-imp="${i}" title="Очень важное">★</button>
     <span class="txt" data-t="${i}" title="Нажми, когда сделано">${t.text}</span>
-    <button class="small editbtn" data-edit="${i}" title="Изменить текст">✎</button>
-    <button class="small" data-del="${i}">✕</button></li>`).join("")||(remHtml?"":'<li class="hint">Пока пусто</li>');
+    <div class="taskcol"><button class="tedit" data-edit="${i}" title="Изменить">✎</button><button class="tdel" data-del="${i}" title="Удалить">✕</button></div></li>`).join("")||(remHtml?"":'<li class="hint">Пока пусто</li>');
   ul.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=state.tasks[+b.dataset.t];t.done=!t.done;save();renderTasks()});
   ul.querySelectorAll("[data-imp]").forEach(b=>b.onclick=()=>{const t=state.tasks[+b.dataset.imp];t.imp=!t.imp;save();renderTasks()});
   ul.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
