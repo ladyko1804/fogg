@@ -387,7 +387,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v369 -->
+<!-- версия v370 -->
 </head>
 <body>
 <div id="app">
@@ -604,7 +604,7 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
     </div>
     <div class="hint">Задачи живут в этом телефоне.</div>
   </div>
-  <div class="card"><ul class="tasks" id="t-list"></ul></div>
+  <ul class="tasks" id="t-list"></ul>
 </section>
 
 <nav>
@@ -1145,7 +1145,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="369";
+const APP_VER="370";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
