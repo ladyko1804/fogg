@@ -389,7 +389,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v373 -->
+<!-- версия v374 -->
 </head>
 <body>
 <div id="app">
@@ -1147,7 +1147,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="373";
+const APP_VER="374";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1365,7 +1365,7 @@ const TIM_ITEMS={
     {k:"odnoraz",t:"60% одноразок"}
   ]
 };
-const TIM_REASONS=["Запрет директора","Нет оборудования на КСО","Нет места","НТЗ","Другое"];
+const TIM_REASONS=["Нет наборов (не привезли)","Запрет директора","Нет места","Нет оборудования на КСО","НТЗ","Другое"];
 let timIdx=null,timChoice=null,timReason=null,timShelves=null,timChecks={};
 function openTim(i){
   timIdx=+i; const p=pts(state.active)[timIdx];
@@ -1443,6 +1443,7 @@ function saveTim(){
   pts(state.active).forEach(x=>{ if(String(x.tt)===String(p.tt)&&x.kind!=="none"){
     x.timMarked=true; x.timDone=(timChoice==="done"); x.timReason=(timChoice==="no"?why:null);
     if(timChoice==="done"&&timShelves)x.shelves=timShelves;
+    if(p.kind==="dk"){ x.sku=true; x.skuDone=(timChoice==="done"); x.skuReason=(timChoice==="no"?why:null); }
   }});
   save(); document.getElementById("timwrap").classList.remove("on"); renderRoute();
 }
@@ -2846,7 +2847,8 @@ function _renderRoute(){
   });
   wrap.querySelectorAll("[data-sku]").forEach(b=>b.onclick=()=>{
     const g=rowsOf(b.dataset.sku); if(!g||!g.rows)return;
-    const on=!g.rows.some(x=>x.skuDone); g.rows.forEach(x=>{ x.skuDone=on; }); save(); renderRoute();
+    const idx=pts(state.active).findIndex(x=>String(x.tt)===String(g.rows[0].tt));
+    if(idx>=0) openTim(idx);
   });
   wrap.querySelectorAll("[data-gift]").forEach(b=>b.onclick=()=>{
     const g=rowsOf(b.dataset.gift); if(!g||!g.rows)return;
