@@ -377,7 +377,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v360 -->
+<!-- версия v362 -->
 </head>
 <body>
 <div id="app">
@@ -1135,7 +1135,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="360";
+const APP_VER="362";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2373,56 +2373,30 @@ function openHistory(monArg){
 function openAddMark(tt){
   const rows=pts(state.active).filter(x=>String(x.tt)===String(tt));
   if(!rows.length)return;
-  const hasIr=rows.some(x=>x.ir), hasInv=rows.some(x=>x.inv), hasPhoto=rows.some(x=>x.photo), hasSku=rows.some(x=>x.sku), hasGift=rows.some(x=>x.gift);
+  const FLAGS=[["ir","IR"],["inv","Инвентаризация"],["photo","📷 Фото в группу"],
+               ["sku","Сезонные скю"],["gift","Подарочные наборы"],["in7","ТИМ Инициатива 7"]];
+  const initial={}; FLAGS.forEach(f=>{ initial[f[0]]=rows.some(x=>x[f[0]]); });
+  let pick={}; FLAGS.forEach(f=>{ pick[f[0]]=initial[f[0]]; });
   const w=document.createElement("div"); w.className="menuwrap on";
-  let pick={ir:hasIr,inv:hasInv,photo:hasPhoto,sku:hasSku,gift:hasGift};
+  const changed=()=>FLAGS.some(f=>!!pick[f[0]]!==!!initial[f[0]]);
+  const adding=()=>FLAGS.some(f=>pick[f[0]]&&!initial[f[0]]);
   const render=()=>{
-    w.innerHTML='<div class="menubox"><div class="menuhead"><b>Добавить отметку</b><span class="menux">✕</span></div>'+
-      '<button class="menubtn '+(pick.ir?"on":"")+'" data-p="ir">IR'+(pick.ir?" ✓":"")+'</button>'+
-      '<button class="menubtn '+(pick.inv?"on":"")+'" data-p="inv">Инвентаризация'+(pick.inv?" ✓":"")+'</button>'+
-      '<button class="menubtn '+(pick.photo?"on":"")+'" data-p="photo">📷 Фото в группу'+(pick.photo?" ✓":"")+'</button>'+
-      '<button class="menubtn '+(pick.sku?"on":"")+'" data-p="sku">Сезонные скю'+(pick.sku?" ✓":"")+'</button>'+
-      '<button class="menubtn '+(pick.gift?"on":"")+'" data-p="gift">Подарочные наборы'+(pick.gift?" ✓":"")+'</button>'+
-      '<button class="menubtn ok" data-save="1">Добавить</button>'+
-      (rows.some(x=>x.ir)?'<button class="menubtn danger" data-rmir="1">Убрать отметку IR</button>':"")+
-      (rows.some(x=>x.inv)?'<button class="menubtn danger" data-rminv="1">Убрать инвентаризацию</button>':"")+
-      (rows.some(x=>x.photo)?'<button class="menubtn danger" data-rmphoto="1">Убрать «Фото в группу»</button>':"")+
-      (rows.some(x=>x.sku)?'<button class="menubtn danger" data-rmsku="1">Убрать «Сезонные скю»</button>':"")+
-      (rows.some(x=>x.gift)?'<button class="menubtn danger" data-rmgift="1">Убрать «Подарочные наборы»</button>':"")+
-      '</div>';
+    const label=!changed()?"Применить":(adding()?"Добавить":"Убрать");
+    w.innerHTML='<div class="menubox"><div class="menuhead"><b>Отметки визита</b><span class="menux">✕</span></div>'+
+      FLAGS.map(f=>'<button class="menubtn '+(pick[f[0]]?"on":"")+'" data-p="'+f[0]+'">'+f[1]+(pick[f[0]]?" ✓":"")+'</button>').join("")+
+      '<button class="menubtn ok" data-save="1">'+label+'</button></div>';
     w.querySelector(".menux").onclick=()=>w.remove();
     w.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ const k=b.dataset.p; pick[k]=!pick[k]; render(); });
     w.querySelector("[data-save]").onclick=()=>{
       pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){
-        if(pick.ir)x.ir=true; if(pick.inv)x.inv=true; if(pick.photo)x.photo=true; if(pick.sku)x.sku=true; if(pick.gift)x.gift=true;
+        FLAGS.forEach(f=>{ const k=f[0];
+          if(pick[k]) x[k]=true;
+          else { x[k]=false; x[k+"Done"]=false; x[k+"Skip"]=false; x[k+"Warn"]=false;
+                 if(k==="inv"){ x.invClosed=false; x.invReason=null; } }
+        });
       }});
       save(); w.remove(); renderRoute(); if(mapObj)drawMap();
-      toastMsg("Добавлено: "+(pick.ir?"IR ":"")+(pick.inv?"инвент":""));
-    };
-    const rmi=w.querySelector("[data-rmir]");
-    if(rmi)rmi.onclick=()=>{
-      pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){ x.ir=false; x.irDone=false; x.irWarn=false; x.irSkip=false; } });
-      save(); w.remove(); renderRoute(); if(mapObj)drawMap(); toastMsg("IR убран из этого визита");
-    };
-    const rmv=w.querySelector("[data-rminv]");
-    if(rmv)rmv.onclick=()=>{
-      pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){ x.inv=false; x.invDone=false; x.invClosed=false; x.invReason=null; } });
-      save(); w.remove(); renderRoute(); if(mapObj)drawMap(); toastMsg("Инвентаризация убрана из этого визита");
-    };
-    const rms=w.querySelector("[data-rmsku]");
-    if(rms)rms.onclick=()=>{
-      pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){ x.sku=false; x.skuDone=false; } });
-      save(); w.remove(); renderRoute(); if(mapObj)drawMap(); toastMsg("«Сезонные скю» убрано");
-    };
-    const rmg=w.querySelector("[data-rmgift]");
-    if(rmg)rmg.onclick=()=>{
-      pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){ x.gift=false; x.giftDone=false; } });
-      save(); w.remove(); renderRoute(); if(mapObj)drawMap(); toastMsg("«Подарочные наборы» убраны");
-    };
-    const rmp=w.querySelector("[data-rmphoto]");
-    if(rmp)rmp.onclick=()=>{
-      pts(state.active).forEach(x=>{ if(String(x.tt)===String(tt)){ x.photo=false; x.photoDone=false; } });
-      save(); w.remove(); renderRoute(); if(mapObj)drawMap(); toastMsg("«Фото в группу» убрано из этого визита");
+      toastMsg(changed()?label+" ✓":"без изменений");
     };
   };
   render();
@@ -2706,6 +2680,7 @@ function _renderRoute(){
         <div class="chkline">
           ${inv!==null?(()=>{const cl=rows.some(x=>x.invClosed),dn=rows.filter(x=>x.inv).every(x=>x.invDone&&x.invClosed);
             return `<button class="chk ${dn?"on":(cl?"no":(rows.every(x=>x.done)?"past":""))}" data-inv="${idx0(idxs)}">${dn?"Инвент : ✓":(cl?"Инвент : ✗ "+((rows.find(x=>x.invReason)||{}).invReason||"нет"):"Инвент")}</button>`;})():""}
+          ${p.kind==="km"?`<button class="chk ${rows.some(x=>x.in7Done)?"on":""}" ${(started||canEdit())?"":"disabled"} data-in7="${idx0(idxs)}">Инициатива 7${rows.some(x=>x.in7Done)?" : ✓":""}</button>`:""}
           ${p.kind==="dk"?`<button class="chk ${rows.some(x=>x.skuDone)?"on":""}" ${(started||canEdit())?"":"disabled"} data-sku="${idx0(idxs)}">Сезонные скю${rows.some(x=>x.skuDone)?" : ✓":""}</button>`:""}
           ${(tim!==null&&p.kind!=="dk")?(()=>{const mk=rows.some(x=>x.timMarked),dn=rows.filter(x=>x.kind!=="none").every(x=>x.timDone&&x.timMarked);
             const sh=rows.find(x=>x.shelves&&x.shelves>0);
@@ -2816,6 +2791,10 @@ function _renderRoute(){
   wrap.querySelectorAll("[data-shelf]").forEach(b=>{b.onclick=()=>{state.keepTt=gRows(rowsOf(b.dataset.shelf.split("|")[0]))[0].tt;const [i,n]=b.dataset.shelf.split("|");const g=rowsOf(i);const v=+n;gRows(g)[0].shelves=(+gRows(g)[0].shelves===v?null:v);save();renderRoute()}});
   wrap.querySelectorAll("[data-tim]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return;}state.keepTt=gRows(rowsOf(b.dataset.tim))[0].tt;openTim(b.dataset.tim)});
   wrap.querySelectorAll("[data-addmark]").forEach(b=>b.onclick=()=>{ if(!canEdit()){ toastMsg("День закрыт — открой правку в меню Маршрут"); return } openAddMark(b.dataset.addmark); });
+  wrap.querySelectorAll("[data-in7]").forEach(b=>b.onclick=()=>{
+    const g=rowsOf(b.dataset.in7); if(!g||!g.rows)return;
+    const on=!g.rows.some(x=>x.in7Done); g.rows.forEach(x=>{ x.in7=true; x.in7Done=on; }); save(); renderRoute();
+  });
   wrap.querySelectorAll("[data-sku]").forEach(b=>b.onclick=()=>{
     const g=rowsOf(b.dataset.sku); if(!g||!g.rows)return;
     const on=!g.rows.some(x=>x.skuDone); g.rows.forEach(x=>{ x.skuDone=on; }); save(); renderRoute();
