@@ -389,7 +389,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v372 -->
+<!-- версия v373 -->
 </head>
 <body>
 <div id="app">
@@ -1147,7 +1147,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="372";
+const APP_VER="373";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2721,6 +2721,9 @@ function _renderRoute(){
         <div class="chkline">
           ${inv!==null?(()=>{const cl=rows.some(x=>x.invClosed),dn=rows.filter(x=>x.inv).every(x=>x.invDone&&x.invClosed);
             return `<button class="chk ${dn?"on":(cl?"no":(rows.every(x=>x.done)?"past":""))}" data-inv="${idx0(idxs)}">${dn?"Инвент : ✓":(cl?"Инвент : ✗ "+((rows.find(x=>x.invReason)||{}).invReason||"нет"):"Инвент")}</button>`;})():""}
+          ${(()=>{const ti=state.tasks.findIndex(t=>t&&t.tt&&String(t.tt)===String(p.tt)); if(ti<0)return "";
+            const T=state.tasks[ti];
+            return `<button class="chk ${T.done?"on":""}" data-task="${ti}" title="${esc(T.text)}">★ Задача${T.done?" : ✓":""}</button>`;})()}
           ${p.kind==="km"?`<button class="chk ${rows.some(x=>x.in7Done)?"on":""}" ${(started||canEdit())?"":"disabled"} data-in7="${idx0(idxs)}">Инициатива 7${rows.some(x=>x.in7Done)?" : ✓":""}</button>`:""}
           ${p.kind==="dk"?`<button class="chk ${rows.some(x=>x.skuDone)?"on":""}" ${(started||canEdit())?"":"disabled"} data-sku="${idx0(idxs)}">Сезонные скю${rows.some(x=>x.skuDone)?" : ✓":""}</button>`:""}
           ${(tim!==null&&p.kind!=="dk")?(()=>{const mk=rows.some(x=>x.timMarked),dn=rows.filter(x=>x.kind!=="none").every(x=>x.timDone&&x.timMarked);
@@ -2832,6 +2835,11 @@ function _renderRoute(){
   wrap.querySelectorAll("[data-shelf]").forEach(b=>{b.onclick=()=>{state.keepTt=gRows(rowsOf(b.dataset.shelf.split("|")[0]))[0].tt;const [i,n]=b.dataset.shelf.split("|");const g=rowsOf(i);const v=+n;gRows(g)[0].shelves=(+gRows(g)[0].shelves===v?null:v);save();renderRoute()}});
   wrap.querySelectorAll("[data-tim]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return;}state.keepTt=gRows(rowsOf(b.dataset.tim))[0].tt;openTim(b.dataset.tim)});
   wrap.querySelectorAll("[data-addmark]").forEach(b=>b.onclick=()=>{ if(!canEdit()){ toastMsg("День закрыт — открой правку в меню Маршрут"); return } openAddMark(b.dataset.addmark); });
+  wrap.querySelectorAll("[data-task]").forEach(b=>b.onclick=()=>{
+    const t=state.tasks[+b.dataset.task]; if(!t)return;
+    t.done=!t.done; save(); renderTasks(); renderRoute();
+    toastMsg(t.done?("Задача выполнена: "+t.text):("Задача снова активна: "+t.text));
+  });
   wrap.querySelectorAll("[data-in7]").forEach(b=>b.onclick=()=>{
     const g=rowsOf(b.dataset.in7); if(!g||!g.rows)return;
     const on=!g.rows.some(x=>x.in7Done); g.rows.forEach(x=>{ x.in7=true; x.in7Done=on; }); save(); renderRoute();
@@ -3108,6 +3116,43 @@ function saveTodo(){
     tt:String(p.tt),net:p.net,addr:p.addr,text:t,date:state.active,done:false});
   save();document.getElementById("todowrap").classList.remove("on");renderRoute();renderTasks();
 }
+function openTaskEdit(i){
+  const t=state.tasks[i]; if(!t)return;
+  const w=document.createElement("div"); w.className="menuwrap on";
+  const opts=BASE.map(b=>`<option value="${esc(b.n)} · ${esc(b.a)} · ${esc(String(b.i).replace("glz_",""))}"></option>`).join("");
+  w.innerHTML='<div class="menubox"><div class="menuhead"><b>Задача</b><span class="menux">✕</span></div>'+
+    '<label style="font-size:12.5px;color:#8b9aab">Что надо сделать</label>'+
+    '<input id="tk-text" value="'+esc(t.text)+'" style="width:100%;margin:2px 0 10px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:9px">'+
+    '<label style="font-size:12.5px;color:#8b9aab">Магазин — сеть, адрес или код</label>'+
+    '<input id="tk-shop" list="tk-shops" value="'+esc(t.shop||"")+'" placeholder="Магнит ДК · Науки, 44 · 106977" style="width:100%;margin:2px 0 4px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:9px">'+
+    '<datalist id="tk-shops">'+opts+'</datalist>'+
+    '<div class="cmtfoot"><button class="menubtn ok" id="tk-save">Сохранить</button>'+
+    (t.tt?'<button class="menubtn danger" id="tk-unlink">Без магазина</button>':"")+'</div></div>';
+  document.body.appendChild(w);
+  w.querySelector(".menux").onclick=()=>w.remove();
+  w.onclick=e=>{ if(e.target===w)w.remove(); };
+  w.querySelector("#tk-save").onclick=()=>{
+    const txt=(w.querySelector("#tk-text").value||"").trim();
+    if(!txt)return;
+    t.text=txt;
+    const raw=(w.querySelector("#tk-shop").value||"").trim();
+    if(!raw){ t.tt=null; t.shop=""; }
+    else{
+      const code=(raw.match(/(\d{3,})/)||[])[1]||"";
+      let found=code?BASE.find(b=>String(b.i).replace(/\D/g,"")===code):null;
+      if(!found){ const low=raw.toLowerCase();
+        found=BASE.find(b=>(b.n+" "+b.a).toLowerCase()===low)||
+              BASE.find(b=>(b.n+" "+b.a).toLowerCase().includes(low))||
+              BASE.find(b=>low.includes(String(b.a).toLowerCase()));
+      }
+      if(found){ t.tt=String(found.i).replace("glz_",""); t.shop=found.n+" · "+found.a; }
+      else { t.tt=null; t.shop=raw; }
+    }
+    save(); w.remove(); renderTasks(); renderRoute(); toastMsg("Задача сохранена");
+  };
+  const un=w.querySelector("#tk-unlink");
+  if(un)un.onclick=()=>{ t.tt=null; t.shop=""; save(); w.remove(); renderTasks(); renderRoute(); };
+}
 function renderTasks(){
   const ul=document.getElementById("t-list");
   const rem=(state.reminders||[]).filter(r=>!r.done);
@@ -3119,17 +3164,11 @@ function renderTasks(){
    </li>`).join("");
   ul.innerHTML=remHtml+state.tasks.map((t,i)=>`<li class="${t.done?"checked":""}${t.imp?" important":""}">
     <button class="star ${t.imp?"on":""}" data-imp="${i}" title="Очень важное">★</button>
-    <span class="txt" data-t="${i}" title="Нажми, когда сделано">${t.text}</span>
+    <span class="txt" data-t="${i}" title="Нажми, когда сделано">${t.text}${t.shop?`<div style="font-size:12px;color:#8fc0ff;margin-top:4px">${esc(t.shop)}</div>`:""}</span>
     <div class="taskcol"><button class="tedit" data-edit="${i}" title="Изменить">✎</button><button class="tdel" data-del="${i}" title="Удалить">✕</button></div></li>`).join("")||(remHtml?"":'<li class="hint">Пока пусто</li>');
   ul.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=state.tasks[+b.dataset.t];t.done=!t.done;save();renderTasks()});
   ul.querySelectorAll("[data-imp]").forEach(b=>b.onclick=()=>{const t=state.tasks[+b.dataset.imp];t.imp=!t.imp;save();renderTasks()});
-  ul.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
-    const t=state.tasks[+b.dataset.edit]; if(!t)return;
-    const v=prompt("Изменить задачу:", t.text);
-    if(v===null)return;
-    const txt=v.trim(); if(!txt)return;
-    t.text=txt; save(); renderTasks();
-  });
+  ul.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openTaskEdit(+b.dataset.edit));
   ul.querySelectorAll("[data-remdone2]").forEach(b=>b.onclick=()=>{
     const r=(state.reminders||[]).find(x=>x.id===b.dataset.remdone2); if(r){r.done=true;r.doneDate=state.active;}
     save();renderTasks();renderRoute();
