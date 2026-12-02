@@ -389,7 +389,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v375 -->
+<!-- версия v376 -->
 </head>
 <body>
 <div id="app">
@@ -1147,7 +1147,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="375";
+const APP_VER="376";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1403,8 +1403,8 @@ function openTim(i){
   });
   const sh=document.getElementById("tim-shelves");sh.innerHTML="";
   const shLabel=document.querySelector("#tim-sh label");
-  if(shLabel) shLabel.textContent=(p.kind==="dk")?"Сколько фейсов (5–10)?":"Сколько доп. полок?";
-  ((p.kind==="dk")?[5,6,7,8,9,10]:[1,2,3,4,5]).forEach(n=>{const c=document.createElement("div");c.className="chip";c.textContent=n;
+  if(shLabel) shLabel.textContent=(p.kind==="dk")?"Сколько фейсов (3–8)?":"Сколько доп. полок?";
+  ((p.kind==="dk")?[3,4,5,6,7,8]:[1,2,3,4,5]).forEach(n=>{const c=document.createElement("div");c.className="chip";c.textContent=n;
     c.onclick=()=>{timShelves=n;[...sh.children].forEach(x=>x.classList.remove("sel"));c.classList.add("sel")};sh.appendChild(c)});
   const rs=document.getElementById("tim-reasons");rs.innerHTML="";
   TIM_REASONS.forEach(r=>{const c=document.createElement("div");c.className="chip";c.textContent=r;
