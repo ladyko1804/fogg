@@ -389,7 +389,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v380 -->
+<!-- версия v381 -->
 </head>
 <body>
 <div id="app">
@@ -1155,7 +1155,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="380";
+const APP_VER="381";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1373,7 +1373,7 @@ const TIM_ITEMS={
     {k:"odnoraz",t:"60% одноразок"}
   ]
 };
-const TIM_REASONS=["Нет наборов (не привезли)","Запрет директора","Нет места","Нет оборудования на КСО","НТЗ","Другое"];
+const TIM_REASONS=["Нет наборов (не привезли)","НТЗ","Запрет директора","Другое"];
 let timIdx=null,timChoice=null,timReason=null,timShelves=null,timChecks={};
 function openTim(i){
   timIdx=+i; const p=pts(state.active)[timIdx];
