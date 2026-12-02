@@ -389,7 +389,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v376 -->
+<!-- версия v377 -->
 </head>
 <body>
 <div id="app">
@@ -1100,7 +1100,8 @@ function enrichDay(date){
   const list=state.days[date]; if(!list)return;
   try{ enrichFromBase(date); }catch(e){}
   try{ const em=(typeof EMBED_MARKS!=="undefined"?EMBED_MARKS[date]:null)||{};
-    list.forEach(p=>{ const r=em[String(p.tt).replace(/\D/g,"")]; if(!r)return; Object.keys(r).forEach(k=>{ p[k]=r[k]; }); });
+    list.forEach(p=>{ const r=em[String(p.tt).replace(/\D/g,"")]; if(!r)return;
+      Object.keys(r).forEach(k=>{ if(k==="commentOral"){ if(/oral/i.test(p.proj||"")) p.comment=r[k]; } else p[k]=r[k]; }); });
   }catch(e){}
   try{ const sm=(typeof SENT_LOG!=="undefined"?SENT_LOG[date]:null)||{};
     list.forEach(p=>{ if(sm[String(p.tt).replace(/\D/g,"")])p.sent=true; });
@@ -1147,7 +1148,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="376";
+const APP_VER="377";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1241,7 +1242,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden) try{close
 window.addEventListener("pagehide",()=>{ try{closeUnlock()}catch(e){} });
 window.addEventListener("blur",()=>{});
 function save(){localStorage.setItem("moi-day2",JSON.stringify(state)); try{snapMake()}catch(e){}}
-const EMBED_MARKS={"2026-11-27":{"106976":{"pnDone":false,"pnMarked":true,"pnFaces":10,"pnReason":"Запрет директора"}},"2026-11-28":{"106977":{"timMarked":true,"timDone":false,"timReason":"Другое","pnDone":true,"pnMarked":true,"pnFaces":16}}};
+const EMBED_MARKS={"2026-11-27":{"106976":{"pnDone":false,"pnMarked":true,"pnFaces":10,"pnReason":"Запрет директора"}},"2026-11-28":{"106977":{"timMarked":true,"timDone":false,"timReason":"Другое","pnDone":true,"pnMarked":true,"pnFaces":16}},"2026-12-01":{"153793":{"commentOral":"Закончила раньше окончания времени — визит не будет оплачен"},"153537":{"commentOral":"Закончила раньше окончания времени — визит не будет оплачен"}}};
 const SENT_LOG={"2026-11-16": {"107069": 1, "107062": 1, "107061": 1, "177201": 1}, "2026-11-17": {"133420": 1, "106977": 2}, "2026-11-18": {"107070": 1, "107064": 1, "107072": 1, "106974": 2}, "2026-11-19": {"107071": 1, "163719": 2, "107060": 1, "107057": 1, "107065": 1, "166733": 1, "163836": 1, "177198": 1, "106975": 2, "107052": 1}, "2026-11-20": {"107056": 1, "107058": 1, "107073": 1, "106976": 2, "106977": 2}, "2026-11-21": {"123457954": 1, "107051": 1}, "2026-11-22": {"163700": 1}, "2026-11-24": {"107054": 1, "133519": 1, "163822": 1}, "2026-11-25": {"107070": 1, "106974": 2, "107072": 1, "107064": 1}, "2026-11-26": {"107057": 1, "106975": 2, "107071": 1}, "2026-11-27": {"107056": 1, "107058": 1, "107073": 1, "106976": 2}, "2026-11-28": {"106977": 2}, "2026-11-30": {"177201": 1, "107061": 1, "106974": 2, "106975": 2, "107069": 1}, "2026-12-01": {"107055": 1, "107072": 1, "106977": 2}};
 function sentLog(){try{return JSON.parse(localStorage.getItem("moi-sent")||"[]")}catch(e){return []}}
 function sentFor(date){return sentLog().filter(x=>x.date===date).length}
@@ -1445,7 +1446,10 @@ function saveTim(){
   pts(state.active).forEach(x=>{ if(String(x.tt)===String(p.tt)&&x.kind!=="none"){
     x.timMarked=true; x.timDone=(timChoice==="done"); x.timReason=(timChoice==="no"?why:null);
     if(timChoice==="done"&&timShelves)x.shelves=timShelves;
-    if(p.kind==="dk"){ x.sku=true; x.skuDone=(timChoice==="done"); x.skuReason=(timChoice==="no"?why:null); }
+    if(p.kind==="dk"){ const f=+timShelves||0;
+      x.sku=true; x.skuFaces=f;
+      x.skuDone=(timChoice==="done" && f>=5);
+      x.skuReason = x.skuDone ? null : (timChoice==="no" ? why : (f?("фейсов "+f+" — меньше 5"):null)); }
   }});
   save(); document.getElementById("timwrap").classList.remove("on"); renderRoute();
 }
@@ -2728,7 +2732,10 @@ function _renderRoute(){
             const T=state.tasks[ti];
             return `<button class="chk ${T.done?"on":""}" data-task="${ti}" title="${esc(T.text)}">★ Задача${T.done?" : ✓":""}</button>`;})()}
           ${p.kind==="km"?`<button class="chk ${rows.some(x=>x.in7Done)?"on":""}" ${(started||canEdit())?"":"disabled"} data-in7="${idx0(idxs)}">Инициатива 7${rows.some(x=>x.in7Done)?" : ✓":""}</button>`:""}
-          ${p.kind==="dk"?`<button class="chk ${rows.some(x=>x.skuDone)?"on":""}" ${(started||canEdit())?"":"disabled"} data-sku="${idx0(idxs)}">Сезонные скю${rows.some(x=>x.skuDone)?" : ✓":""}</button>`:""}
+          ${p.kind==="dk"?(()=>{const sd=rows.some(x=>x.skuDone);const sk=rows.find(x=>x.skuFaces)||{};const sf=sk.skuFaces||0;
+  const mark=sd?(" : ✓"+(sf?" "+sf:"")):(sf?(" : ✗ "+sf):"");
+  const cls=sd?"on":(sf?"no":"");
+  return `<button class="chk ${cls}" ${(started||canEdit())?"":"disabled"} data-sku="${idx0(idxs)}">Сезонные скю${mark}</button>`;})():""}
           ${(tim!==null&&p.kind!=="dk")?(()=>{const mk=rows.some(x=>x.timMarked),dn=rows.filter(x=>x.kind!=="none").every(x=>x.timDone&&x.timMarked);
             const sh=rows.find(x=>x.shelves&&x.shelves>0);
             return `<button class="chk ${dn?"on":(mk?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} data-tim="${idx0(idxs)}">${dn?timLabel+" : ✓"+(sh?" "+sh.shelves:""):(mk?timLabel+" : ✗ "+((rows.find(x=>x.timReason)||{}).timReason||"нет"):timLabel)}</button>`;})():""}
