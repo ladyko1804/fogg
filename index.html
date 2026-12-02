@@ -53,11 +53,10 @@ ul.tasks{list-style:none;padding:0;margin:0}
 ul.tasks li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 ul.tasks li:last-child{border-bottom:0}
 ul.tasks li.checked .txt{text-decoration:line-through;color:var(--dim)}
-.sdot,.idot{width:20px;height:20px;min-width:20px;border-radius:50%;padding:0;background:transparent;border:2.5px solid;box-sizing:border-box}
-.sdot{border-color:#37b24d}
-.sdot.on{background:#37b24d;border-color:#37b24d}
-.idot{border-color:#e03131}
-.idot.on{background:#e03131;border-color:#e03131}
+.star{background:none;border:0;padding:0 6px 0 0;font-size:19px;line-height:1;color:#4d5a68}
+.star.on{color:#e03131}
+ul.tasks li.important{border-left:3px solid #e03131;padding-left:7px}
+.txt[data-t]{cursor:pointer}
 .txt{flex:1}
 .code{font-size:16.5px;font-weight:700;letter-spacing:.2px;color:#eaf1f8;margin-left:8px}
 .t2{display:flex;gap:6px;align-items:center;margin:5px 0 2px;flex-wrap:wrap}
@@ -382,7 +381,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v365 -->
+<!-- версия v366 -->
 </head>
 <body>
 <div id="app">
@@ -1140,7 +1139,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="365";
+const APP_VER="366";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -3086,10 +3085,9 @@ function renderTasks(){
      <div class="rg-head">📌 ${esc(g.text)} — <b>${g.items.length}</b></div>
      ${g.items.map(r=>`<div class="rg-item"><span class="txt">${esc(r.net)} ${esc(r.addr)}</span><button class="small" data-remdone2="${r.id}">✓</button></div>`).join("")}
    </li>`).join("");
-  ul.innerHTML=remHtml+state.tasks.map((t,i)=>`<li class="${t.done?"checked":""}">
-    <button class="sdot ${t.done?"on":""}" data-t="${i}" title="Сделано"></button>
-    <button class="idot ${t.imp?"on":""}" data-imp="${i}" title="Важно"></button>
-    <span class="txt">${t.text}</span>
+  ul.innerHTML=remHtml+state.tasks.map((t,i)=>`<li class="${t.done?"checked":""}${t.imp?" important":""}">
+    <button class="star ${t.imp?"on":""}" data-imp="${i}" title="Очень важное">★</button>
+    <span class="txt" data-t="${i}" title="Нажми, когда сделано">${t.text}</span>
     <button class="small" data-del="${i}">✕</button></li>`).join("")||(remHtml?"":'<li class="hint">Пока пусто</li>');
   ul.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=state.tasks[+b.dataset.t];t.done=!t.done;save();renderTasks()});
   ul.querySelectorAll("[data-imp]").forEach(b=>b.onclick=()=>{const t=state.tasks[+b.dataset.imp];t.imp=!t.imp;save();renderTasks()});
