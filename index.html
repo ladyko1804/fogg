@@ -389,7 +389,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v378 -->
+<!-- версия v379 -->
 </head>
 <body>
 <div id="app">
@@ -1122,6 +1122,15 @@ function enrichDay(date){
     {const bt=visitTime(p.tt,p.proj); if(bt&&p.t!==bt)p.t=bt;}
   });
 }
+function shortReason(r){
+  const t=String(r||"").toLowerCase();
+  if(!t)return "Другое";
+  if(t.includes("запрет"))return "ЗАПРЕТ ДМ";
+  if(t.includes("нтз")||t.includes("товар")||t.includes("набор"))return "НТЗ";
+  if(t.includes("места"))return "Нет места";
+  if(t.includes("оборуд"))return "Нет оборудования";
+  return "Другое";
+}
 function lvlCls(l){
   if(!l)return "other";
   if(/Золот/i.test(l))return "gold";
@@ -1148,7 +1157,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="378";
+const APP_VER="379";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2733,12 +2742,13 @@ function _renderRoute(){
             return `<button class="chk ${T.done?"on":""}" data-task="${ti}" title="${esc(T.text)}">★ Задача${T.done?" : ✓":""}</button>`;})()}
           ${p.kind==="km"?`<button class="chk ${rows.some(x=>x.in7Done)?"on":""}" ${(started||canEdit())?"":"disabled"} data-in7="${idx0(idxs)}">Инициатива 7${rows.some(x=>x.in7Done)?" : ✓":""}</button>`:""}
           ${p.kind==="dk"?(()=>{const sd=rows.some(x=>x.skuDone);const sk=rows.find(x=>x.skuFaces)||{};const sf=sk.skuFaces||0;
-  const mark=sd?(" : ✓"+(sf?" "+sf:"")):(sf?(" : ✗ "+sf):"");
+  const rv=rows.find(x=>x.skuReason)||{};
+  const mark=sd?(" : "+(sf||"✓")):(" : "+(sf?sf+" · ":"")+shortReason(rv.skuReason));
   const cls=sd?"on":(sf?"no":"");
   return `<button class="chk ${cls}" ${(started||canEdit())?"":"disabled"} data-sku="${idx0(idxs)}">ТИМ: Сезонные СКЮ${mark}</button>`;})():""}
           ${(tim!==null&&p.kind!=="dk")?(()=>{const mk=rows.some(x=>x.timMarked),dn=rows.filter(x=>x.kind!=="none").every(x=>x.timDone&&x.timMarked);
             const sh=rows.find(x=>x.shelves&&x.shelves>0);
-            return `<button class="chk ${dn?"on":(mk?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} data-tim="${idx0(idxs)}">${dn?timLabel+" : ✓"+(sh?" "+sh.shelves:""):(mk?timLabel+" : ✗ "+((rows.find(x=>x.timReason)||{}).timReason||"нет"):timLabel)}</button>`;})():""}
+            return `<button class="chk ${dn?"on":(mk?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} data-tim="${idx0(idxs)}">${dn?(timLabel+" : "+(sh?sh.shelves:"✓")):(mk?(timLabel+" : "+shortReason((rows.find(x=>x.timReason)||{}).timReason)):timLabel)}</button>`;})():""}
           ${rows.some(x=>x.ir)?`<button class="chk ${rows.filter(x=>x.ir).some(x=>x.irSkip)?"past":(rows.filter(x=>x.ir).every(x=>x.irDone)?"on":"")}" ${(started||canEdit())?"":"disabled"} data-ir="${idx0(idxs)}" data-tt="${rows[0].tt}">${(()=>{const w=rows.filter(x=>x.ir);const done=w.every(x=>x.irDone),warn=w.some(x=>x.irWarn);return w.some(x=>x.irSkip)?"IR — не надо":(done?(warn?"IR : ✓ ⚠️":"IR : ✓"):"IR")})()}</button>`:""}
           ${pns!==null?(()=>{const pf=rows.find(x=>x.pnFaces),pr=rows.find(x=>x.pnReason);const marked=rows.some(x=>x.pnMarked);
             const label=pns?("ПН : ✓"+(pf?" "+pf.pnFaces+" фейсов":"")):(marked?("ПН : ✗ "+((pr&&pr.pnReason)||"нет")+(pf?" · "+pf.pnFaces+" фейсов":"")):"ПН");
