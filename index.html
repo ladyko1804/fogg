@@ -389,7 +389,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v381 -->
+<!-- версия v382 -->
 </head>
 <body>
 <div id="app">
@@ -1155,7 +1155,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="381";
+const APP_VER="382";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2739,7 +2739,7 @@ function _renderRoute(){
             const T=state.tasks[ti];
             return `<button class="chk ${T.done?"on":""}" data-task="${ti}" title="${esc(T.text)}">★ Задача${T.done?" : ✓":""}</button>`;})()}
           ${p.kind==="km"?`<button class="chk ${rows.some(x=>x.in7Done)?"on":""}" ${(started||canEdit())?"":"disabled"} data-in7="${idx0(idxs)}">Инициатива 7${rows.some(x=>x.in7Done)?" : ✓":""}</button>`:""}
-          ${p.kind==="dk"?(()=>{const sd=rows.some(x=>x.skuDone);const sk=rows.find(x=>x.skuFaces)||{};const sf=sk.skuFaces||0;
+          ${p.kind==="dk"?(()=>{const sd=rows.some(x=>x.skuDone);const sk=rows.find(x=>x.skuFaces)||{};const sb=rows.find(x=>x.shelves&&x.shelves>0);const sf=sk.skuFaces||(sb?sb.shelves:0);
   const rv=rows.find(x=>x.skuReason)||{};
   const mark=sd?(" : "+(sf||"✓")):(" : "+(sf?sf+" · ":"")+shortReason(rv.skuReason));
   const cls=sd?"on":(sf?"no":"");
