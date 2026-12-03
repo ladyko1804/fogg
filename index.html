@@ -390,7 +390,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v385 -->
+<!-- версия v386 -->
 </head>
 <body>
 <div id="app">
@@ -1156,7 +1156,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="385";
+const APP_VER="386";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2537,6 +2537,10 @@ function drawMap(){
   else { st0={la:HOME.la,lo:HOME.lo,label:"дом"}; }
   const ll=(st0?[[st0.la,st0.lo]]:[]).concat(ps.map(p=>[p.la,p.lo]));
   if(ll.length>1) L.polyline(ll,{color:"#000",weight:3.5,opacity:.9}).addTo(mapObj);
+  if(state.routeStart==="me"&&ps.length){
+    const lp=ps[ps.length-1];
+    if(lp&&lp.la!=null) L.polyline([[lp.la,lp.lo],[HOME.la,HOME.lo]],{color:"#1e6fd9",weight:3,dashArray:"6 8",opacity:.9}).addTo(mapObj);
+  }
   if(st0){
     const sh=`<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#1e6fd9" stroke="#ffffff" stroke-width="3"/><circle cx="15" cy="15" r="4" fill="#ffffff"/></svg>`;
     L.marker([st0.la,st0.lo],{icon:L.divIcon({html:sh,className:"",iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:1000})
@@ -2970,6 +2974,16 @@ function renderRoute(){
     if(b)b.onclick=()=>location.reload();
     try{console.error(e)}catch(_){}
   }
+  try{
+    const w=document.getElementById("s-route"); if(!w)return;
+    const oldH=document.getElementById("home-tail"); if(oldH)oldH.remove();
+    if(state.routeStart==="me"){
+      const d=document.createElement("div"); d.id="home-tail"; d.className="card";
+      d.style.cssText="margin:0 0 10px;padding:12px 14px";
+      d.innerHTML='<div class="addr" style="font-size:14px">🏠 <b>Домой</b> · Мурино, б. Менделеева, 16</div>';
+      w.appendChild(d);
+    }
+  }catch(e){}
 }
 
 function idx0(idxs){return idxs[0]}
