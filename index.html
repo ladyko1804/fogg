@@ -92,7 +92,8 @@ ul.tasks li.important{border-left:3px solid #e03131;padding-left:12px}
 .chip2{flex:0 0 auto;font-size:12.5px;padding:6px 10px;border-radius:999px;background:#12171d;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
 .chip2.sel{background:#1d2b3d;border-color:var(--accent);color:#dbe9ff}
 .chkline{align-items:center}
-.chkline{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chkline{display:flex;flex-direction:column;gap:6px;margin-top:8px;align-items:stretch}
+.chkline .chk{width:100%;text-align:left;display:flex;justify-content:flex-start}
 .chk{font-size:12.5px;padding:6px 10px;border-radius:9px;background:#3a1d20;border:1px solid #a13a3a;color:#ff9a94;font-weight:600}
 .chk.past{background:#1a2330;border-color:#2b3846;color:#8fa2b6;box-shadow:none}
 .chk.on{background:#17301f;border-color:#2c5c3a;color:#8fe0a8;font-weight:500}
@@ -390,7 +391,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v391 -->
+<!-- версия v392 -->
 </head>
 <body>
 <div id="app">
@@ -1156,7 +1157,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="391";
+const APP_VER="392";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2740,23 +2741,23 @@ function _renderRoute(){
 
         <div class="chkline">
           ${inv!==null?(()=>{const cl=rows.some(x=>x.invClosed),dn=rows.filter(x=>x.inv).every(x=>x.invDone&&x.invClosed);
-            return `<button class="chk ${dn?"on":(cl?"no":(rows.every(x=>x.done)?"past":""))}" data-inv="${idx0(idxs)}">${dn?"Инвент : ✓":(cl?"Инвент : ✗ "+((rows.find(x=>x.invReason)||{}).invReason||"нет"):"Инвент")}</button>`;})():""}
+            return `<button class="chk ${dn?"on":(cl?"no":(rows.every(x=>x.done)?"past":""))}" style="order:2" data-inv="${idx0(idxs)}">${dn?"Инвент : ✓":(cl?"Инвент : ✗ "+((rows.find(x=>x.invReason)||{}).invReason||"нет"):"Инвент")}</button>`;})():""}
           ${(()=>{const ti=state.tasks.findIndex(t=>t&&t.tt&&String(t.tt)===String(p.tt)); if(ti<0)return "";
             const T=state.tasks[ti];
-            return `<button class="chk ${T.done?"on":""}" data-task="${ti}" title="${esc(T.text)}">★ Задача${T.done?" : ✓":""}</button>`;})()}
-          ${p.kind==="km"?`<button class="chk ${rows.some(x=>x.in7Done)?"on":""}" ${(started||canEdit())?"":"disabled"} data-in7="${idx0(idxs)}">ТИМ: Инициатива 7${rows.some(x=>x.in7Done)?" : ✓":""}</button>`:""}
+            return `<button class="chk ${T.done?"on":""}" style="order:4" data-task="${ti}" title="${esc(T.text)}">★ Задача${T.done?" : ✓":""}</button>`;})()}
+          ${p.kind==="km"?`<button class="chk ${rows.some(x=>x.in7Done)?"on":""}" ${(started||canEdit())?"":"disabled"} style="order:3" data-in7="${idx0(idxs)}">ТИМ: Инициатива 7${rows.some(x=>x.in7Done)?" : ✓":""}</button>`:""}
           ${p.kind==="dk"?(()=>{const sd=rows.some(x=>x.skuDone);const sk=rows.find(x=>x.skuFaces)||{};const sb=rows.find(x=>x.shelves&&x.shelves>0);const sf=sk.skuFaces||(sb?sb.shelves:0);
   const rv=rows.find(x=>x.skuReason)||{};
   const mark=sd?(" : "+(sf||"✓")):(" : "+(sf?sf+" · ":"")+shortReason(rv.skuReason));
   const cls=sd?"on":(sf?"no":"");
-  return `<button class="chk ${cls}" ${(started||canEdit())?"":"disabled"} data-sku="${idx0(idxs)}">ТИМ: Сезонные СКЮ${mark}</button>`;})():""}
+  return `<button class="chk ${cls}" ${(started||canEdit())?"":"disabled"} style="order:3" data-sku="${idx0(idxs)}">ТИМ: Сезонные СКЮ${mark}</button>`;})():""}
           ${(tim!==null&&p.kind!=="dk")?(()=>{const mk=rows.some(x=>x.timMarked),dn=rows.filter(x=>x.kind!=="none").every(x=>x.timDone&&x.timMarked);
             const sh=rows.find(x=>x.shelves&&x.shelves>0);
-            return `<button class="chk ${dn?"on":(mk?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} data-tim="${idx0(idxs)}">${dn?(timLabel+" : "+(sh?sh.shelves:"✓")):(mk?(timLabel+" : "+shortReason((rows.find(x=>x.timReason)||{}).timReason)):timLabel)}</button>`;})():""}
-          ${rows.some(x=>x.ir)?`<button class="chk ${rows.filter(x=>x.ir).some(x=>x.irSkip)?"past":(rows.filter(x=>x.ir).every(x=>x.irDone)?"on":"")}" ${(started||canEdit())?"":"disabled"} data-ir="${idx0(idxs)}" data-tt="${rows[0].tt}">${(()=>{const w=rows.filter(x=>x.ir);const done=w.every(x=>x.irDone),warn=w.some(x=>x.irWarn);return w.some(x=>x.irSkip)?"IR — не надо":(done?(warn?"IR : ✓ ⚠️":"IR : ✓"):"IR")})()}</button>`:""}
+            return `<button class="chk ${dn?"on":(mk?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} style="order:3" data-tim="${idx0(idxs)}">${dn?(timLabel+" : "+(sh?sh.shelves:"✓")):(mk?(timLabel+" : "+shortReason((rows.find(x=>x.timReason)||{}).timReason)):timLabel)}</button>`;})():""}
+          ${rows.some(x=>x.ir)?`<button class="chk ${rows.filter(x=>x.ir).some(x=>x.irSkip)?"past":(rows.filter(x=>x.ir).every(x=>x.irDone)?"on":"")}" ${(started||canEdit())?"":"disabled"} style="order:1" data-ir="${idx0(idxs)}" data-tt="${rows[0].tt}">${(()=>{const w=rows.filter(x=>x.ir);const done=w.every(x=>x.irDone),warn=w.some(x=>x.irWarn);return w.some(x=>x.irSkip)?"IR — не надо":(done?(warn?"IR : ✓ ⚠️":"IR : ✓"):"IR")})()}</button>`:""}
           ${pns!==null?(()=>{const pf=rows.find(x=>x.pnFaces),pr=rows.find(x=>x.pnReason);const marked=rows.some(x=>x.pnMarked);
             const label=pns?("ТИМ: ПН : "+(pf?pf.pnFaces+" фейсов":"✓")):(marked?("ТИМ: ПН : "+shortReason(pr&&pr.pnReason)):"ТИМ: ПН");
-            return `<button class="chk ${pns?"on":(marked?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} data-pn="${idx0(idxs)}">${label}</button>`;})():""}
+            return `<button class="chk ${pns?"on":(marked?"no":(rows.every(x=>x.done)?"past":""))}" ${(started||canEdit())?"":"disabled"} style="order:3" data-pn="${idx0(idxs)}">${label}</button>`;})():""}
 
         </div>
         <div class="chkline">
