@@ -390,7 +390,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v389 -->
+<!-- версия v390 -->
 </head>
 <body>
 <div id="app">
@@ -1156,7 +1156,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="389";
+const APP_VER="390";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1250,7 +1250,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden) try{close
 window.addEventListener("pagehide",()=>{ try{closeUnlock()}catch(e){} });
 window.addEventListener("blur",()=>{});
 function save(){localStorage.setItem("moi-day2",JSON.stringify(state)); try{snapMake()}catch(e){}}
-const EMBED_MARKS={"2026-11-27":{"106976":{"pnDone":false,"pnMarked":true,"pnFaces":10,"pnReason":"Запрет директора"}},"2026-11-28":{"106977":{"timMarked":true,"timDone":false,"timReason":"Другое","pnDone":true,"pnMarked":true,"pnFaces":16}},"2026-12-01":{"153793":{"commentOral":"Закончила раньше окончания времени — визит не будет оплачен"},"153537":{"commentOral":"Закончила раньше окончания времени — визит не будет оплачен"}},"2026-12-02":{"106976":{"timMarked":true,"timDone":true,"pnMarked":true,"pnDone":false,"pnReason":"Запрет директора"}},"2026-12-04":{"107070":{"ir":true},"106975":{"ir":true},"106974":{"ir":true},"106977":{"ir":true},"107035":{"ir":true}}};
+const EMBED_MARKS={"2026-11-27":{"106976":{"pnDone":false,"pnMarked":true,"pnFaces":10,"pnReason":"Запрет директора"}},"2026-11-28":{"106977":{"timMarked":true,"timDone":false,"timReason":"Другое","pnDone":true,"pnMarked":true,"pnFaces":16}},"2026-12-01":{"153793":{"commentOral":"Закончила раньше окончания времени — визит не будет оплачен"},"153537":{"commentOral":"Закончила раньше окончания времени — визит не будет оплачен"}},"2026-12-02":{"106976":{"timMarked":true,"timDone":true,"pnMarked":true,"pnDone":false,"pnReason":"Запрет директора"}},"2026-12-04":{"107070":{"ir":true,"inv":true},"106975":{"ir":true},"106974":{"ir":true},"106977":{"ir":true},"107035":{"ir":true,"inv":true},"107062":{"inv":true},"107071":{"inv":true},"107069":{"inv":true},"163700":{"inv":true},"107034":{"inv":true}}};
 const SENT_LOG={"2026-11-16": {"107069": 1, "107062": 1, "107061": 1, "177201": 1}, "2026-11-17": {"133420": 1, "106977": 2}, "2026-11-18": {"107070": 1, "107064": 1, "107072": 1, "106974": 2}, "2026-11-19": {"107071": 1, "163719": 2, "107060": 1, "107057": 1, "107065": 1, "166733": 1, "163836": 1, "177198": 1, "106975": 2, "107052": 1}, "2026-11-20": {"107056": 1, "107058": 1, "107073": 1, "106976": 2, "106977": 2}, "2026-11-21": {"123457954": 1, "107051": 1}, "2026-11-22": {"163700": 1}, "2026-11-24": {"107054": 1, "133519": 1, "163822": 1}, "2026-11-25": {"107070": 1, "106974": 2, "107072": 1, "107064": 1}, "2026-11-26": {"107057": 1, "106975": 2, "107071": 1}, "2026-11-27": {"107056": 1, "107058": 1, "107073": 1, "106976": 2}, "2026-11-28": {"106977": 2}, "2026-11-30": {"177201": 1, "107061": 1, "106974": 2, "106975": 2, "107069": 1}, "2026-12-01": {"107055": 1, "107072": 1, "106977": 2}};
 function sentLog(){try{return JSON.parse(localStorage.getItem("moi-sent")||"[]")}catch(e){return []}}
 function sentFor(date){return sentLog().filter(x=>x.date===date).length}
@@ -2788,7 +2788,8 @@ function _renderRoute(){
         </div>
         ${p.start?`<div class="factline">${fmtHM(p.start)}${p.end?"–"+fmtHM(p.end):" – идёт сейчас"}</div>`:""}
         ${rows.some(x=>x.kind!=="none")?`<button class="wide rptbtn ${rows.some(x=>x.sent)?"sent":""}" data-rpt="${idx0(idxs)}">${rows.some(x=>x.sent)?"Отчёт отправлен ✓":"Отчёт"}</button>`:""}
-        ${rows.some(x=>x.photo)?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото в группу${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
+        ${(rows.some(x=>x.photo)||p.kind==="dk")?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото в группу${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
+        ${(rows.some(x=>x.photoInv)||p.kind==="km")?`<button class="wide photobtn ${rows.some(x=>x.photoInvDone)?"done":""}" data-photoinv="${idx0(idxs)}">📷 Фото: Инициатива 7${rows.some(x=>x.photoInvDone)?" ✓":""}</button>`:""}
         ${rows.some(x=>x.gift)?`<button class="wide photobtn ${rows.some(x=>x.giftDone)?"done":""}" data-gift="${idx0(idxs)}">Подарочные наборы${rows.some(x=>x.giftDone)?" ✓":""}</button>`:""}
         ${rems.map(r=>`<div class="reminder">📌 ${esc(r.text)} <button class="small" data-remdone="${r.id}">✓</button></div>`).join("")}
       </div>
@@ -2876,6 +2877,12 @@ function _renderRoute(){
   wrap.querySelectorAll("[data-gift]").forEach(b=>b.onclick=()=>{
     const g=rowsOf(b.dataset.gift); if(!g||!g.rows)return;
     const on=!g.rows.some(x=>x.giftDone); g.rows.forEach(x=>{ x.giftDone=on; }); save(); renderRoute();
+  });
+  wrap.querySelectorAll("[data-photoinv]").forEach(b=>b.onclick=()=>{
+    const g=rowsOf(b.dataset.photoinv); if(!g||!g.rows)return;
+    const on=!g.rows.some(x=>x.photoInvDone);
+    g.rows.forEach(x=>{ x.photoInvDone=on; });
+    save(); renderRoute();
   });
   wrap.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>{
     const g=rowsOf(b.dataset.photo); if(!g||!g.rows)return;
