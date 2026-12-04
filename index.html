@@ -391,7 +391,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v393 -->
+<!-- версия v394 -->
 </head>
 <body>
 <div id="app">
@@ -1157,7 +1157,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="393";
+const APP_VER="394";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2955,7 +2955,7 @@ function _renderRoute(){
     const g=gRows(rowsOf(b.dataset.vend));
     const now=new Date().toISOString(); let closed=0;
     g.forEach(p=>{ if(p.start&&!p.end){p.end=now;p.done=true;closed++;} });
-    if(closed){save();autoReorder();renderRoute();}
+    if(closed){save();renderRoute();}
   });
   wrap.querySelectorAll("[data-pstart]").forEach(b=>b.onclick=()=>{
     const pp=pts(state.active)[+b.dataset.pstart];
@@ -2975,11 +2975,10 @@ function _renderRoute(){
     const arr=pts(state.active), p=arr[+b.dataset.pend];
     if(state.unlock&&state.active<todayISO){ p.done=true; p.start=null; p.end=null; }
     else { p.end=new Date().toISOString(); p.done=true; }
-    save();
-    autoReorder(); renderRoute();
+    save(); renderRoute();
   });
   wrap.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{const g=gRows(rowsOf(b.dataset.start));g.forEach(p=>{p.start=new Date().toISOString();p.end=null});save();renderRoute()});
-  wrap.querySelectorAll("[data-end]").forEach(b=>b.onclick=()=>{const g=gRows(rowsOf(b.dataset.end));const now=new Date().toISOString();g.forEach(p=>{p.end=now;p.done=true});save();autoReorder();renderRoute()});
+  wrap.querySelectorAll("[data-end]").forEach(b=>b.onclick=()=>{const g=gRows(rowsOf(b.dataset.end));const now=new Date().toISOString();g.forEach(p=>{p.end=now;p.done=true});save();renderRoute()});
   wrap.querySelectorAll("[data-restart]").forEach(b=>b.onclick=()=>{const g=gRows(rowsOf(b.dataset.restart));g.forEach(p=>{p.start=new Date().toISOString();p.end=null;p.done=false});save();renderRoute()});
   wrap.querySelectorAll("[data-undone]").forEach(b=>b.onclick=()=>{const g=gRows(rowsOf(b.dataset.undone));g.forEach(p=>{p.done=false;p.end=null});save();renderRoute()});
   wrap.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>{state.repIdx=+b.dataset.rep;save();go("report")});
