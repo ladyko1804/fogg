@@ -394,7 +394,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v401 -->
+<!-- версия v402 -->
 </head>
 <body>
 <div id="app">
@@ -1162,7 +1162,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="401";
+const APP_VER="402";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2225,11 +2225,25 @@ function moveNext(tt){
   const list=pts(state.active), rows=list.filter(x=>String(x.tt)===String(tt));
   if(!rows.length)return;
   const nm=rows[0].net+" "+rows[0].addr;
-  if(!confirm("Перенести на следующий день?\n"+nm))return;
+  if(!confirm("Перенести на следующий день?\n"+nm+"\n\nВ сегодняшнем дне магазин останется серым с пометкой «перенесено»."))return;
   const d=new Date(state.active+"T12:00:00"); d.setDate(d.getDate()+1);
   const nd=d.toISOString().slice(0,10);
-  state.days[state.active]=list.filter(x=>String(x.tt)!==String(tt));
-  state.days[nd]=(state.days[nd]||[]).concat(rows.map(x=>resetVisit({...x})));
+  const target=state.days[nd]=state.days[nd]||[];
+  const CARRIED=["ir","inv","tim","pn","sku","in7","photo","photoInv","gift","comment","note","per","prio","t","hours","la","lo","kind","lvl"];
+  rows.forEach(src=>{
+    const key=String(src.tt)+"|"+(src.proj||"");
+    const ex=target.find(t=>String(t.tt)+"|"+(t.proj||"")===key);
+    if(ex){
+      CARRIED.forEach(k2=>{ if(src[k2]!=null) ex[k2]=src[k2]; });
+      ex.done=false; ex.start=null; ex.end=null; ex.movedFrom=state.active;
+      resetVisit(ex); CARRIED.forEach(k2=>{ if(src[k2]!=null) ex[k2]=src[k2]; });
+    }else{
+      const cp=resetVisit({...src});
+      cp.movedFrom=state.active; cp.movedTo=null;
+      target.push(cp);
+    }
+    src.movedTo=nd;
+  });
   state.keepTt=null; save(); renderRoute();
 }
 function wireSwipe(el,tt){
@@ -2765,7 +2779,7 @@ function _renderRoute(){
     const total=(rows.reduce((a,x)=>a+(x.t||0),0))||null;
     const projs=rows.map(x=>`${projShort(x.proj)}${x.t?` ${x.t} мин`:""}`).join(" · ");
     const el=document.createElement("div");
-    el.className="card"+(running?" active":"")+(state.movedTt&&String(p.tt)===String(state.movedTt)?" moved":"");
+    el.className="card"+(running?" active":"")+(state.movedTt&&String(p.tt)===String(state.movedTt)?" moved":"")+(rows.some(x=>x.movedTo)?" dim":"");
     el.dataset.tt=p.tt;
     const inv=gInv(rows), tim=gTim(rows), pns=gPns(rows), oral=gOral(rows);
     const started=rows.some(x=>x.start);
@@ -2787,6 +2801,8 @@ function _renderRoute(){
         <div class="t">${netBadge(p.net,p.proj)}${p.net}${/^\d+$/.test(String(p.tt))?`<span class="code">glz_${p.tt}</span>`:""}</div>
         <div class="t2">${p.lvl&&p.lvl!=="—"?`<span class="lvl ${lvlCls(p.lvl)}">${p.lvl}</span>`:""}${p.per?`<span class="per">${p.per}</span>`:""}</div>
         <div class="addr">${p.addr}</div>
+        ${(()=>{const mv=rows.find(x=>x.movedTo); if(!mv)return ""; const dd=mv.movedTo.slice(8,10)+"."+mv.movedTo.slice(5,7);
+          return `<div class="addr" style="color:#8b9aab;font-style:italic">↷ перенесено на ${dd}</div>`;})()}
         ${p.hours&&p.hours!=="—"?`<div class="addr hours">${p.hours}${(()=>{const ci=closeInfo(p.hours); if(!ci||ci.left>=1e8) return "";
           if(ci.closed) return ` · <span class="closing2">закрыт</span>`;
           if(ci.left<=60) return ` · <span class="closing2">до закрытия ${fmtDur(ci.left)}</span>`;
