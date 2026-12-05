@@ -355,8 +355,8 @@ body{overflow:hidden}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .mbtn.re{background:#4a3a12;border-color:#a8830f;color:#ffeec2}
 .menuline{flex-wrap:nowrap !important}
-.menuline{flex-direction:row !important;flex-wrap:nowrap !important;align-items:stretch !important}
-.menuline .menubig{padding-left:0 !important;padding-right:0 !important;font-size:10.6px !important;letter-spacing:-.25px;width:auto !important;flex:1 1 0 !important;min-width:0 !important;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.menuline{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:stretch !important;gap:8px !important;width:100% !important;justify-content:space-between !important}
+.menuline .menubig{flex:1 1 0 !important;width:0 !important;min-width:0 !important;padding:12px 0 !important;font-size:10.8px !important;letter-spacing:-.2px;text-align:center;white-space:nowrap;overflow:hidden}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -396,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v423 -->
+<!-- версия v424 -->
 </head>
 <body>
 <div id="app">
@@ -1164,7 +1164,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="423";
+const APP_VER="424";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
