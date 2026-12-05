@@ -395,7 +395,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v403 -->
+<!-- версия v404 -->
 </head>
 <body>
 <div id="app">
@@ -1163,7 +1163,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="403";
+const APP_VER="404";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1860,6 +1860,42 @@ function commentHistory(tt){
     });
   });
   return out;
+}
+function openQr(idx){
+  const p=pts(state.active)[idx]; if(!p)return;
+  const rows=rowsOf(idx); if(!rows)return;
+  const cur=rows.some(x=>x.qrDone);
+  const w=document.createElement("div"); w.className="menuwrap on";
+  const box=document.createElement("div"); box.className="menubox";
+  const head=document.createElement("div"); head.className="menuhead";
+  head.innerHTML="<b>ТИМ: QR</b>";
+  const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
+  const hint=document.createElement("div"); hint.className="hint"; hint.textContent=(p.net||"")+" · "+(p.addr||"");
+  const line=document.createElement("div"); line.className="chkline"; line.style.marginTop="8px";
+  const bYes=document.createElement("button"); bYes.className="chk"; bYes.style.order="1"; bYes.textContent="Да, сделано";
+  const bNo=document.createElement("button"); bNo.className="chk"; bNo.style.order="2"; bNo.textContent="Нет, не сделано";
+  line.appendChild(bYes); line.appendChild(bNo);
+  const why=document.createElement("div"); why.style.display="none";
+  const wl=document.createElement("label"); wl.textContent="Причина"; why.appendChild(wl);
+  const chips=document.createElement("div"); chips.className="chips"; why.appendChild(chips);
+  const foot=document.createElement("div"); foot.className="cmtfoot";
+  const bCancel=document.createElement("button"); bCancel.className="small"; bCancel.textContent="Отмена"; foot.appendChild(bCancel);
+  box.appendChild(head); box.appendChild(hint); box.appendChild(line); box.appendChild(why); box.appendChild(foot);
+  w.appendChild(box); document.body.appendChild(w);
+  const close=()=>w.remove();
+  x.onclick=close; bCancel.onclick=close;
+  let choice=null, reason=(rows.find(r3=>r3.qrReason)||{}).qrReason||null;
+  const paint=()=>{ [...chips.children].forEach(c=>c.classList.toggle("sel", c.textContent===reason)); };
+  TIM_REASONS.forEach(rn=>{ const c=document.createElement("div"); c.className="chip"; c.textContent=rn;
+    c.onclick=()=>{ reason=rn; paint(); }; chips.appendChild(c); });
+  paint();
+  function apply(){
+    if(choice==="no"&&!reason){ if(window.toastMsg)toastMsg("Выбери причину"); return; }
+    rows.forEach(r3=>{ r3.qr=true; r3.qrMarked=true; r3.qrDone=(choice==="done"); r3.qrReason=(choice==="done"?null:reason); });
+    save(); renderRoute(); close();
+  }
+  bYes.onclick=()=>{ choice="done"; apply(); };
+  bNo.onclick=()=>{ choice="no"; why.style.display="block"; };
 }
 function openIn7(idx){
   const p=pts(state.active)[idx]; if(!p)return;
@@ -2815,6 +2851,7 @@ function _renderRoute(){
           ${(()=>{const ti=state.tasks.findIndex(t=>t&&t.tt&&String(t.tt)===String(p.tt)); if(ti<0)return "";
             const T=state.tasks[ti];
             return `<button class="chk ${T.done?"on":""}" style="order:4" data-task="${ti}" title="${esc(T.text)}">★ Задача${T.done?" : ✓":""}</button>`;})()}
+          ${/Пят[её]рочка/i.test(p.net||"")?`<button class="chk ${rows.some(x=>x.qrDone)?"on":(rows.some(x=>x.qrMarked)?"no":"")}" ${(started||canEdit())?"":"disabled"} style="order:3" data-qr="${idx0(idxs)}">ТИМ: QR${rows.some(x=>x.qrDone)?(" : ✓"):(rows.some(x=>x.qrMarked)?(" : "+shortReason((rows.find(x=>x.qrReason)||{}).qrReason)):"")}</button>`:""}
           ${p.kind==="km"?`<button class="chk ${rows.some(x=>x.in7Done)?"on":""}" ${(started||canEdit())?"":"disabled"} style="order:3" data-in7="${idx0(idxs)}">ТИМ: Инициатива 7${rows.some(x=>x.in7Done)?(" : ✓"):(rows.some(x=>x.in7Marked)?(" : "+shortReason((rows.find(x=>x.in7Reason)||{}).in7Reason)):"")}</button>`:""}
           ${p.kind==="dk"?(()=>{const sd=rows.some(x=>x.skuDone);const sk=rows.find(x=>x.skuFaces)||{};const sb=rows.find(x=>x.shelves&&x.shelves>0);const sf=sk.skuFaces||(sb?sb.shelves:0);
   const rv=rows.find(x=>x.skuReason)||{};
@@ -2937,6 +2974,7 @@ function _renderRoute(){
     toastMsg(t.done?("Задача выполнена: "+t.text):("Задача снова активна: "+t.text));
   });
   wrap.querySelectorAll("[data-in7]").forEach(b=>b.onclick=()=>{ openIn7(+b.dataset.in7); });
+  wrap.querySelectorAll("[data-qr]").forEach(b=>b.onclick=()=>{ openQr(+b.dataset.qr); });
   wrap.querySelectorAll("[data-sku]").forEach(b=>b.onclick=()=>{
     const g=rowsOf(b.dataset.sku); if(!g||!g.rows)return;
     const idx=pts(state.active).findIndex(x=>String(x.tt)===String(g.rows[0].tt));
