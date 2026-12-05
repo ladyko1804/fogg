@@ -396,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v425 -->
+<!-- версия v426 -->
 </head>
 <body>
 <div id="app">
@@ -1164,7 +1164,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="425";
+const APP_VER="426";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2896,8 +2896,9 @@ function _renderRoute(){
           ${p.kind==="km"?`<button class="chk ${rows.some(x=>x.in7Done)?"on":""}" ${(started||canEdit())?"":"disabled"} style="order:3" data-in7="${idx0(idxs)}">ТИМ: Инициатива 7${rows.some(x=>x.in7Done)?(" : ✓"):(rows.some(x=>x.in7Marked)?(" : "+shortReason((rows.find(x=>x.in7Reason)||{}).in7Reason)):"")}</button>`:""}
           ${p.kind==="dk"?(()=>{const sd=rows.some(x=>x.skuDone);const sk=rows.find(x=>x.skuFaces)||{};const sb=rows.find(x=>x.shelves&&x.shelves>0);const sf=sk.skuFaces||(sb?sb.shelves:0);
   const rv=rows.find(x=>x.skuReason)||{};
-  const mark=sd?(" : "+(sf||"✓")):(" : "+(sf?sf+" · ":"")+shortReason(rv.skuReason));
-  const cls=sd?"on":(sf?"no":"");
+  const skm=rows.some(x=>x.skuMarked||x.skuReason||x.skuDone||x.skuFaces);
+  const mark=sd?(" : "+(sf||"✓")):(skm?(" : "+(sf?sf+" · ":"")+shortReason(rv.skuReason)):"");
+  const cls=sd?"on":(skm?"no":"");
   return `<button class="chk ${cls}" ${(started||canEdit())?"":"disabled"} style="order:3" data-sku="${idx0(idxs)}">ТИМ: Сезонные СКЮ${mark}</button>`;})():""}
           ${(tim!==null&&p.kind!=="dk")?(()=>{const mk=rows.some(x=>x.timMarked),dn=rows.filter(x=>x.kind!=="none").every(x=>x.timDone&&x.timMarked);
             const sh=rows.find(x=>x.shelves&&x.shelves>0);
