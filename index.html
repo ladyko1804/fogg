@@ -298,7 +298,7 @@ tr.tot td{color:#cfe3ff}
 .menux{cursor:pointer;color:#9fb0c4;font-size:18px;padding:0 4px}
 .menubtn{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 12px;border-radius:12px;background:#1b2836;border:1px solid #33465c;color:#dbe8f6;font-size:14px;text-align:left;cursor:pointer}
 .menubtn:active{background:#24384d}
-.menubig{flex:1 1 0;width:0;min-width:0;padding:12px 0;border-radius:12px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:700;font-size:11.8px;cursor:pointer;white-space:nowrap;overflow:visible}
+.menubig{flex:1 1 0;min-width:0;padding:12px 0;border-radius:12px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:700;font-size:11.8px;cursor:pointer;white-space:nowrap;overflow:visible}
 .chkline .menubig+.menubig{margin-left:6px}
 
 .mbtn{padding:8px 10px;border-radius:10px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-size:12.5px;font-weight:700;cursor:pointer;margin-right:6px}
@@ -353,7 +353,8 @@ body{overflow:hidden}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .mbtn.re{background:#4a3a12;border-color:#a8830f;color:#ffeec2}
 .menuline{flex-wrap:nowrap !important}
-.menuline .menubig{padding-left:0 !important;padding-right:0 !important;font-size:10.6px !important;letter-spacing:-.25px;width:0}
+.menuline{flex-direction:row !important;flex-wrap:nowrap !important;align-items:stretch !important}
+.menuline .menubig{padding-left:0 !important;padding-right:0 !important;font-size:10.6px !important;letter-spacing:-.25px;width:auto !important;flex:1 1 0 !important;min-width:0 !important;white-space:nowrap;overflow:hidden;text-overflow:clip}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -393,7 +394,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v399 -->
+<!-- версия v400 -->
 </head>
 <body>
 <div id="app">
@@ -1160,7 +1161,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="399";
+const APP_VER="400";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
