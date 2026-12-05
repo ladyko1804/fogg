@@ -396,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v424 -->
+<!-- версия v425 -->
 </head>
 <body>
 <div id="app">
@@ -1164,7 +1164,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="424";
+const APP_VER="425";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1881,6 +1881,19 @@ function commentHistory(tt){
 function rowsOf(idx){
   const arr=pts(state.active); const p=arr[idx]; if(!p)return null;
   return arr.filter(x=>String(x.tt)===String(p.tt));
+}
+const MAX_GROUP_MAGNIT="https://max.ru/join/shkHrrU76hPHzQWLX8y8Ao1Cuk-phnaPgNnCAUguAoY";
+function photoText(p){
+  return (p.net||"")+", Санкт-Петербург, "+(p.addr||"")+", "+String(p.tt||"");
+}
+function openMaxPhoto(idx, key){
+  const p=pts(state.active)[idx]; if(!p)return;
+  const txt=photoText(p);
+  try{ navigator.clipboard.writeText(txt); }catch(e){}
+  if(window.toastMsg)toastMsg("Адрес скопирован: "+txt);
+  setTimeout(()=>{ try{ window.open(MAX_GROUP_MAGNIT,"_blank"); }catch(e){} },180);
+  const rows=rowsOf(idx)||[]; if(key) rows.forEach(x=>{ x[key]=true; });
+  save(); renderRoute();
 }
 function openQr(idx){
   const p=pts(state.active)[idx]; if(!p)return;
@@ -2924,9 +2937,9 @@ function _renderRoute(){
         </div>
         ${p.start?`<div class="factline">${fmtHM(p.start)}${p.end?"–"+fmtHM(p.end):" – идёт сейчас"}</div>`:""}
         ${rows.some(x=>x.kind!=="none")?`<button class="wide rptbtn ${rows.some(x=>x.sent)?"sent":""}" data-rpt="${idx0(idxs)}">${rows.some(x=>x.sent)?"Отчёт отправлен ✓":"Отчёт"}</button>`:""}
-        ${(rows.some(x=>x.photo)||p.kind==="dk")?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото в группу${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
-        ${(/Верн/i.test(p.net||"")&&!rows.some(x=>x.photo))?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото в группу · Верный Gillette${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
-        ${(rows.some(x=>x.photoInv)||p.kind==="km")?`<button class="wide photobtn ${rows.some(x=>x.photoInvDone)?"done":""}" data-photoinv="${idx0(idxs)}">📷 Фото: Инициатива 7${rows.some(x=>x.photoInvDone)?" ✓":""}</button>`:""}
+        ${(rows.some(x=>x.photo)||p.kind==="dk")?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото · наборы/лабс 7й игрок${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
+        ${(/Верн/i.test(p.net||"")&&!rows.some(x=>x.photo))?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото · Верный Gillette${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
+        ${(rows.some(x=>x.photoInv)||p.kind==="km")?`<button class="wide photobtn ${rows.some(x=>x.photoInvDone)?"done":""}" data-photoinv="${idx0(idxs)}">📷 Фото · наборы/лабс 7й игрок${rows.some(x=>x.photoInvDone)?" ✓":""}</button>`:""}
         ${rows.some(x=>x.gift)?`<button class="wide photobtn ${rows.some(x=>x.giftDone)?"done":""}" data-gift="${idx0(idxs)}">Подарочные наборы${rows.some(x=>x.giftDone)?" ✓":""}</button>`:""}
         ${rems.map(r=>`<div class="reminder">📌 ${esc(r.text)} <button class="small" data-remdone="${r.id}">✓</button></div>`).join("")}
       </div>
@@ -3013,18 +3026,8 @@ function _renderRoute(){
     const g=rowsOf(b.dataset.gift); if(!g||!g.rows)return;
     const on=!g.rows.some(x=>x.giftDone); g.rows.forEach(x=>{ x.giftDone=on; }); save(); renderRoute();
   });
-  wrap.querySelectorAll("[data-photoinv]").forEach(b=>b.onclick=()=>{
-    const g=rowsOf(b.dataset.photoinv); if(!g||!g.rows)return;
-    const on=!g.rows.some(x=>x.photoInvDone);
-    g.rows.forEach(x=>{ x.photoInvDone=on; });
-    save(); renderRoute();
-  });
-  wrap.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>{
-    const g=rowsOf(b.dataset.photo); if(!g||!g.rows)return;
-    const on=!g.rows.some(x=>x.photoDone);
-    g.rows.forEach(x=>{ x.photoDone=on; });
-    save(); renderRoute();
-  });
+  wrap.querySelectorAll("[data-photoinv]").forEach(b=>b.onclick=()=>{ openMaxPhoto(+b.dataset.photoinv,"photoInvDone"); });
+  wrap.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>{ openMaxPhoto(+b.dataset.photo,"photoDone"); });
   wrap.querySelectorAll("[data-chk]").forEach(b=>b.onclick=()=>{
     const g=rowsOf(b.dataset.chk); if(!g||!g.rows||!g.rows.length)return;
     const on=!g.rows.some(x=>x.chk);
