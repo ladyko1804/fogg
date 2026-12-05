@@ -396,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v417 -->
+<!-- версия v418 -->
 </head>
 <body>
 <div id="app">
@@ -1164,14 +1164,30 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="417";
+const APP_VER="418";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
+function dedupeDay(list){
+  if(!Array.isArray(list))return list||[];
+  const seen=new Map();
+  const score=x=>Object.keys(x||{}).reduce((a,k)=>{const v=x[k];return a+((v===true)?1:(v&&typeof v==="object")?0:(v!=null&&v!==""&&v!==false?1:0))},0);
+  list.forEach(x=>{
+    const k=String(x.tt)+"|"+(x.proj||"");
+    const ex=seen.get(k);
+    if(!ex){ seen.set(k,x); return; }
+    const a=score(x), b=score(ex);
+    const better=a>b?x:ex, other=a>b?ex:x;
+    Object.keys(other).forEach(kk=>{ if(better[kk]==null||better[kk]===false||better[kk]==="") better[kk]=other[kk]; });
+    seen.set(k,better);
+  });
+  return [...seen.values()];
+}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
   if(!state.days||typeof state.days!=="object")state.days={};
   if(!Array.isArray(state.tasks))state.tasks=[];
   if(!Array.isArray(state.reminders))state.reminders=[];
   if(!Array.isArray(state.history))state.history=[];
+  try{ Object.keys(state.days).forEach(d=>{ state.days[d]=dedupeDay(state.days[d]); }); }catch(e){}
   if(!state.active)state.active=todayISO;
   if(!state.sent)state.sent=[];
   if(!state.shops||typeof state.shops!=="object")state.shops={};
