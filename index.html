@@ -396,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v418 -->
+<!-- версия v419 -->
 </head>
 <body>
 <div id="app">
@@ -1164,7 +1164,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="418";
+const APP_VER="419";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2784,7 +2784,7 @@ function _renderRoute(){
         const doneRows=work.filter(p=>p.done).length;
         const closedStores=wt.filter(t=>work.filter(p=>String(p.tt)===t).every(p=>p.done)).length;
         const pers=all.filter(p=>/Личн/i.test(p.proj||"")||/^p\d/i.test(String(p.tt||""))).length;
-        return `визитов: <b>${closedStores}/${wt.length}</b> магазинов`+(pers?` · личных: <b>${pers}</b>`:"")+"<br>";})()+
+        return `визитов: <b>${doneRows}/${work.length}</b> · магазинов: <b>${closedStores}/${wt.length}</b>`+(pers?` · личных: <b>${pers}</b>`:"")+"<br>";})()+
       `IR: <b>${irDone}/${irTotal}</b> · инвент: <b>${invDone}/${invT.length}</b> · ТИМ: <b>${timGot}/${timNeed}</b><br>`+
       `отчётов: <b>${sentRep}/${needRep}</b>`+(phT.length?` · фото: <b>${phDone}/${phT.length}</b>`:"")+
       (state.reorderNext&&(Date.now()-(state.reorderTs||0))<300000?`<br><span style="color:#8fc0ff">маршрут перестроен · следующая: ${state.reorderNext}</span>`:"")+
