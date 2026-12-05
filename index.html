@@ -396,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v427 -->
+<!-- версия v428 -->
 </head>
 <body>
 <div id="app">
@@ -1164,7 +1164,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="427";
+const APP_VER="428";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1884,7 +1884,8 @@ function rowsOf(idx){
 }
 const MAX_GROUP_MAGNIT="https://max.ru/join/shkHrrU76hPHzQWLX8y8Ao1Cuk-phnaPgNnCAUguAoY";
 const MAX_GROUP_VERNY="https://max.ru/join/OWm1kmcR6xerwz9oLKAp-r0Za_SSgU-ATVI55Zoi7iY";
-function maxLinkFor(p){ return /Верн/i.test(p.net||"") ? MAX_GROUP_VERNY : MAX_GROUP_MAGNIT; }
+const MAX_GROUP_RIVGOSH="https://max.ru/join/qakx84WDf1GTl9iBlMOiCtPSOOrZKd2rnfgYvedRiIY";
+function maxLinkFor(p){ const n=String(p.net||""); if(/Верн/i.test(n))return MAX_GROUP_VERNY; if(/Рив\s?Гош/i.test(n))return MAX_GROUP_RIVGOSH; return MAX_GROUP_MAGNIT; }
 function photoText(p){
   return (p.net||"")+", Санкт-Петербург, "+(p.addr||"")+", "+String(p.tt||"");
 }
@@ -2941,6 +2942,7 @@ function _renderRoute(){
         ${p.start?`<div class="factline">${fmtHM(p.start)}${p.end?"–"+fmtHM(p.end):" – идёт сейчас"}</div>`:""}
         ${rows.some(x=>x.kind!=="none")?`<button class="wide rptbtn ${rows.some(x=>x.sent)?"sent":""}" data-rpt="${idx0(idxs)}">${rows.some(x=>x.sent)?"Отчёт отправлен ✓":"Отчёт"}</button>`:""}
         ${(rows.some(x=>x.photo)||p.kind==="dk")?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото · наборы/лабс 7й игрок${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
+        ${(/Рив\s?Гош/i.test(p.net||"")&&!rows.some(x=>x.photo))?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото в группу РивГош${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
         ${(/Верн/i.test(p.net||"")&&!rows.some(x=>x.photo))?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото · Верный КСО/Линейный бокс${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
         ${(rows.some(x=>x.photoInv)||p.kind==="km")?`<button class="wide photobtn ${rows.some(x=>x.photoInvDone)?"done":""}" data-photoinv="${idx0(idxs)}">📷 Фото · наборы/лабс 7й игрок${rows.some(x=>x.photoInvDone)?" ✓":""}</button>`:""}
         ${rows.some(x=>x.gift)?`<button class="wide photobtn ${rows.some(x=>x.giftDone)?"done":""}" data-gift="${idx0(idxs)}">Подарочные наборы${rows.some(x=>x.giftDone)?" ✓":""}</button>`:""}
