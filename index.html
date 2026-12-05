@@ -396,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v408 -->
+<!-- версия v409 -->
 </head>
 <body>
 <div id="app">
@@ -1164,7 +1164,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="408";
+const APP_VER="409";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2704,7 +2704,7 @@ function _renderRoute(){
   enrichDay(state.active);
   const isPast=(state.active<todayISO)&&!state.unlock;
   const all=pts(state.active), doneCount=all.filter(p=>p.done).length;
-  const act=all.filter(p=>!p.movedTo);
+  const act=all;
   {
     const dow=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"][new Date(state.active+"T12:00:00").getDay()];
     const dObj=new Date(state.active+"T12:00:00");
@@ -2754,7 +2754,8 @@ function _renderRoute(){
         const doneRows=work.filter(p=>p.done).length;
         const closedStores=wt.filter(t=>work.filter(p=>String(p.tt)===t).every(p=>p.done)).length;
         const pers=all.length-work.length;
-        return `визитов: <b>${closedStores}/${wt.length}</b> магазинов`+(pers?` · личных: <b>${pers}</b>`:"")+"<br>";})()+
+        const movedN=wt.filter(t=>all.filter(p=>String(p.tt)===t).some(p=>p.movedTo)).length;
+        return `визитов: <b>${closedStores}/${wt.length}</b> магазинов`+(movedN?` · перенесено: <b>${movedN}</b>`:"")+(pers?` · личных: <b>${pers}</b>`:"")+"<br>";})()+
       `IR: <b>${irDone}/${irTotal}</b> · инвент: <b>${invDone}/${invT.length}</b> · ТИМ: <b>${timGot}/${timNeed}</b><br>`+
       `отчётов: <b>${sentRep}/${needRep}</b>`+(phT.length?` · фото: <b>${phDone}/${phT.length}</b>`:"")+
       (state.reorderNext&&(Date.now()-(state.reorderTs||0))<300000?`<br><span style="color:#8fc0ff">маршрут перестроен · следующая: ${state.reorderNext}</span>`:"")+
