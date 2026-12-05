@@ -396,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v409 -->
+<!-- версия v410 -->
 </head>
 <body>
 <div id="app">
@@ -1164,7 +1164,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="409";
+const APP_VER="410";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -2753,7 +2753,7 @@ function _renderRoute(){
         const wt=[...new Set(work.map(p=>String(p.tt)))];
         const doneRows=work.filter(p=>p.done).length;
         const closedStores=wt.filter(t=>work.filter(p=>String(p.tt)===t).every(p=>p.done)).length;
-        const pers=all.length-work.length;
+        const pers=all.filter(p=>/Личн/i.test(p.proj||"")||/^p\d/i.test(String(p.tt||""))).length;
         const movedN=wt.filter(t=>all.filter(p=>String(p.tt)===t).some(p=>p.movedTo)).length;
         return `визитов: <b>${closedStores}/${wt.length}</b> магазинов`+(movedN?` · перенесено: <b>${movedN}</b>`:"")+(pers?` · личных: <b>${pers}</b>`:"")+"<br>";})()+
       `IR: <b>${irDone}/${irTotal}</b> · инвент: <b>${invDone}/${invT.length}</b> · ТИМ: <b>${timGot}/${timNeed}</b><br>`+
