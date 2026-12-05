@@ -396,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v419 -->
+<!-- версия v420 -->
 </head>
 <body>
 <div id="app">
@@ -1164,7 +1164,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="419";
+const APP_VER="420";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3374,7 +3374,7 @@ function yandexRouteUrl(offset){
   const all=pts(state.active);
   const done=all.filter(p=>p.done&&p.la!=null);
   const rest=all.filter(p=>!p.done&&p.la!=null);
-  const start=(done.length?done[done.length-1]:null)||{la:HOME.la,lo:HOME.lo};
+  const start=(state.me&&state.me.la!=null)?{la:state.me.la,lo:state.me.lo}:((done.length?done[done.length-1]:null)||{la:HOME.la,lo:HOME.lo});
   const chunk=rest.slice(offset||0,(offset||0)+10);
   if(!chunk.length)return null;
   const seq=[start].concat(chunk);
