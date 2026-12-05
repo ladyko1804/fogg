@@ -396,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v405 -->
+<!-- версия v406 -->
 </head>
 <body>
 <div id="app">
@@ -1164,7 +1164,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="405";
+const APP_VER="406";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
@@ -1872,6 +1872,9 @@ function openQr(idx){
   head.innerHTML="<b>ТИМ: QR</b>";
   const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
   const hint=document.createElement("div"); hint.className="hint"; hint.textContent=(p.net||"")+" · "+(p.addr||"");
+  const cond=document.createElement("div"); cond.className="hint";
+  cond.style.cssText="margin-top:6px;font-size:11.5px;line-height:1.35;color:#9fb0c4";
+  cond.innerHTML="ТИМ засчитывается только если всё: <br>1) системный и фактический остаток внесён в GlazGo<br>2) сделана ротация товара без QR<br>3) фото ближайшего на крючке товара";
   const line=document.createElement("div"); line.className="chkline"; line.style.marginTop="8px";
   const bYes=document.createElement("button"); bYes.className="chk"; bYes.style.order="1"; bYes.textContent="Да, сделано";
   const bNo=document.createElement("button"); bNo.className="chk"; bNo.style.order="2"; bNo.textContent="Нет, не сделано";
@@ -1881,7 +1884,7 @@ function openQr(idx){
   const chips=document.createElement("div"); chips.className="chips"; why.appendChild(chips);
   const foot=document.createElement("div"); foot.className="cmtfoot";
   const bCancel=document.createElement("button"); bCancel.className="small"; bCancel.textContent="Отмена"; foot.appendChild(bCancel);
-  box.appendChild(head); box.appendChild(hint); box.appendChild(line); box.appendChild(why); box.appendChild(foot);
+  box.appendChild(head); box.appendChild(hint); box.appendChild(cond); box.appendChild(line); box.appendChild(why); box.appendChild(foot);
   w.appendChild(box); document.body.appendChild(w);
   const close=()=>w.remove();
   x.onclick=close; bCancel.onclick=close;
