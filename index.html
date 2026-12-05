@@ -145,7 +145,8 @@ header{position:relative}
 .donehead{display:flex;justify-content:space-between;align-items:center;background:#141a21;border:1px solid var(--line);
   border-radius:12px;padding:12px 14px;margin:10px 0 6px;font-weight:600;font-size:14px;color:#b8c6d6}
 .card.dim{opacity:.72}
-.card.mvd .chk,.card.mvd .wide,.card.mvd .rptbtn,.card.mvd .photobtn{filter:grayscale(1);opacity:.5;pointer-events:none}
+.card.mvd{filter:grayscale(1) opacity(.62)}
+.card.mvd .chk,.card.mvd .wide,.card.mvd .rptbtn,.card.mvd .photobtn,.card.mvd .rc{pointer-events:none}
 .card.dim .t{font-size:14px;font-weight:600;font-style:italic}
 .card.dim .addr{font-size:12.5px;font-style:italic}
 .card.dim .meta,.card.dim .ptime,.card.dim .projline .pname{font-style:italic}
@@ -395,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v404 -->
+<!-- версия v405 -->
 </head>
 <body>
 <div id="app">
@@ -1163,7 +1164,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="404";
+const APP_VER="405";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 (function normalize(){
   if(!state||typeof state!=="object")state={};
