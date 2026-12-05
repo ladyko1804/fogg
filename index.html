@@ -396,7 +396,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v420 -->
+<!-- версия v421 -->
 </head>
 <body>
 <div id="app">
@@ -1164,7 +1164,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="420";
+const APP_VER="421";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2659,23 +2659,16 @@ function drawMap(){
     });
   }
   let st0;
+  const donePts=ps.filter(p=>p.done&&p.la!=null);
   if(state.routeStart==="home"){ st0={la:HOME.la,lo:HOME.lo,label:"дом"}; }
+  else if(state.routeStart!=="me"&&donePts.length){ const lp=donePts[donePts.length-1]; st0={la:lp.la,lo:lp.lo,label:"последняя закрытая"}; }
   else if(state.me&&state.me.la!=null){ st0={la:state.me.la,lo:state.me.lo,label:"где я"}; }
   else if(state.start&&state.start.la!=null){ st0=state.start; }
   else { st0={la:HOME.la,lo:HOME.lo,label:"дом"}; }
   const openPs=ps.filter(p=>!p.done);
   const base=(openPs.length?openPs:ps);
-  // порядок линии и нумерации — по ближайшему соседу от старта (без зигзагов)
-  function orderChain(list, from){
-    const rest=list.slice(), out=[]; let cur=from?[from.la,from.lo]:null;
-    while(rest.length){
-      let bi=0, bd=Infinity;
-      rest.forEach((p,i)=>{ const d=cur?hav(cur,[p.la,p.lo]):0; if(d<bd){bd=d;bi=i;} });
-      const pp=rest.splice(bi,1)[0]; out.push(pp); cur=[pp.la,pp.lo];
-    }
-    return out;
-  }
-  const chain=orderChain(base, st0);
+  // порядок линии — как в списке маршрута, без пересортировки
+  const chain=base;
   const numMap=new Map(); chain.forEach((p,i)=>numMap.set(p,i+1));
   const ll=(st0?[[st0.la,st0.lo]]:[]).concat(chain.map(p=>[p.la,p.lo]));
   if(ll.length>1) L.polyline(ll,{color:"#000",weight:3.5,opacity:.9}).addTo(mapObj);
