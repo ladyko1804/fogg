@@ -400,6 +400,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .card.pers .t{color:#e9d5ff}
 .homebtn{display:flex;align-items:center;gap:8px;background:#241a33;border:2px solid #a855f7;border-radius:14px;color:#e9d5ff;font-weight:600;cursor:pointer}
 .homebtn:active{background:#31224a}
+.card.pers{min-height:172px}
+.pcomment{margin-top:6px;font-size:13.5px;color:#e8c07d;line-height:1.35}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -439,7 +441,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v455 -->
+<!-- версия v456 -->
 </head>
 <body>
 <div id="app">
@@ -1210,7 +1212,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="455";
+const APP_VER="456";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2078,12 +2080,10 @@ function showInfo(i){
   const personal=/личн/i.test((p.proj||"")+" "+(p.net||""))||!/^\d+$/.test(String(p.tt));
   if(personal){
     document.getElementById("inf-who").textContent=(p.net||"Личное дело")+" · "+(p.addr||"");
-    const h=commentHistory(p.tt).slice(0,12);
     document.getElementById("inf-body").innerHTML=
-      (p.comment?`<div style="color:#e8c07d">${esc(p.comment)}</div>`:"")+
-      (h.length?`<div style="margin-top:12px;border-top:1px solid #1d2530;padding-top:10px;font-size:12.5px;color:#8b9aab">История</div>`+
-        h.map(c=>`<div style="font-size:12.5px;padding:3px 0"><b style="color:#8fc0ff">${c.date.slice(8,10)}.${c.date.slice(5,7)}</b> · ${esc(c.text)}</div>`).join(""):"")+
-      (!p.comment&&!h.length?`<span style="color:#7c8b9c">Пометок нет</span>`:"");
+      (p.comment?`<div style="color:#e8c07d;font-size:14px">${esc(p.comment)}</div>`:"")+
+      (p.hours&&p.hours!=="—"?`<div style="margin-top:8px;color:#9db4cc;font-size:13px">Время: ${esc(p.hours)}</div>`:"")+
+      (!p.comment&&(!p.hours||p.hours==="—")?`<span style="color:#7c8b9c">Пометок нет</span>`:"");
     document.getElementById("infwrap").classList.add("on");
     return;
   }
@@ -2969,6 +2969,7 @@ function _renderRoute(){
       <div style="flex:1;min-width:0">
         <div class="t">${netBadge(p.net,p.proj)}${p.net}${/^\d+$/.test(String(p.tt))?`<span class="code">glz_${p.tt}</span>`:""}</div>
         <div class="addr">${p.addr}</div>
+        ${isPers&&p.comment?`<div class="pcomment">${esc(p.comment)}</div>`:""}
         ${(()=>{const mv=rows.find(x=>x.movedTo); if(!mv)return ""; const dd=mv.movedTo.slice(8,10)+"."+mv.movedTo.slice(5,7);
           return `<div class="addr" style="color:#8b9aab;font-style:italic">↷ перенесено на ${dd}</div>`;})()}
         ${p.hours&&p.hours!=="—"?`<div class="addr hours">${p.hours}${(()=>{const ci=closeInfo(p.hours); if(!ci||ci.left>=1e8) return "";
@@ -3123,7 +3124,14 @@ function _renderRoute(){
   wrap.querySelectorAll("[data-inv]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return;}state.keepTt=gRows(rowsOf(b.dataset.inv))[0].tt;openInv(b.dataset.inv)});
   wrap.querySelectorAll("[data-shelf]").forEach(b=>{b.onclick=()=>{state.keepTt=gRows(rowsOf(b.dataset.shelf.split("|")[0]))[0].tt;const [i,n]=b.dataset.shelf.split("|");const g=rowsOf(i);const v=+n;gRows(g)[0].shelves=(+gRows(g)[0].shelves===v?null:v);save();renderRoute()}});
   wrap.querySelectorAll("[data-tim]").forEach(b=>b.onclick=()=>{if(!canEdit()){(window.toastMsg?toastMsg("День закрыт"):0);return;}state.keepTt=gRows(rowsOf(b.dataset.tim))[0].tt;openTim(b.dataset.tim)});
-  wrap.querySelectorAll("[data-addmark]").forEach(b=>b.onclick=()=>{ if(!canEdit()){ toastMsg("День закрыт — открой правку в меню Маршрут"); return } openAddMark(b.dataset.addmark); });
+  wrap.querySelectorAll("[data-addmark]").forEach(b=>b.onclick=()=>{
+    const tt=b.dataset.addmark;
+    const row=(pts(state.active)||[]).find(x=>String(x.tt)===String(tt))||{};
+    const pers=/Личн/i.test(row.proj||"")||/^p\d/i.test(String(row.tt||""));
+    if(pers){ if(window.toastMsg)toastMsg("Личное дело — редактирование скоро"); return; }
+    if(!canEdit()){ toastMsg("День закрыт — открой правку в меню Маршрут"); return }
+    openAddMark(tt);
+  });
   wrap.querySelectorAll("[data-task]").forEach(b=>b.onclick=()=>{
     const t=state.tasks[+b.dataset.task]; if(!t)return;
     t.done=!t.done; save(); renderTasks(); renderRoute();
