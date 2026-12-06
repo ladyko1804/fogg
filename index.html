@@ -360,26 +360,26 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 
 .todob{display:flex;flex-direction:column;gap:6px;margin-top:10px;align-items:stretch}
 .todoh{font-size:12px;color:#c9a94a;font-weight:400;letter-spacing:.4px;margin:2px 0 2px}
-.trow{display:flex;align-items:center;gap:10px;width:100%;background:#171d25;border:1px solid #27313d;border-radius:12px;padding:9px 12px;color:#8b97a4;font-size:13.5px;text-align:left;cursor:pointer}
+.trow{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;border-radius:0;padding:7px 2px;color:#8b97a4;font-size:13.5px;text-align:left;cursor:pointer}
 .trow .tl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trow .tr{font-size:12px;opacity:.9;flex:0 0 auto}
 .cr{width:22px;height:22px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:0 0 22px}
 .s-none{opacity:.5}
 .s-none .cr{border:2px solid #5b6673}
 .s-none .tl{color:#6f7a88}
-.s-todo{border-color:#3b361f}
+
 .s-todo .cr{border:2px solid #f0c94a}
 .s-todo .cr::after{content:"";width:10px;height:10px;border-radius:50%;background:#f0c94a}
 .s-todo .tl{color:#e8dcae}
-.s-done{border-color:#2b4a34}
+
 .s-done .cr{border:2px solid #3fb950}
 .s-done .cr::after{content:"";width:10px;height:10px;border-radius:50%;background:#3fb950}
 .s-done .tl{color:#a2e2b1}
-.s-fail{border-color:#552b30}
+
 .s-fail .cr{border:2px solid #e5534b}
 .s-fail .cr::after{content:"";width:10px;height:10px;border-radius:50%;background:#e5534b}
 .s-fail .tl{color:#f0a8a3}
-.s-warn{border-color:#57481f}
+
 .s-warn .cr{border:2px solid #e3b341}
 .s-warn .cr::after{content:"";width:10px;height:10px;border-radius:50%;background:#e3b341}
 .s-warn .tl{color:#f2ddab}
@@ -422,7 +422,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v429 -->
+<!-- версия v430 -->
 </head>
 <body>
 <div id="app">
@@ -1190,7 +1190,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="429";
+const APP_VER="430";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
