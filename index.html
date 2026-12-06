@@ -431,7 +431,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v435 -->
+<!-- версия v436 -->
 </head>
 <body>
 <div id="app">
@@ -1199,7 +1199,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="435";
+const APP_VER="436";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2992,6 +2992,11 @@ function _renderRoute(){
           ${(()=>{const ti=state.tasks.findIndex(t=>t&&t.tt&&String(t.tt)===String(p.tt)); if(ti<0)return "";
             const T=state.tasks[ti]; const st=T.done?"done":"todo";
             return `<button class="trow s-${st}" data-task="${ti}" title="${esc(T.text)}"><span class="cr star">★</span><span class="tl">Задача</span><span class="tr">${esc(T.text.slice(0,28))}</span></button>`;})()}
+          ${(()=>{const need=p.kind==="dk"||p.kind==="km"||/Верн|Рив\s?Гош/i.test(p.net||"")||rows.some(x=>x.photo||x.photoInv);
+            if(!need)return "";
+            const done=rows.some(x=>x.photoDone||x.photoInvDone);
+            const nm=/Верн/i.test(p.net||"")?"Фото · Верный КСО/Линейный бокс":(/Рив\s?Гош/i.test(p.net||"")?"Фото в группу РивГош":"Фото · наборы/лабс 7й игрок");
+            return `<button class="trow s-${done?"done":"todo"}" ${(started||canEdit())?"":"disabled"} data-photo="${idx0(idxs)}"><span class="cr"></span><span class="tl">${nm}</span></button>`;})()}
         </div>
         <div class="chkline">
           ${rows.map((x,ix)=>{
@@ -3021,12 +3026,8 @@ function _renderRoute(){
             }).join("")}
         </div>
         ${p.start?`<div class="factline">${fmtHM(p.start)}${p.end?"–"+fmtHM(p.end):" – идёт сейчас"}</div>`:""}
-        ${(rows.some(x=>x.photo)||p.kind==="dk")?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото · наборы/лабс 7й игрок${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
-        ${(/Рив\s?Гош/i.test(p.net||"")&&!rows.some(x=>x.photo))?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото в группу РивГош${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
-        ${(/Верн/i.test(p.net||"")&&!rows.some(x=>x.photo))?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото · Верный КСО/Линейный бокс${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
-        ${(rows.some(x=>x.photoInv)||p.kind==="km")?`<button class="wide photobtn ${rows.some(x=>x.photoInvDone)?"done":""}" data-photoinv="${idx0(idxs)}">📷 Фото · наборы/лабс 7й игрок${rows.some(x=>x.photoInvDone)?" ✓":""}</button>`:""}
         ${rows.some(x=>x.gift)?`<button class="wide photobtn ${rows.some(x=>x.giftDone)?"done":""}" data-gift="${idx0(idxs)}">Подарочные наборы${rows.some(x=>x.giftDone)?" ✓":""}</button>`:""}
-        ${rows.some(x=>x.kind!=="none")?`<button class="wide rptbtn ${rows.some(x=>x.sent)?"sent":""}" data-rpt="${idx0(idxs)}">${rows.some(x=>x.sent)?"Отчёт отправлен ✓":"Отчёт"}</button>`:""}
+        ${rows.some(x=>x.kind!=="none")?`<button class="wide rptbtn ${rows.some(x=>x.sent)?"sent":""}" data-rpt="${idx0(idxs)}">${rows.some(x=>x.sent)?"Отчёт отправлен ✓":"Отправить отчёт"}</button>`:""}
         ${rems.map(r=>`<div class="reminder">📌 ${esc(r.text)} <button class="small" data-remdone="${r.id}">✓</button></div>`).join("")}
       </div>
     </div>`;
