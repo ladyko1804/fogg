@@ -431,7 +431,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v438 -->
+<!-- версия v439 -->
 </head>
 <body>
 <div id="app">
@@ -1199,7 +1199,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="438";
+const APP_VER="439";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1926,7 +1926,7 @@ function photoText(p){
 }
 const TIM_INFO=[
  {t:"Пятёрочка ТИМ: QR", x:"1) Посчитать системный и фактический остаток без QR — внести в GlazGo\n2) Сделать ротацию товара без QR\n3) Фото ближайшего на крючке товара: видно, что товар без QR или с QR\n\nТИМ засчитывается только если сделаны все три пункта. Все пятёрочки пройти до 20 декабря."},
- {t:"Магнит ДК ТИМ: Сезонные СКЮ", x:"Выкладка подарочных наборов (ДМП сезонные скю) на КСО.\nМинимум 5 фейсов — меньше 5 считается невыполненным.\nПричину невыполнения фиксируем: НТЗ / ЗАПРЕТ ДМ / Другое."},
+ {t:"Магнит ДК ТИМ: ПН", x:"Это и есть сезонные скю (ДМП сезонные скю): выкладка подарочных наборов на КСО.\nМинимум 5 фейсов — меньше 5 считается невыполненным.\nПричину невыполнения фиксируем: НТЗ / ЗАПРЕТ ДМ / Другое."},
  {t:"Магнит КМ ТИМ: Платина-Золото-Серебро", x:"Информация будет заполнена."},
  {t:"Магнит КМ ТИМ: Инициатива 7 (ЛАБС)", x:"Информация будет заполнена."},
  {t:"Магнит КМ ТИМ: Подарочные наборы (ПН)", x:"Указывается число фейсов. Полки не считаются."}
@@ -2634,7 +2634,7 @@ function openAddMark(tt){
   const rows=pts(state.active).filter(x=>String(x.tt)===String(tt));
   if(!rows.length)return;
   const FLAGS=[["ir","IR"],["inv","Инвентаризация"],["photo","📷 Фото в группу"],
-               ["sku","ТИМ: Сезонные СКЮ"],["gift","Подарочные наборы"],["in7","ТИМ Инициатива 7"]];
+               ["sku","ТИМ: ПН"],["gift","Подарочные наборы"],["in7","ТИМ Инициатива 7"]];
   const initial={}; FLAGS.forEach(f=>{ initial[f[0]]=rows.some(x=>x[f[0]]); });
   let pick={}; FLAGS.forEach(f=>{ pick[f[0]]=initial[f[0]]; });
   const w=document.createElement("div"); w.className="menuwrap on";
@@ -2970,7 +2970,7 @@ function _renderRoute(){
             const skm=rows.some(x=>x.skuMarked||x.skuReason||x.skuDone||x.skuFaces);
             const st=sd?"done":(skm?"fail":"todo");
             const extra=sd?(sf?"фейсов "+sf:""):(skm?shortReason((rows.find(x=>x.skuReason)||{}).skuReason):"");
-            return `<button class="trow s-${st}" ${(started||canEdit())?"":"disabled"} data-sku="${idx0(idxs)}"><span class="cr"></span><span class="tl">ТИМ: Сезонные СКЮ</span>${extra?`<span class="tr">${extra}</span>`:""}</button>`;})():""}
+            return `<button class="trow s-${st}" ${(started||canEdit())?"":"disabled"} data-sku="${idx0(idxs)}"><span class="cr"></span><span class="tl">ТИМ: ПН</span>${extra?`<span class="tr">${extra}</span>`:""}</button>`;})():""}
           ${(tim!==null&&p.kind!=="dk")?(()=>{const mk=rows.some(x=>x.timMarked),dn=rows.filter(x=>x.kind!=="none").every(x=>x.timDone&&x.timMarked);
             const sh=rows.find(x=>x.shelves&&x.shelves>0);
             const st=dn?"done":(mk?"fail":"todo");
@@ -2980,7 +2980,7 @@ function _renderRoute(){
             const st=dn?"done":(mk?"fail":"todo");
             const extra=dn?"":(mk?shortReason((rows.find(x=>x.in7Reason)||{}).in7Reason):"");
             return `<button class="trow s-${st}" ${(started||canEdit())?"":"disabled"} data-in7="${idx0(idxs)}"><span class="cr"></span><span class="tl">ТИМ: Инициатива 7</span>${extra?`<span class="tr">${extra}</span>`:""}</button>`;})():""}
-          ${(()=>{if(p.kind==="none"&&!/Пят[её]рочка/i.test(p.net||""))return "";
+          ${(()=>{if(p.kind==="none"||p.kind==="dk")return "";
             const pns=rows.some(x=>x.pnDone),marked=rows.some(x=>x.pnMarked),pf=rows.find(x=>x.pnFaces);
             const st=pns?"done":(marked?"fail":"todo");
             const extra=pns?(pf?pf.pnFaces+" фейсов":""):(marked?shortReason((rows.find(x=>x.pnReason)||{}).pnReason):"");
