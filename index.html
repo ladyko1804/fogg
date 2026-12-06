@@ -331,7 +331,8 @@ tr.tot td{color:#cfe3ff}
 
 .card{position:relative;padding-right:56px !important;padding-bottom:12px !important}
 .card .rptbtn{width:calc(100% - 44px) !important}
-.rightcol{position:absolute;right:8px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:space-between;z-index:3}
+.card{min-height:150px}
+.rightcol{position:absolute;right:8px;top:10px;bottom:10px;display:flex;flex-direction:column;justify-content:space-between;z-index:3}
 .rctop{display:flex;flex-direction:column;gap:6px}
 .rcbot{display:flex;flex-direction:column;gap:12px}
 .rightcol .rc{width:32px;height:32px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1;cursor:pointer}
@@ -438,7 +439,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v454 -->
+<!-- версия v455 -->
 </head>
 <body>
 <div id="app">
@@ -528,6 +529,9 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
     <label>Адрес</label>
     <input id="add-addr" placeholder="улица, дом" autocomplete="off">
     <div id="addr-sugg" class="sugg"></div>
+
+    <label id="add-hours-lab" style="display:none">Время работы (не обязательно)</label>
+    <input id="add-hours" style="display:none" placeholder="например: 18:00 – 20:00" autocomplete="off">
 
     <label>Координаты (не обязательно) — ссылка или «59.98, 30.33»</label>
     <input id="add-coord" placeholder="59.9821, 30.3187">
@@ -1206,7 +1210,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="454";
+const APP_VER="455";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2275,7 +2279,7 @@ function renderAddrSugg(q){
 }
 function openAdd(){
   addKind=null;addBase=null;addMarks={inv:false,ir:false,oral:false};
-  ["add-net","add-addr","add-coord","add-comment"].forEach(id=>{const el=document.getElementById(id); if(el)el.value=""});
+  ["add-net","add-addr","add-coord","add-comment","add-hours"].forEach(id=>{const el=document.getElementById(id); if(el)el.value=""});
   document.getElementById("add-status").textContent="";
   document.getElementById("net-sugg").innerHTML="";
   document.getElementById("addr-sugg").innerHTML="";
@@ -2285,6 +2289,9 @@ function openAdd(){
     const c=document.createElement("div");c.className="chip";c.textContent=txt;
     c.onclick=()=>{addKind=v;[...kd.children].forEach(x=>x.classList.remove("sel"));c.classList.add("sel");
       document.getElementById("add-work-box").style.display=(v==="work")?"block":"none";
+      const hl=document.getElementById("add-hours-lab"), hi=document.getElementById("add-hours");
+      if(hl)hl.style.display=(v==="private")?"block":"none";
+      if(hi){hi.style.display=(v==="private")?"block":"none"; if(v!=="private")hi.value="";}
       document.getElementById("add-marks").style.display=(v==="work")?"block":"none";
       document.getElementById("add-net").placeholder=(v==="work")?"начни вводить: М":"Аптека / Личное";
       document.getElementById("add-addr").placeholder=(v==="work")?"улица, дом":"улица, дом";
@@ -2324,7 +2331,8 @@ async function saveAdd(){
   const list=pts(state.active).slice();
   if(addKind==="private"){
     const tt="p"+Date.now().toString().slice(-6);
-    list.push({net:net||"Личное дело", lvl:"—", addr, tt, proj:"Личное дело", hours:"—", tim:"—",
+    const ph=(document.getElementById("add-hours")||{}).value||"";
+    list.push({net:net||"Личное дело", lvl:"—", addr, tt, proj:"Личное дело", hours:(ph.trim()||"—"), tim:"—",
                t:null, la, lo, kind:"none", done:false, ...(cmt?{comment:cmt}:{})});
   }else{
     let b=addBase;
