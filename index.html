@@ -392,6 +392,9 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .s-warn .cr.star{border-color:#e3b341;color:#e3b341}
 .cr.star::after{display:none !important}
 
+.card.pers{background:#1f1a26;border-left:4px solid #a855f7}
+.card.pers .todob{display:none}
+.card.pers .t{color:#e9d5ff}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -431,7 +434,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v443 -->
+<!-- версия v444 -->
 </head>
 <body>
 <div id="app">
@@ -1199,7 +1202,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="443";
+const APP_VER="444";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2925,7 +2928,8 @@ function _renderRoute(){
     const total=(rows.reduce((a,x)=>a+(x.t||0),0))||null;
     const projs=rows.map(x=>`${projShort(x.proj)}${x.t?` ${x.t} мин`:""}`).join(" · ");
     const el=document.createElement("div");
-    el.className="card"+(running?" active":"")+(state.movedTt&&String(p.tt)===String(state.movedTt)?" moved":"")+(rows.some(x=>x.movedTo)?" dim mvd":"");
+    const isPers=/Личн/i.test(p.proj||"")||/^p\d/i.test(String(p.tt));
+    el.className="card"+(running?" active":"")+(isPers?" pers":"")+(state.movedTt&&String(p.tt)===String(state.movedTt)?" moved":"")+(rows.some(x=>x.movedTo)?" dim mvd":"");
     el.dataset.tt=p.tt;
     const inv=gInv(rows), tim=gTim(rows), pns=gPns(rows), oral=gOral(rows);
     const started=rows.some(x=>x.start);
