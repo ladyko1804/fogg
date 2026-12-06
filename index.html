@@ -407,6 +407,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .projline .cmtbtn{margin-left:8px}
 .rightcol .rc.cmt2{font-size:15px;line-height:1;background:transparent;border:1px solid #3f7fd0;color:#e6f0ff}
 .rightcol .rc.cmt2.has{background:transparent;border-color:#7fb4ff;color:#ffffff}
+.infobox{max-height:84vh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+.infobox .menuhead{position:sticky;top:0;background:#1b2836;z-index:2}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -446,7 +448,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v473 -->
+<!-- версия v474 -->
 </head>
 <body>
 <div id="app">
@@ -1217,7 +1219,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="473";
+const APP_VER="474";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1961,13 +1963,13 @@ function openHelp(){
 }
 function showTimInfo(o){
   const w=document.createElement("div"); w.className="menuwrap on";
-  const box=document.createElement("div"); box.className="menubox";
+  const box=document.createElement("div"); box.className="menubox infobox";
   const head=document.createElement("div"); head.className="menuhead"; head.innerHTML="<b>"+esc(o.t)+"</b>";
   const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
   const body=document.createElement("div"); body.className="hint"; body.style.whiteSpace="pre-line"; body.textContent=o.x;
   if(Array.isArray(o.img)&&o.img.length){
     o.img.forEach(src=>{ const im=document.createElement("img"); im.src=src;
-      im.style.cssText="width:100%;border-radius:12px;margin-top:10px;display:block"; body.appendChild(im); });
+      im.style.cssText="width:100%;max-height:55vh;object-fit:contain;border-radius:12px;margin-top:10px;display:block"; body.appendChild(im); });
   }
   const foot=document.createElement("div"); foot.className="cmtfoot";
   const ok=document.createElement("button"); ok.className="small"; ok.textContent="Понятно";
