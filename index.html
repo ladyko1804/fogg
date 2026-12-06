@@ -431,7 +431,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v436 -->
+<!-- версия v437 -->
 </head>
 <body>
 <div id="app">
@@ -1199,7 +1199,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="436";
+const APP_VER="437";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2995,7 +2995,9 @@ function _renderRoute(){
           ${(()=>{const need=p.kind==="dk"||p.kind==="km"||/Верн|Рив\s?Гош/i.test(p.net||"")||rows.some(x=>x.photo||x.photoInv);
             if(!need)return "";
             const done=rows.some(x=>x.photoDone||x.photoInvDone);
-            const nm=/Верн/i.test(p.net||"")?"Фото · Верный КСО/Линейный бокс":(/Рив\s?Гош/i.test(p.net||"")?"Фото в группу РивГош":"Фото · наборы/лабс 7й игрок");
+            const nm=/Верн/i.test(p.net||"")?"Фото: КСО + линейный бокс":
+              (/Рив\s?Гош/i.test(p.net||"")?"Фото: Категория + ПН":
+              (p.kind==="km"?"Фото: ПН + ЛАБС":"Фото: ПН"));
             return `<button class="trow s-${done?"done":"todo"}" ${(started||canEdit())?"":"disabled"} data-photo="${idx0(idxs)}"><span class="cr"></span><span class="tl">${nm}</span></button>`;})()}
         </div>
         <div class="chkline">
