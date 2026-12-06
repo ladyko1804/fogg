@@ -394,6 +394,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 
 .card.pers{background:#1f1a26;border-left:4px solid #a855f7}
 .card.pers .todob{display:none}
+.card.pers .chkline{display:none}
+.card.pers .factline{display:none}
 .card.pers .t{color:#e9d5ff}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
@@ -434,7 +436,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v445 -->
+<!-- версия v446 -->
 </head>
 <body>
 <div id="app">
@@ -1202,7 +1204,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="445";
+const APP_VER="446";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3035,7 +3037,7 @@ function _renderRoute(){
         </div>
         ${p.start?`<div class="factline">${fmtHM(p.start)}${p.end?"–"+fmtHM(p.end):" – идёт сейчас"}</div>`:""}
         ${rows.some(x=>x.gift)?`<button class="wide photobtn ${rows.some(x=>x.giftDone)?"done":""}" data-gift="${idx0(idxs)}">Подарочные наборы${rows.some(x=>x.giftDone)?" ✓":""}</button>`:""}
-        ${rows.some(x=>x.kind!=="none")?`<button class="wide rptbtn ${rows.some(x=>x.sent)?"sent":""}" data-rpt="${idx0(idxs)}">${rows.some(x=>x.sent)?"Отчёт отправлен ✓":"Отправить отчёт"}</button>`:""}
+        ${(!isPers&&rows.some(x=>x.kind!=="none"))?`<button class="wide rptbtn ${rows.some(x=>x.sent)?"sent":""}" data-rpt="${idx0(idxs)}">${rows.some(x=>x.sent)?"Отчёт отправлен ✓":"Отправить отчёт"}</button>`:""}
         ${rems.map(r=>`<div class="reminder">📌 ${esc(r.text)} <button class="small" data-remdone="${r.id}">✓</button></div>`).join("")}
       </div>
     </div>`;
