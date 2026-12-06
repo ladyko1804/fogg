@@ -356,6 +356,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .mbtn.re{background:#4a3a12;border-color:#a8830f;color:#ffeec2}
 .menuline{flex-wrap:nowrap !important}
 .menuline{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:stretch !important;gap:8px !important;width:100% !important;justify-content:space-between !important}
+.menuline .menubig.sq{flex:0 0 46px !important;width:46px !important;font-size:17px !important;font-weight:700}
 .menuline .menubig{flex:1 1 0 !important;width:0 !important;min-width:0 !important;padding:12px 0 !important;font-size:10.8px !important;letter-spacing:-.2px;text-align:center;white-space:nowrap;overflow:hidden}
 
 .todob{display:flex;flex-direction:column;gap:6px;margin-top:10px;align-items:stretch}
@@ -430,7 +431,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v433 -->
+<!-- версия v434 -->
 </head>
 <body>
 <div id="app">
@@ -1198,7 +1199,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="433";
+const APP_VER="434";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1922,6 +1923,30 @@ const MAX_GROUP_RIVGOSH="https://max.ru/join/qakx84WDf1GTl9iBlMOiCtPSOOrZKd2rnfg
 function maxLinkFor(p){ const n=String(p.net||""); if(/Верн/i.test(n))return MAX_GROUP_VERNY; if(/Рив\s?Гош/i.test(n))return MAX_GROUP_RIVGOSH; return MAX_GROUP_MAGNIT; }
 function photoText(p){
   return (p.net||"")+", Санкт-Петербург, "+(p.addr||"")+", "+String(p.tt||"");
+}
+const TIM_INFO=[
+ {t:"Пятёрочка ТИМ: QR", x:"1) Посчитать системный и фактический остаток без QR — внести в GlazGo\n2) Сделать ротацию товара без QR\n3) Фото ближайшего на крючке товара: видно, что товар без QR или с QR\n\nТИМ засчитывается только если сделаны все три пункта. Все пятёрочки пройти до 20 декабря."},
+ {t:"Магнит ДК ТИМ: Сезонные СКЮ", x:"Выкладка подарочных наборов (ДМП сезонные скю) на КСО.\nМинимум 5 фейсов — меньше 5 считается невыполненным.\nПричину невыполнения фиксируем: НТЗ / ЗАПРЕТ ДМ / Другое."},
+ {t:"Магнит КМ ТИМ: Платина-Золото-Серебро", x:"Информация будет заполнена."},
+ {t:"Магнит КМ ТИМ: Инициатива 7 (ЛАБС)", x:"Информация будет заполнена."},
+ {t:"Магнит КМ ТИМ: Подарочные наборы (ПН)", x:"Указывается число фейсов. Полки не считаются."}
+];
+function openHelp(){
+  const items=TIM_INFO.map(o=>({t:o.t, fn:()=>showTimInfo(o)}));
+  openMenu("Что нужно знать", items);
+}
+function showTimInfo(o){
+  const w=document.createElement("div"); w.className="menuwrap on";
+  const box=document.createElement("div"); box.className="menubox";
+  const head=document.createElement("div"); head.className="menuhead"; head.innerHTML="<b>"+esc(o.t)+"</b>";
+  const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
+  const body=document.createElement("div"); body.className="hint"; body.style.whiteSpace="pre-line"; body.textContent=o.x;
+  const foot=document.createElement("div"); foot.className="cmtfoot";
+  const ok=document.createElement("button"); ok.className="small"; ok.textContent="Понятно";
+  foot.appendChild(ok);
+  box.appendChild(head); box.appendChild(body); box.appendChild(foot);
+  w.appendChild(box); document.body.appendChild(w);
+  const close=()=>w.remove(); x.onclick=close; ok.onclick=close;
 }
 function openMaxPhoto(idx, key){
   const p=pts(state.active)[idx]; if(!p)return;
@@ -3014,6 +3039,7 @@ function _renderRoute(){
     const box=document.createElement("div");box.id="donebox";
     if(state.doneOpen===false)box.style.display="none";
     doneEls.forEach(e=>box.appendChild(e));
+    { const hb=box.querySelector("#btn-help"); if(hb) hb.onclick=openHelp; }
     if(pts(state.active).some(x=>/oral/i.test(x.proj||"")&&!x.start)){
     clearTimeout(window._oralTick);
     window._oralTick=setTimeout(()=>{ try{ if(isPastDay()===false||state.unlock) renderRoute(); }catch(e){} },5000);
@@ -3024,7 +3050,7 @@ function _renderRoute(){
   // итоги дня одним текстом — чтобы переслать ассистенту
   {
     const box=document.createElement("div");box.className="card";
-    box.innerHTML=`<div class="chkline menuline"><button class="menubig" id="btn-m-route">Маршрут</button><button class="menubig" id="btn-m-reports">Отчёты</button><button class="menubig" id="btn-m-app">Приложение</button></div>`;
+    box.innerHTML=`<div class="chkline menuline"><button class="menubig" id="btn-m-route">Маршрут</button><button class="menubig" id="btn-m-reports">Отчёты</button><button class="menubig" id="btn-m-app">Приложение</button><button class="menubig sq" id="btn-help">?</button></div>`;
 
     if(pts(state.active).some(x=>/oral/i.test(x.proj||"")&&!x.start)){
     clearTimeout(window._oralTick);
