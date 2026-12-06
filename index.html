@@ -438,7 +438,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v453 -->
+<!-- версия v454 -->
 </head>
 <body>
 <div id="app">
@@ -1206,7 +1206,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="453";
+const APP_VER="454";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2960,7 +2960,6 @@ function _renderRoute(){
       <div class="num ${isDone?"done":(running?"run":(pos===curG?"cur":""))}">${isDone?"✓":pos+1}</div>
       <div style="flex:1;min-width:0">
         <div class="t">${netBadge(p.net,p.proj)}${p.net}${/^\d+$/.test(String(p.tt))?`<span class="code">glz_${p.tt}</span>`:""}</div>
-        <div class="t2">${p.lvl&&p.lvl!=="—"?`<span class="lvl ${lvlCls(p.lvl)}">${p.lvl}</span>`:""}${p.per?`<span class="per">${p.per}</span>`:""}</div>
         <div class="addr">${p.addr}</div>
         ${(()=>{const mv=rows.find(x=>x.movedTo); if(!mv)return ""; const dd=mv.movedTo.slice(8,10)+"."+mv.movedTo.slice(5,7);
           return `<div class="addr" style="color:#8b9aab;font-style:italic">↷ перенесено на ${dd}</div>`;})()}
