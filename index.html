@@ -358,7 +358,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .menuline{flex-wrap:nowrap !important}
 .menuline{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:stretch !important;gap:6px !important;width:100% !important;justify-content:space-between !important}
 .menuline .menubig.sq{flex:0 0 42px !important;width:42px !important;padding:11px 0 !important;font-size:16px !important;font-weight:700}
-.menuline .menubig{flex:1 1 0 !important;width:0 !important;min-width:0 !important;padding:11px 2px !important;font-size:10.2px !important;letter-spacing:-.2px;text-align:center;white-space:nowrap;overflow:hidden}
+.menuline .menubig{flex:0 0 auto !important;width:auto !important;min-width:0 !important;padding:11px 10px !important;font-size:9.8px !important;letter-spacing:-.2px;text-align:center;white-space:nowrap;overflow:visible}
 
 .todob{display:flex;flex-direction:column;gap:6px;margin-top:10px;align-items:stretch}
 .todoh{font-size:12px;color:#c9a94a;font-weight:400;letter-spacing:.4px;margin:2px 0 2px}
@@ -441,7 +441,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v463 -->
+<!-- версия v465 -->
 </head>
 <body>
 <div id="app">
@@ -1212,7 +1212,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="463";
+const APP_VER="465";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
