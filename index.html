@@ -436,7 +436,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v448 -->
+<!-- версия v449 -->
 </head>
 <body>
 <div id="app">
@@ -1204,7 +1204,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="448";
+const APP_VER="449";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2798,6 +2798,7 @@ function drawMap(){
     L.marker([p.la,p.lo],{icon:ic}).addTo(mapObj).bindPopup(
       `<b>${netBadge(p.net,p.proj)}${isPersP?"Л":(numMap.has(p)?numMap.get(p):"✓")}. ${p.net}</b><br>${p.addr}<br>${p.hours||""}${p.per?`<br><span style="color:#7d8fa3">${p.per}</span>`:""}`+
       `${p.inv?"<br><b style='color:#e67e22'>Нужна инвентаризация</b>":""}`+
+      `${p.ir?"<br><b style='color:#4a9eff'>Нужен IR</b>":""}`+
       `${p.approx?"<br><span style='color:#9fb0c4'>координата примерная</span>":""}`+
       `<div style="margin-top:10px"><a class="popbtn ymap" href="https://yandex.ru/maps/?rtext=~${p.la},${p.lo}&rtt=auto" target="_blank" rel="noopener">Маршрут в Яндекс Картах</a></div>`+
       `<div style="margin-top:8px"><button class="popbtn primary" data-goto="${p.tt}" style="width:100%">Открыть карточку</button></div>`);
