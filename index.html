@@ -446,7 +446,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v472 -->
+<!-- версия v473 -->
 </head>
 <body>
 <div id="app">
@@ -1217,7 +1217,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="472";
+const APP_VER="473";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1948,7 +1948,7 @@ function photoText(p){
   return (p.net||"")+", Санкт-Петербург, "+(p.addr||"")+", "+String(p.tt||"");
 }
 const TIM_INFO=[
- {t:"Перекрёсток: стойка АП (LABS + Fusion)", x:"ПЕРЕКРЕСТРОК❗️С 01.12.26 по 31.12.26 в сети Перекрёсток прописали деревянную стойку по АП (во вложении), где мы занимаем ВЕРХНЮЮ полку)))\nНа ней мы размещаем НОВИНКУ LABS + Гель Labs + Гель Fusion + ПН Fusion\nНО Гели обязательно должны присутствовать в первую очередь в Категории (ОМП), а ПН Labs и Fusion дублируем на торце с Подарочными наборами\nТ.е. если Гелей осталось 1 шт, то размещаем в категорию. Если ПН остался 1 шт, то его на стойку. Если уже 2 и более шт, то туда и туда\n\nВ ОПРОСНИКЕ по этой задаче, при отсутствии товара, прикладываем ТСД !ОБЯЗАТЕЛЬНО!"},
+ {t:"Перекрёсток: стойка АП (LABS + Fusion)", img:["img/perekrestok-stoyka-1.jpg","img/perekrestok-stoyka-2.jpg"], x:"ПЕРЕКРЕСТРОК❗️С 01.12.26 по 31.12.26 в сети Перекрёсток прописали деревянную стойку по АП (во вложении), где мы занимаем ВЕРХНЮЮ полку)))\nНа ней мы размещаем НОВИНКУ LABS + Гель Labs + Гель Fusion + ПН Fusion\nНО Гели обязательно должны присутствовать в первую очередь в Категории (ОМП), а ПН Labs и Fusion дублируем на торце с Подарочными наборами\nТ.е. если Гелей осталось 1 шт, то размещаем в категорию. Если ПН остался 1 шт, то его на стойку. Если уже 2 и более шт, то туда и туда\n\nВ ОПРОСНИКЕ по этой задаче, при отсутствии товара, прикладываем ТСД !ОБЯЗАТЕЛЬНО!"},
  {t:"Пятёрочка ТИМ: QR", x:"1) Посчитать системный и фактический остаток без QR — внести в GlazGo\n2) Сделать ротацию товара без QR\n3) Фото ближайшего на крючке товара: видно, что товар без QR или с QR\n\nТИМ засчитывается только если сделаны все три пункта. Все пятёрочки пройти до 20 декабря.\n\nЕсли товар лежит на складе (нет алкошопа) — надо найти место для выкладки на прикассе."},
  {t:"Магнит ДК ТИМ: ПН", x:"Это и есть сезонные скю (ДМП сезонные скю): выкладка подарочных наборов на КСО.\nМинимум 5 фейсов — меньше 5 считается невыполненным.\nПричину невыполнения фиксируем: НТЗ / ЗАПРЕТ ДМ / Другое."},
  {t:"Магнит КМ ТИМ: Платина-Золото-Серебро", x:"Информация будет заполнена."},
@@ -1965,6 +1965,10 @@ function showTimInfo(o){
   const head=document.createElement("div"); head.className="menuhead"; head.innerHTML="<b>"+esc(o.t)+"</b>";
   const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
   const body=document.createElement("div"); body.className="hint"; body.style.whiteSpace="pre-line"; body.textContent=o.x;
+  if(Array.isArray(o.img)&&o.img.length){
+    o.img.forEach(src=>{ const im=document.createElement("img"); im.src=src;
+      im.style.cssText="width:100%;border-radius:12px;margin-top:10px;display:block"; body.appendChild(im); });
+  }
   const foot=document.createElement("div"); foot.className="cmtfoot";
   const ok=document.createElement("button"); ok.className="small"; ok.textContent="Понятно";
   foot.appendChild(ok);
