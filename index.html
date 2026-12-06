@@ -356,9 +356,9 @@ body{overflow:hidden}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .mbtn.re{background:#4a3a12;border-color:#a8830f;color:#ffeec2}
 .menuline{flex-wrap:nowrap !important}
-.menuline{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:stretch !important;gap:8px !important;width:100% !important;justify-content:space-between !important}
-.menuline .menubig.sq{flex:0 0 46px !important;width:46px !important;padding:12px 0 !important;font-size:17px !important;font-weight:700}
-.menuline .menubig{flex:0 1 auto !important;width:auto !important;min-width:0 !important;padding:12px 11px !important;font-size:11.5px !important;letter-spacing:-.1px;text-align:center;white-space:nowrap;overflow:visible}
+.menuline{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:stretch !important;gap:6px !important;width:100% !important;justify-content:space-between !important}
+.menuline .menubig.sq{flex:0 0 42px !important;width:42px !important;padding:11px 0 !important;font-size:16px !important;font-weight:700}
+.menuline .menubig{flex:0 1 auto !important;width:auto !important;min-width:0 !important;padding:11px 7px !important;font-size:10.6px !important;letter-spacing:-.3px;text-align:center;white-space:nowrap;overflow:visible}
 
 .todob{display:flex;flex-direction:column;gap:6px;margin-top:10px;align-items:stretch}
 .todoh{font-size:12px;color:#c9a94a;font-weight:400;letter-spacing:.4px;margin:2px 0 2px}
@@ -441,7 +441,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v460 -->
+<!-- версия v461 -->
 </head>
 <body>
 <div id="app">
@@ -1212,7 +1212,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="460";
+const APP_VER="461";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2933,7 +2933,7 @@ function _renderRoute(){
         const doneRows=work.filter(p=>p.done).length;
         const closedStores=wt.filter(t=>work.filter(p=>String(p.tt)===t).every(p=>p.done)).length;
         const pers=all.filter(p=>/Личн/i.test(p.proj||"")||/^p\d/i.test(String(p.tt||""))).length;
-        return `визитов: <b>${doneRows}/${work.length}</b> · магазинов: <b>${closedStores}/${wt.length}</b>`+(pers?` · личных: <b>${pers}</b>`:"")+"<br>";})()+
+        return `визитов: <b>${doneRows}/${work.length}</b> · магазинов: <b>${closedStores}/${wt.length}</b><br>`;})()+
       `IR: <b>${irDone}/${irTotal}</b> · инвент: <b>${invDone}/${invT.length}</b> · ТИМ: <b>${timGot}/${timNeed}</b><br>`+
       `фото: <b>${phDoneN}/${phNeedN}</b> · отчётов: <b>${sentRep}/${needRep}</b>`+(phT.length?` · фото: <b>${phDone}/${phT.length}</b>`:"")+
       (state.reorderNext&&(Date.now()-(state.reorderTs||0))<300000?`<br><span style="color:#8fc0ff">маршрут перестроен · следующая: ${state.reorderNext}</span>`:"")+
