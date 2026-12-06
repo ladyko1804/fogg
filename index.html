@@ -3047,7 +3047,6 @@ function _renderRoute(){
     const box=document.createElement("div");box.id="donebox";
     if(state.doneOpen===false)box.style.display="none";
     doneEls.forEach(e=>box.appendChild(e));
-    { const hb=box.querySelector("#btn-help"); if(hb) hb.onclick=openHelp; }
     if(pts(state.active).some(x=>/oral/i.test(x.proj||"")&&!x.start)){
     clearTimeout(window._oralTick);
     window._oralTick=setTimeout(()=>{ try{ if(isPastDay()===false||state.unlock) renderRoute(); }catch(e){} },5000);
@@ -3064,6 +3063,7 @@ function _renderRoute(){
     clearTimeout(window._oralTick);
     window._oralTick=setTimeout(()=>{ try{ if(isPastDay()===false||state.unlock) renderRoute(); }catch(e){} },5000);
   }
+  { const hb=box.querySelector("#btn-help"); if(hb) hb.onclick=openHelp; }
   wrap.appendChild(box);
     const bad=box.querySelector("#btn-add"); if(bad)bad.onclick=openAdd;
     const bst=box.querySelector("#btn-stats"); if(bst)bst.onclick=openStats;
