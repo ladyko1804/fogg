@@ -397,6 +397,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .card.pers .chkline{display:none}
 .card.pers .factline{display:none}
 .card.pers .t{color:#e9d5ff}
+.homebtn{display:flex;align-items:center;gap:8px;background:#241a33;border:2px solid #a855f7;border-radius:14px;color:#e9d5ff;font-weight:600;cursor:pointer}
+.homebtn:active{background:#31224a}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -436,7 +438,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v450 -->
+<!-- версия v451 -->
 </head>
 <body>
 <div id="app">
@@ -1204,7 +1206,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="450";
+const APP_VER="451";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1926,6 +1928,11 @@ const MAX_GROUP_MAGNIT="https://max.ru/join/shkHrrU76hPHzQWLX8y8Ao1Cuk-phnaPgNnC
 const MAX_GROUP_VERNY="https://max.ru/join/OWm1kmcR6xerwz9oLKAp-r0Za_SSgU-ATVI55Zoi7iY";
 const MAX_GROUP_RIVGOSH="https://max.ru/join/qakx84WDf1GTl9iBlMOiCtPSOOrZKd2rnfgYvedRiIY";
 function maxLinkFor(p){ const n=String(p.net||""); if(/Верн/i.test(n))return MAX_GROUP_VERNY; if(/Рив\s?Гош/i.test(n))return MAX_GROUP_RIVGOSH; return MAX_GROUP_MAGNIT; }
+function navHome(){
+  const u="yandexnavi://build_route_on_map?lat_to="+HOME.la+"&lon_to="+HOME.lo;
+  try{ window.location.href=u; }catch(e){}
+  setTimeout(()=>{ try{ window.open("https://yandex.ru/maps/?rtext=~"+HOME.la+","+HOME.lo+"&rtt=auto","_blank"); }catch(e){} },1400);
+}
 function photoText(p){
   return (p.net||"")+", Санкт-Петербург, "+(p.addr||"")+", "+String(p.tt||"");
 }
@@ -3225,9 +3232,10 @@ function renderRoute(){
     const w=document.getElementById("s-route"); if(!w)return;
     const oldH=document.getElementById("home-tail"); if(oldH)oldH.remove();
     if(state.routeStart==="me"){
-      const d=document.createElement("div"); d.id="home-tail"; d.className="card";
-      d.style.cssText="margin:0 0 10px;padding:12px 14px";
-      d.innerHTML='<div class="addr" style="font-size:14px">🏠 <b>Домой</b> · Мурино, б. Менделеева, 16</div>';
+      const d=document.createElement("button"); d.id="home-tail"; d.className="homebtn";
+      d.style.cssText="margin:0 0 10px;padding:14px 16px;width:100%;text-align:left;font-size:14px";
+      d.innerHTML='🏠 <b>Домой</b> · Мурино, б. Менделеева, 16';
+      d.onclick=navHome;
       w.appendChild(d);
     }
   }catch(e){}
