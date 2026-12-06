@@ -405,6 +405,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .pt2line{font-size:12px;color:#8b9aab;margin:4px 0 0;text-align:right}
 .pt2line.bad{color:#e5534b}
 .projline .cmtbtn{margin-left:8px}
+.rightcol .rc.cmt2{font-size:15px;line-height:1}
+.rightcol .rc.cmt2.has{background:#3a2f14;border-color:#a8830f;color:#ffeec2}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -444,7 +446,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v468 -->
+<!-- версия v469 -->
 </head>
 <body>
 <div id="app">
@@ -1215,7 +1217,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="468";
+const APP_VER="469";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3015,6 +3017,10 @@ function _renderRoute(){
           <button class="rc info" data-info="${idx0(idxs)}" title="Информация о магазине">i</button>
           <button class="rc plus" data-addmark="${rows[0].tt}" title="Изменить визит: IR, инвентаризация">✎</button>
           <button class="rc chk${rows.some(x=>x.chk)?" on":""}" data-chk="${idx0(idxs)}" title="Отметить: сверила с рабочим приложением"><span class="cdot"></span></button>
+          ${(()=>{const m=rows.find(x=>!/oral/i.test(x.proj||""))||rows[0]; if(!m)return "";
+            const gi=idx0(idxs)+ (rows.indexOf(m)||0);
+            const has=!!(m.comment||"").trim();
+            return `<button class="rc cmt2${has?" has":""}" data-cmt="${gi}" title="Комментарий">${has?"✓":"💬"}</button>`;})()}
         </div>
         <div class="rcbot">
           <button class="rc trashbtn" data-void="${idx0(idxs)}" title="Удалить визит — обнулить отметки">🗑</button>
@@ -3108,7 +3114,7 @@ function _renderRoute(){
                   : `<button class="primary small" ${isPast?"disabled style=opacity:.4":""} data-pend="${isPast?"":idxs[ix]}">${nm} — закончить</button>`);
               const cc=`<button class="small cmtbtn ${x.comment?"has":""}" data-cmt="${idxs[ix]}" title="Комментарий по проекту">${x.comment?"💬✓":"💬"}</button>`;
               const rem=x.comment?`<div class="cmttext">${esc(x.comment)}</div>`:"";
-              return `<div class="projline">${btn}${cc}</div>`+rem+(tstr?`<div class="pt2line ${over?"bad":""}">${tstr} мин</div>`:"");
+              return `<div class="projline">${btn}</div>`+rem+(tstr?`<div class="pt2line ${over?"bad":""}">${tstr} мин</div>`:"");
             }).join("")}
         </div>
         ${p.start?`<div class="factline">${fmtHM(p.start)}${p.end?"–"+fmtHM(p.end):" – идёт сейчас"}</div>`:""}
