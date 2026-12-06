@@ -431,7 +431,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v434 -->
+<!-- версия v435 -->
 </head>
 <body>
 <div id="app">
@@ -1199,7 +1199,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="434";
+const APP_VER="435";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2835,6 +2835,10 @@ function _renderRoute(){
     const monName=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"][+state.active.slice(5,7)-1];
     let sentRep=0;
     const needRep=timNeed;
+    const phNeed=tts.filter(t=>{ const g=act.filter(p=>String(p.tt)===t); const p0=g[0]||{};
+      return p0.kind==="dk"||p0.kind==="km"||/Верн|Рив\s?Гош/i.test(p0.net||""); });
+    const phNeedN=phNeed.length;
+    const phDoneN=phNeed.filter(t=>act.some(p=>String(p.tt)===t&&(p.photoDone||p.photoInvDone))).length;
     tts.forEach(t=>{
       const rows2=act.filter(p=>String(p.tt)===t), w=rows2.filter(p=>p.kind!=="none");
       if(!w.length)return;
@@ -2854,7 +2858,7 @@ function _renderRoute(){
         const pers=all.filter(p=>/Личн/i.test(p.proj||"")||/^p\d/i.test(String(p.tt||""))).length;
         return `визитов: <b>${doneRows}/${work.length}</b> · магазинов: <b>${closedStores}/${wt.length}</b>`+(pers?` · личных: <b>${pers}</b>`:"")+"<br>";})()+
       `IR: <b>${irDone}/${irTotal}</b> · инвент: <b>${invDone}/${invT.length}</b> · ТИМ: <b>${timGot}/${timNeed}</b><br>`+
-      `отчётов: <b>${sentRep}/${needRep}</b>`+(phT.length?` · фото: <b>${phDone}/${phT.length}</b>`:"")+
+      `фото: <b>${phDoneN}/${phNeedN}</b> · отчётов: <b>${sentRep}/${needRep}</b>`+(phT.length?` · фото: <b>${phDone}/${phT.length}</b>`:"")+
       (state.reorderNext&&(Date.now()-(state.reorderTs||0))<300000?`<br><span style="color:#8fc0ff">маршрут перестроен · следующая: ${state.reorderNext}</span>`:"")+
       (worked?` · в магазинах ${fmtDur(worked)}`:"")+
       (navigator.onLine?"":" · офлайн")+
@@ -2949,7 +2953,6 @@ function _renderRoute(){
           return "";})()}</div>`:""}
 
         <div class="chkline todob">
-          <div class="todoh">Сделать:</div>
           ${(/Верн|Пят[её]рочка/i.test(p.net||""))?"":(()=>{const any=rows.some(x=>x.ir);
             const done=any&&rows.filter(x=>x.ir).every(x=>x.irDone);
             const skip=rows.some(x=>x.irSkip);
