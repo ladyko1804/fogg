@@ -402,6 +402,9 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .homebtn:active{background:#31224a}
 .card.pers{min-height:210px}
 .pcomment{margin-top:6px;font-size:13.5px;color:#e8c07d;line-height:1.35}
+.pt2line{font-size:12px;color:#8b9aab;margin:4px 0 0;text-align:right}
+.pt2line.bad{color:#e5534b}
+.projline .cmtbtn{margin-left:8px}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -441,7 +444,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v467 -->
+<!-- версия v468 -->
 </head>
 <body>
 <div id="app">
@@ -1212,7 +1215,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="467";
+const APP_VER="468";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3105,7 +3108,7 @@ function _renderRoute(){
                   : `<button class="primary small" ${isPast?"disabled style=opacity:.4":""} data-pend="${isPast?"":idxs[ix]}">${nm} — закончить</button>`);
               const cc=`<button class="small cmtbtn ${x.comment?"has":""}" data-cmt="${idxs[ix]}" title="Комментарий по проекту">${x.comment?"💬✓":"💬"}</button>`;
               const rem=x.comment?`<div class="cmttext">${esc(x.comment)}</div>`:"";
-              return `<div class="projline">${btn}<span class="right">${cc}<span class="pt2 ${over?"bad":""}">${tstr}</span></span></div>`+rem;
+              return `<div class="projline">${btn}${cc}</div>`+rem+(tstr?`<div class="pt2line ${over?"bad":""}">${tstr} мин</div>`:"");
             }).join("")}
         </div>
         ${p.start?`<div class="factline">${fmtHM(p.start)}${p.end?"–"+fmtHM(p.end):" – идёт сейчас"}</div>`:""}
