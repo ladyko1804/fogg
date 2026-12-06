@@ -400,7 +400,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .card.pers .t{color:#e9d5ff}
 .homebtn{display:flex;align-items:center;gap:8px;background:#241a33;border:2px solid #a855f7;border-radius:14px;color:#e9d5ff;font-weight:600;cursor:pointer}
 .homebtn:active{background:#31224a}
-.card.pers{min-height:240px}
+.card.pers{min-height:210px}
 .pcomment{margin-top:6px;font-size:13.5px;color:#e8c07d;line-height:1.35}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
@@ -441,7 +441,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v459 -->
+<!-- версия v460 -->
 </head>
 <body>
 <div id="app">
@@ -1212,7 +1212,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="459";
+const APP_VER="460";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
