@@ -430,7 +430,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v431 -->
+<!-- версия v432 -->
 </head>
 <body>
 <div id="app">
@@ -1198,7 +1198,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="431";
+const APP_VER="432";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2925,14 +2925,14 @@ function _renderRoute(){
 
         <div class="chkline todob">
           <div class="todoh">Сделать:</div>
-          ${(()=>{const any=rows.some(x=>x.ir);
+          ${(/Верн|Пят[её]рочка/i.test(p.net||""))?"":(()=>{const any=rows.some(x=>x.ir);
             const done=any&&rows.filter(x=>x.ir).every(x=>x.irDone);
             const skip=rows.some(x=>x.irSkip);
             const warn=rows.some(x=>x.irWarn);
             const st=!any?"none":(skip?"none":(done?(warn?"warn":"done"):"todo"));
             const extra=st==="warn"?'<span class="tr">проблемы с отчётом</span>':"";
             return `<button class="trow s-${st}" ${(started||canEdit())?"":"disabled"} data-ir="${idx0(idxs)}" data-tt="${rows[0].tt}"><span class="cr"></span><span class="tl">IR</span>${extra}</button>`;})()}
-          ${(()=>{const any=rows.some(x=>x.inv);
+          ${(()=>{const any=rows.some(x=>x.inv); if(!any&&/Пят[её]рочка/i.test(p.net||""))return "";
             const cl=rows.some(x=>x.invClosed);
             const dn=any&&rows.filter(x=>x.inv).every(x=>x.invDone&&x.invClosed);
             const st=!any?"none":(dn?"done":(cl?"fail":"todo"));
@@ -2993,12 +2993,12 @@ function _renderRoute(){
             }).join("")}
         </div>
         ${p.start?`<div class="factline">${fmtHM(p.start)}${p.end?"–"+fmtHM(p.end):" – идёт сейчас"}</div>`:""}
-        ${rows.some(x=>x.kind!=="none")?`<button class="wide rptbtn ${rows.some(x=>x.sent)?"sent":""}" data-rpt="${idx0(idxs)}">${rows.some(x=>x.sent)?"Отчёт отправлен ✓":"Отчёт"}</button>`:""}
         ${(rows.some(x=>x.photo)||p.kind==="dk")?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото · наборы/лабс 7й игрок${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
         ${(/Рив\s?Гош/i.test(p.net||"")&&!rows.some(x=>x.photo))?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото в группу РивГош${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
         ${(/Верн/i.test(p.net||"")&&!rows.some(x=>x.photo))?`<button class="wide photobtn ${rows.some(x=>x.photoDone)?"done":""}" data-photo="${idx0(idxs)}">📷 Фото · Верный КСО/Линейный бокс${rows.some(x=>x.photoDone)?" ✓":""}</button>`:""}
         ${(rows.some(x=>x.photoInv)||p.kind==="km")?`<button class="wide photobtn ${rows.some(x=>x.photoInvDone)?"done":""}" data-photoinv="${idx0(idxs)}">📷 Фото · наборы/лабс 7й игрок${rows.some(x=>x.photoInvDone)?" ✓":""}</button>`:""}
         ${rows.some(x=>x.gift)?`<button class="wide photobtn ${rows.some(x=>x.giftDone)?"done":""}" data-gift="${idx0(idxs)}">Подарочные наборы${rows.some(x=>x.giftDone)?" ✓":""}</button>`:""}
+        ${rows.some(x=>x.kind!=="none")?`<button class="wide rptbtn ${rows.some(x=>x.sent)?"sent":""}" data-rpt="${idx0(idxs)}">${rows.some(x=>x.sent)?"Отчёт отправлен ✓":"Отчёт"}</button>`:""}
         ${rems.map(r=>`<div class="reminder">📌 ${esc(r.text)} <button class="small" data-remdone="${r.id}">✓</button></div>`).join("")}
       </div>
     </div>`;
