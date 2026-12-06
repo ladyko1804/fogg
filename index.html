@@ -441,7 +441,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v457 -->
+<!-- версия v458 -->
 </head>
 <body>
 <div id="app">
@@ -1212,7 +1212,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="457";
+const APP_VER="458";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2967,9 +2967,9 @@ function _renderRoute(){
       </div><div class="row">
       <div class="num ${isDone?"done":(running?"run":(pos===curG?"cur":""))}">${isDone?"✓":pos+1}</div>
       <div style="flex:1;min-width:0">
-        <div class="t">${netBadge(p.net,p.proj)}${p.net}${/^\d+$/.test(String(p.tt))?`<span class="code">glz_${p.tt}</span>`:""}</div>
+        <div class="t">${netBadge(p.net,p.proj)}${p.net}${(!isPers&&/^\d+$/.test(String(p.tt)))?`<span class="code">glz_${p.tt}</span>`:""}</div>
         <div class="addr">${p.addr}</div>
-        ${isPers&&p.comment?`<div class="pcomment">${esc(p.comment)}</div>`:""}
+        ${isPers?`<div class="chkline todob" style="display:flex"><button class="trow s-${p.persDone?"done":"todo"}" data-persdone="${idx0(idxs)}"><span class="cr"></span><span class="tl">${esc(p.comment||"Личное дело")}</span></button></div>`:""}
         ${(()=>{const mv=rows.find(x=>x.movedTo); if(!mv)return ""; const dd=mv.movedTo.slice(8,10)+"."+mv.movedTo.slice(5,7);
           return `<div class="addr" style="color:#8b9aab;font-style:italic">↷ перенесено на ${dd}</div>`;})()}
         ${p.hours&&p.hours!=="—"?`<div class="addr hours">${p.hours}${(()=>{const ci=closeInfo(p.hours); if(!ci||ci.left>=1e8) return "";
@@ -3150,6 +3150,12 @@ function _renderRoute(){
   });
   wrap.querySelectorAll("[data-photoinv]").forEach(b=>b.onclick=()=>{ openMaxPhoto(+b.dataset.photoinv,"photoInvDone"); });
   wrap.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>{ openMaxPhoto(+b.dataset.photo,"photoDone"); });
+  wrap.querySelectorAll("[data-persdone]").forEach(b=>b.onclick=()=>{
+    const g=rowsOf(+b.dataset.persdone)||[];
+    const on=!g.some(x=>x.persDone);
+    g.forEach(x=>{ x.persDone=on; });
+    save(); renderRoute();
+  });
   wrap.querySelectorAll("[data-chk]").forEach(b=>b.onclick=()=>{
     const g=rowsOf(b.dataset.chk); if(!g||!g.rows||!g.rows.length)return;
     const on=!g.rows.some(x=>x.chk);
