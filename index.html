@@ -400,7 +400,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .card.pers .t{color:#e9d5ff}
 .homebtn{display:flex;align-items:center;gap:8px;background:#241a33;border:2px solid #a855f7;border-radius:14px;color:#e9d5ff;font-weight:600;cursor:pointer}
 .homebtn:active{background:#31224a}
-.card.pers{min-height:200px}
+.card.pers{min-height:240px}
 .pcomment{margin-top:6px;font-size:13.5px;color:#e8c07d;line-height:1.35}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
@@ -441,7 +441,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v458 -->
+<!-- версия v459 -->
 </head>
 <body>
 <div id="app">
@@ -1212,7 +1212,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="458";
+const APP_VER="459";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1976,6 +1976,59 @@ function openMaxPhoto(idx, key){
   const already=rows.some(x=>x[key]);
   if(key) rows.forEach(x=>{ x[key]=!already; });
   save(); renderRoute();
+}
+function persItems(p){
+  if(!Array.isArray(p.items)) p.items=[];
+  if(p.comment&&!p.items.length) p.items.push({id:"c",text:p.comment,done:!!p.persDone});
+  return p.items;
+}
+function openPersItem(idx, ix){
+  const p=pts(state.active)[idx]; if(!p)return;
+  const items=persItems(p); const it=items[ix]; if(!it)return;
+  const w=document.createElement("div"); w.className="menuwrap on";
+  const box=document.createElement("div"); box.className="menubox";
+  const head=document.createElement("div"); head.className="menuhead"; head.innerHTML="<b>"+esc(it.text)+"</b>";
+  const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
+  const line=document.createElement("div"); line.className="chkline"; line.style.marginTop="8px";
+  const bYes=document.createElement("button"); bYes.className="chk"; bYes.textContent="Сделано";
+  const bNo=document.createElement("button"); bNo.className="chk"; bNo.textContent="Нет, не сделано";
+  line.appendChild(bYes); line.appendChild(bNo);
+  const why=document.createElement("div"); why.style.display="none";
+  const wl=document.createElement("label"); wl.textContent="Причина (своими словами)"; why.appendChild(wl);
+  const ta=document.createElement("textarea"); ta.style.cssText="width:100%;min-height:70px;background:#0f141a;color:#e6edf5;border:1px solid #252c34;border-radius:10px;padding:10px;font:14px/1.45 system-ui";
+  why.appendChild(ta);
+  const foot=document.createElement("div"); foot.className="cmtfoot";
+  const ok=document.createElement("button"); ok.className="primary small"; ok.textContent="Сохранить";
+  const cancel=document.createElement("button"); cancel.className="small"; cancel.textContent="Отмена";
+  const del=document.createElement("button"); del.className="small del"; del.textContent="Удалить";
+  foot.appendChild(ok); foot.appendChild(cancel); foot.appendChild(del);
+  box.appendChild(head); box.appendChild(line); box.appendChild(why); box.appendChild(foot);
+  w.appendChild(box); document.body.appendChild(w);
+  const close=()=>w.remove();
+  x.onclick=close; cancel.onclick=close;
+  let mode=null;
+  bYes.onclick=()=>{ it.done=true; it.reason=null; save(); renderRoute(); close(); };
+  bNo.onclick=()=>{ mode="no"; why.style.display="block"; ta.value=it.reason||""; };
+  ok.onclick=()=>{ it.reason=(ta.value||"").trim()||"Другое"; it.done=false; save(); renderRoute(); close(); };
+  del.onclick=()=>{ p.items=items.filter((_,k)=>k!==ix); save(); renderRoute(); close(); };
+}
+function openPersAdd(idx){
+  const p=pts(state.active)[idx]; if(!p)return;
+  const w=document.createElement("div"); w.className="menuwrap on";
+  const box=document.createElement("div"); box.className="menubox";
+  const head=document.createElement("div"); head.className="menuhead"; head.innerHTML="<b>Добавить дело</b>";
+  const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
+  const inp=document.createElement("input"); inp.placeholder="что надо сделать в этой точке"; inp.style.cssText="width:100%";
+  const foot=document.createElement("div"); foot.className="cmtfoot";
+  const ok=document.createElement("button"); ok.className="primary small"; ok.textContent="Добавить";
+  const cancel=document.createElement("button"); cancel.className="small"; cancel.textContent="Отмена";
+  foot.appendChild(ok); foot.appendChild(cancel);
+  box.appendChild(head); box.appendChild(inp); box.appendChild(foot);
+  w.appendChild(box); document.body.appendChild(w);
+  const close=()=>w.remove();
+  x.onclick=close; cancel.onclick=close;
+  ok.onclick=()=>{ const t=(inp.value||"").trim(); if(!t)return;
+    persItems(p).push({id:String(Date.now()),text:t,done:false}); save(); renderRoute(); close(); };
 }
 function openQr(idx){
   const p=pts(state.active)[idx]; if(!p)return;
@@ -2969,7 +3022,10 @@ function _renderRoute(){
       <div style="flex:1;min-width:0">
         <div class="t">${netBadge(p.net,p.proj)}${p.net}${(!isPers&&/^\d+$/.test(String(p.tt)))?`<span class="code">glz_${p.tt}</span>`:""}</div>
         <div class="addr">${p.addr}</div>
-        ${isPers?`<div class="chkline todob" style="display:flex"><button class="trow s-${p.persDone?"done":"todo"}" data-persdone="${idx0(idxs)}"><span class="cr"></span><span class="tl">${esc(p.comment||"Личное дело")}</span></button></div>`:""}
+        ${isPers?(()=>{let items=(p.items||[]); if(!items.length&&p.comment) items=[{id:"c",text:p.comment,done:!!p.persDone}];
+          return `<div class="chkline todob" style="display:flex">`+items.map((it,ix)=>
+            `<button class="trow s-${it.done?"done":(it.reason?"fail":"todo")}" data-persitem="${idx0(idxs)}|${ix}"><span class="cr"></span><span class="tl">${esc(it.text)}</span>${it.reason?`<span class="tr">${esc(it.reason)}</span>`:""}</button>`
+          ).join("")+`</div>`;})():""}
         ${(()=>{const mv=rows.find(x=>x.movedTo); if(!mv)return ""; const dd=mv.movedTo.slice(8,10)+"."+mv.movedTo.slice(5,7);
           return `<div class="addr" style="color:#8b9aab;font-style:italic">↷ перенесено на ${dd}</div>`;})()}
         ${p.hours&&p.hours!=="—"?`<div class="addr hours">${p.hours}${(()=>{const ci=closeInfo(p.hours); if(!ci||ci.left>=1e8) return "";
@@ -3128,7 +3184,7 @@ function _renderRoute(){
     const tt=b.dataset.addmark;
     const row=(pts(state.active)||[]).find(x=>String(x.tt)===String(tt))||{};
     const pers=/Личн/i.test(row.proj||"")||/^p\d/i.test(String(row.tt||""));
-    if(pers){ if(window.toastMsg)toastMsg("Личное дело — редактирование скоро"); return; }
+    if(pers){ openPersAdd((pts(state.active)||[]).findIndex(x=>String(x.tt)===String(tt))); return; }
     if(!canEdit()){ toastMsg("День закрыт — открой правку в меню Маршрут"); return }
     openAddMark(tt);
   });
@@ -3150,11 +3206,9 @@ function _renderRoute(){
   });
   wrap.querySelectorAll("[data-photoinv]").forEach(b=>b.onclick=()=>{ openMaxPhoto(+b.dataset.photoinv,"photoInvDone"); });
   wrap.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>{ openMaxPhoto(+b.dataset.photo,"photoDone"); });
-  wrap.querySelectorAll("[data-persdone]").forEach(b=>b.onclick=()=>{
-    const g=rowsOf(+b.dataset.persdone)||[];
-    const on=!g.some(x=>x.persDone);
-    g.forEach(x=>{ x.persDone=on; });
-    save(); renderRoute();
+  wrap.querySelectorAll("[data-persitem]").forEach(b=>b.onclick=()=>{
+    const [i0,i1]=String(b.dataset.persitem).split("|").map(Number);
+    openPersItem(i0,i1);
   });
   wrap.querySelectorAll("[data-chk]").forEach(b=>b.onclick=()=>{
     const g=rowsOf(b.dataset.chk); if(!g||!g.rows||!g.rows.length)return;
