@@ -446,7 +446,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v470 -->
+<!-- версия v471 -->
 </head>
 <body>
 <div id="app">
@@ -1217,7 +1217,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="470";
+const APP_VER="471";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3109,7 +3109,7 @@ function _renderRoute(){
               const grpProj=rows.filter(r=>projShort(r.proj)===nm);
               const grpDone=grpProj.length>0&&grpProj.every(r=>r.done);
               const btn=grpDone
-                ? `<button class="donebtn small" disabled>${nm} — выполнен ✓</button>`
+                ? `<button class="donebtn small" disabled>${nm} — Готово!</button>`
                 : (!x.start
                   ? `<button class="primary small" ${isPast?"disabled style=opacity:.4":""} data-pstart="${isPast?"":idxs[ix]}">${nm} — начать</button>`
                   : `<button class="primary small" ${isPast?"disabled style=opacity:.4":""} data-pend="${isPast?"":idxs[ix]}">${nm} — закончить</button>`);
