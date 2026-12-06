@@ -441,7 +441,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v466 -->
+<!-- версия v467 -->
 </head>
 <body>
 <div id="app">
@@ -1212,7 +1212,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="466";
+const APP_VER="467";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2887,7 +2887,7 @@ function _renderRoute(){
     const dm=`${dObj.getDate()} ${MON[dObj.getMonth()]}`;
     document.getElementById("h-date").innerHTML=(state.active===todayISO?`<span class="todayw">Сегодня</span> ${dm}`:dm);
     document.getElementById("h-dow").textContent=dow;
-    const tts=[...new Set(act.map(p=>String(p.tt)))];
+    const tts=[...new Set(act.filter(p=>!/Личн/i.test(p.proj||"")&&!/^p\d/i.test(String(p.tt))).map(p=>String(p.tt)))];
     const invT=tts.filter(t=>act.some(p=>String(p.tt)===t&&p.inv));
     const invDone=invT.filter(t=>act.filter(p=>String(p.tt)===t&&p.inv).every(p=>p.invClosed)).length;
     let timNeed=0, timGot=0;
