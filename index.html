@@ -417,6 +417,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .f-p{background:#c2185b;color:#fff;font-weight:700;padding:3px 6px;border-radius:6px;display:inline-block}
 .f-g{background:#7fd99a;color:#14181d;font-weight:700;padding:3px 6px;border-radius:6px;display:inline-block;margin:4px 0}
 .f-b{background:#7fe3ff;color:#14181d;font-weight:700;padding:3px 6px;border-radius:6px;display:inline-block;margin:4px 0}
+.mvdnote{margin:8px 0 4px;font-size:17px;font-weight:800;line-height:1.25;color:#ff9a9a}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -456,7 +457,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v481 -->
+<!-- версия v482 -->
 </head>
 <body>
 <div id="app">
@@ -1227,7 +1228,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="481";
+const APP_VER="482";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1337,7 +1338,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden) try{close
 window.addEventListener("pagehide",()=>{ try{closeUnlock()}catch(e){} });
 window.addEventListener("blur",()=>{});
 function save(){localStorage.setItem("moi-day2",JSON.stringify(state)); try{snapMake()}catch(e){}}
-const EMBED_MARKS={"2026-11-27": {"106976": {"pnDone": false, "pnMarked": true, "pnFaces": 10, "pnReason": "Запрет директора"}}, "2026-11-28": {"106977": {"timMarked": true, "timDone": false, "timReason": "Другое", "pnDone": true, "pnMarked": true, "pnFaces": 16}}, "2026-12-01": {"153793": {"commentOral": "Закончила раньше окончания времени — визит не будет оплачен"}, "153537": {"commentOral": "Закончила раньше окончания времени — визит не будет оплачен"}}, "2026-12-02": {"106976": {"timMarked": true, "timDone": true, "pnMarked": true, "pnDone": false, "pnReason": "Запрет директора"}}, "2026-12-04": {"107070": {"ir": true, "inv": true, "invDone": true, "invClosed": true, "done": true, "oralDone": true}, "106975": {"ir": true, "done": true, "oralDone": true}, "106974": {"ir": true, "comment": "Дублей нет, места нет — поэтому Другое.", "done": true, "oralDone": true}, "106977": {"ir": true, "done": true, "oralDone": true}, "107035": {"ir": true, "inv": true}, "107062": {"inv": true, "invDone": true, "invClosed": true, "done": true, "oralDone": true}, "107071": {"inv": true}, "107069": {"inv": true}, "163700": {"inv": true}, "107034": {"inv": true}}, "2026-12-05": {"107035": {"ir": true, "inv": true}, "107034": {"inv": true}, "107069": {"inv": true}, "107071": {"inv": true}, "163700": {"inv": true}}, "2026-12-06": {"121908": {"ir": true, "inv": true}, "121873": {"ir": true, "inv": true}, "139313": {"ir": true, "inv": true}, "120326": {"inv": true}, "132184": {"inv": true, "photoDone": false}, "120309": {"inv": true}, "120581": {"inv": true}, "169176": {"inv": true}, "169674": {"inv": true}}, "2026-12-07": {"133420": {"ir": true, "inv": true}, "107065": {"ir": true, "inv": true}, "106971": {"ir": true}, "107045": {"ir": true, "inv": true}, "169217": {"inv": true}, "107063": {"inv": true}}};
+const EMBED_MARKS={"2026-11-27": {"106976": {"pnDone": false, "pnMarked": true, "pnFaces": 10, "pnReason": "Запрет директора"}}, "2026-11-28": {"106977": {"timMarked": true, "timDone": false, "timReason": "Другое", "pnDone": true, "pnMarked": true, "pnFaces": 16}}, "2026-12-01": {"153793": {"commentOral": "Закончила раньше окончания времени — визит не будет оплачен"}, "153537": {"commentOral": "Закончила раньше окончания времени — визит не будет оплачен"}}, "2026-12-02": {"106976": {"timMarked": true, "timDone": true, "pnMarked": true, "pnDone": false, "pnReason": "Запрет директора"}}, "2026-12-04": {"107070": {"ir": true, "inv": true, "invDone": true, "invClosed": true, "done": true, "oralDone": true}, "106975": {"ir": true, "done": true, "oralDone": true}, "106974": {"ir": true, "comment": "Дублей нет, места нет — поэтому Другое.", "done": true, "oralDone": true}, "106977": {"ir": true, "done": true, "oralDone": true}, "107035": {"ir": true, "inv": true}, "107062": {"inv": true, "invDone": true, "invClosed": true, "done": true, "oralDone": true}, "107071": {"inv": true}, "107069": {"inv": true}, "163700": {"inv": true}, "107034": {"inv": true}}, "2026-12-05": {"107035": {"ir": true, "inv": true}, "107034": {"inv": true}, "107069": {"inv": true}, "107071": {"inv": true}, "163700": {"inv": true}}, "2026-12-06": {"121908": {"ir": true, "inv": true}, "121873": {"ir": true, "inv": true}, "139313": {"ir": true, "inv": true}, "120326": {"inv": true}, "132184": {"inv": true, "photoDone": false}, "120309": {"inv": true}, "120581": {"inv": true}, "169176": {"inv": true}, "169674": {"inv": true}}, "2026-12-07": {"133420": {"ir": true, "inv": true}, "107065": {"ir": true, "inv": true}, "106971": {"ir": true}, "107045": {"ir": true, "inv": true}, "169217": {"inv": true}, "107063": {"inv": true}, "169674": {"mvdNote": "просила добавить Ольгу, а она не добавила"}}};
 const SENT_LOG={"2026-12-06": {"132184": 1, "169176": 1}, "2026-12-05": {"107071": 1, "163700": 1, "107069": 1}, "2026-12-04": {"107062": 1, "107070": 1, "106977": 3, "106975": 3, "106974": 3}, "2026-11-16": {"107069": 1, "107062": 1, "107061": 1, "177201": 1}, "2026-11-17": {"133420": 1, "106977": 2}, "2026-11-18": {"107070": 1, "107064": 1, "107072": 1, "106974": 2}, "2026-11-19": {"107071": 1, "163719": 2, "107060": 1, "107057": 1, "107065": 1, "166733": 1, "163836": 1, "177198": 1, "106975": 2, "107052": 1}, "2026-11-20": {"107056": 1, "107058": 1, "107073": 1, "106976": 2, "106977": 2}, "2026-11-21": {"123457954": 1, "107051": 1}, "2026-11-22": {"163700": 1}, "2026-11-24": {"107054": 1, "133519": 1, "163822": 1}, "2026-11-25": {"107070": 1, "106974": 2, "107072": 1, "107064": 1}, "2026-11-26": {"107057": 1, "106975": 2, "107071": 1}, "2026-11-27": {"107056": 1, "107058": 1, "107073": 1, "106976": 2}, "2026-11-28": {"106977": 2}, "2026-11-30": {"177201": 1, "107061": 1, "106974": 2, "106975": 2, "107069": 1}, "2026-12-01": {"107055": 1, "107072": 1, "106977": 2}};
 function sentLog(){try{return JSON.parse(localStorage.getItem("moi-sent")||"[]")}catch(e){return []}}
 function sentFor(date){return sentLog().filter(x=>x.date===date).length}
@@ -3025,7 +3026,7 @@ function _renderRoute(){
     const projs=rows.map(x=>`${projShort(x.proj)}${x.t?` ${x.t} мин`:""}`).join(" · ");
     const el=document.createElement("div");
     const isPers=/Личн/i.test(p.proj||"")||/^p\d/i.test(String(p.tt));
-    el.className="card"+(running?" active":"")+(isPers?" pers":"")+(state.movedTt&&String(p.tt)===String(state.movedTt)?" moved":"")+(rows.some(x=>x.movedTo)?" dim mvd":"");
+    el.className="card"+(running?" active":"")+(isPers?" pers":"")+(state.movedTt&&String(p.tt)===String(state.movedTt)?" moved":"")+(rows.some(x=>x.movedTo||x.mvdNote)?" dim mvd":"");
     el.dataset.tt=p.tt;
     const inv=gInv(rows), tim=gTim(rows), pns=gPns(rows), oral=gOral(rows);
     const started=rows.some(x=>x.start);
@@ -3051,6 +3052,7 @@ function _renderRoute(){
       <div style="flex:1;min-width:0">
         <div class="t">${netBadge(p.net,p.proj)}${p.net}${(!isPers&&/^\d+$/.test(String(p.tt)))?`<span class="code">glz_${p.tt}</span>`:""}</div>
         <div class="addr">${p.addr}</div>
+        ${rows.some(x=>x.mvdNote)?`<div class="mvdnote">${esc((rows.find(x=>x.mvdNote)||{}).mvdNote)}</div>`:""}
         ${isPers?(()=>{let items=(p.items||[]); if(!items.length&&p.comment) items=[{id:"c",text:p.comment,done:!!p.persDone}];
           return `<div class="chkline todob" style="display:flex">`+items.map((it,ix)=>
             `<button class="trow s-${it.done?"done":(it.reason?"fail":"todo")}" data-persitem="${idx0(idxs)}|${ix}"><span class="cr"></span><span class="tl">${esc(it.text)}</span>${it.reason?`<span class="tr">${esc(it.reason)}</span>`:""}</button>`
