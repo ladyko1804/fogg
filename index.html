@@ -457,7 +457,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v490 -->
+<!-- версия v491 -->
 </head>
 <body>
 <div id="app">
@@ -1228,7 +1228,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="490";
+const APP_VER="491";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1650,7 +1650,9 @@ function dayText(){
     const tim=rows.filter(x=>x.kind!=="none");
     if(tim.length){
       const t=rows.find(x=>x.timDone), anyT=tim.some(x=>x.timDone), noted=tim.some(x=>x.timDone)||tim.some(x=>x.timDone===false&&x.timMarked);
-      if(anyT){cnt.timYes++;bits.push("ТИМ: да"+(rows[0].shelves?" · полок "+rows[0].shelves:""));}
+      if(anyT){cnt.timYes;const fs=rows.map(x=>x.skuFaces||x.shelves).find(v=>v);
+        const w=(rows[0].kind==="dk")?"фейсов ":"полок ";
+        bits.push("ТИМ: да"+(fs?(" · "+w+fs):" · "+w+"не указано"));}
       else if(noted){cnt.timNo++;bits.push("ТИМ: нет"+(rows[0].timReason?" — "+rows[0].timReason:""));}
       else bits.push("ТИМ: не отмечено");
     }
