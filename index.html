@@ -457,7 +457,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v491 -->
+<!-- версия v492 -->
 </head>
 <body>
 <div id="app">
@@ -1228,7 +1228,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="491";
+const APP_VER="492";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2948,7 +2948,9 @@ function _renderRoute(){
     const invMonthPlan=BASE.reduce((a,b)=>a+(b.ip||0),0);
     const monName=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"][+state.active.slice(5,7)-1];
     let sentRep=0;
-    const needRep=timNeed;
+    let needRep=0;
+    tts.forEach(t=>{ const g=act.filter(p=>String(p.tt)===t); const w=g.filter(p=>p.kind!=="none");
+      if(w.length) needRep += w.some(p=>p.kind==="km")?3:1; });
     const phNeed=tts.filter(t=>{ const g=act.filter(p=>String(p.tt)===t); const p0=g[0]||{};
       return p0.kind==="dk"||p0.kind==="km"||/Верн|Рив\s?Гош/i.test(p0.net||""); });
     const phNeedN=phNeed.length;
@@ -2956,7 +2958,7 @@ function _renderRoute(){
     tts.forEach(t=>{
       const rows2=act.filter(p=>String(p.tt)===t), w=rows2.filter(p=>p.kind!=="none");
       if(!w.length)return;
-      const need=w.some(p=>p.kind==="km")?2:1;
+      const need=w.some(p=>p.kind==="km")?3:1;
       const code=String(t).replace(/\D/g,"");
       const logN=(SENT_LOG[state.active]||{})[code]||0;
       const locN=sentLog().filter(x=>x.date===state.active&&String(x.tt||"").replace(/\D/g,"")===code).length;
