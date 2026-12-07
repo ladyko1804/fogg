@@ -457,7 +457,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v485 -->
+<!-- версия v486 -->
 </head>
 <body>
 <div id="app">
@@ -1228,7 +1228,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="485";
+const APP_VER="486";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2797,6 +2797,10 @@ function startVisitByTt(tt){
   save();renderRoute();
 }
 document.addEventListener("click",e=>{
+  const sb=e.target.closest && e.target.closest("[data-stoyka]");
+  if(sb){ const g=rowsOf(+sb.dataset.stoyka)||[]; const on=!g.some(x=>x.stoykaDone);
+    g.forEach(x=>{ x.stoykaDone=on; }); save(); renderRoute(); return; }
+
   const st=e.target.closest("[data-start]"), gt=e.target.closest("[data-goto]");
   if(st){ const tt=st.dataset.start; if(!canEdit()){alert("День закрыт — нажми «править» в шапке");return;} startVisitByTt(tt); gotoCard(tt); }
   if(gt){ gotoCard(gt.dataset.goto); }
@@ -3071,7 +3075,7 @@ function _renderRoute(){
             const skip=rows.some(x=>x.irSkip);
             const warn=rows.some(x=>x.irWarn);
             const st=!any?"none":(skip?"none":(done?(warn?"warn":"done"):"todo"));
-            const extra=st==="warn"?'<span class="tr">проблемы с отчётом</span>':"";
+            const extra=st==="warn"?'<span class="tr">⚠ проблемы с отчётом</span>':"";
             return `<button class="trow s-${st}" ${(started||canEdit())?"":"disabled"} data-ir="${idx0(idxs)}" data-tt="${rows[0].tt}"><span class="cr"></span><span class="tl">IR</span>${extra}</button>`;})()}
           ${(()=>{const any=rows.some(x=>x.inv); if(!any&&/Пят[её]рочка/i.test(p.net||""))return "";
             const cl=rows.some(x=>x.invClosed);
