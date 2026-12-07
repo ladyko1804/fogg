@@ -409,6 +409,13 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .rightcol .rc.cmt2.has{background:transparent;border-color:#7fb4ff;color:#ffffff}
 .infobox{max-height:84vh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
 .infobox .menuhead{position:sticky;top:0;background:#1b2836;z-index:2}
+.foc{font-size:15px;line-height:1.5;color:#e6edf5}
+.foc .fh{font-weight:700;font-size:15.5px;color:#ffd54a;margin-bottom:8px}
+.foc ol,.foc ul{margin:8px 0 8px 18px;padding:0}
+.foc li{margin:6px 0}
+.f-y{background:#f2e34a;color:#14181d;font-weight:700;padding:3px 6px;border-radius:6px;display:inline-block;margin:4px 0}
+.f-p{background:#c2185b;color:#fff;font-weight:700;padding:3px 6px;border-radius:6px;display:inline-block}
+.f-g{background:#7fd99a;color:#14181d;font-weight:700;padding:3px 6px;border-radius:6px;display:inline-block;margin:4px 0}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js">
@@ -448,7 +455,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v475 -->
+<!-- версия v476 -->
 </head>
 <body>
 <div id="app">
@@ -1219,7 +1226,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="475";
+const APP_VER="476";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1950,6 +1957,7 @@ function photoText(p){
   return (p.net||"")+", Санкт-Петербург, "+(p.addr||"")+", "+String(p.tt||"");
 }
 const TIM_INFO=[
+{t:"Фокусы месяца", html:'<div class="foc"><div class="fh">МАГНИТ КОСМЕТИК · ФОКУС МЕСЯЦА · Декабрь</div><ol><li><span class="f-y">Наша цель — выставить весь товарный запас в торговом зале минимум по 2 шт на крючок! (Соблюдаем максимально сплит по коллекциям 80/20)</span></li></ol><div class="f-y">Фокус на Подарочные Наборы - Лучшие места!!!</div><div class="f-g">Размещение Спутника в Консоль и Тумбу</div><div class="f-g">Инициатива 7-й Игрок, дублируем СКЮ в категории</div><ul><li>Доля по всем МК в категории согласно Кластеру</li><li>Доля по гелям/пеням согласно Кластеру</li><li>Доля по лосьонам/бальзамам согласно Кластеру</li><li>(Навески Стойки) Фиксируем в Дисплей и Дисплей навески на визите с IR</li></ul><ol start="2"><li>Локальные ДМП и фиксация в IR</li><li>Правильное распределение СКЮ исходя из товарного запаса (категория/прикасса)</li><li>Если Магазин нарушает — обязательно внеси правильный комментарий — Это поможет оперативно решить проблему!</li></ol></div>'},
  {t:"Перекрёсток: стойка АП (LABS + Fusion)", where:"Где делать: Перекрёсток, пр. Культуры, 1 (107044) и Гражданский пр., 41 (107045).", img:["img/perekrestok-stoyka-1.jpg","img/perekrestok-stoyka-2.jpg"], x:"ПЕРЕКРЕСТРОК❗️С 01.12.26 по 31.12.26 в сети Перекрёсток прописали деревянную стойку по АП (во вложении), где мы занимаем ВЕРХНЮЮ полку)))\nНа ней мы размещаем НОВИНКУ LABS + Гель Labs + Гель Fusion + ПН Fusion\nНО Гели обязательно должны присутствовать в первую очередь в Категории (ОМП), а ПН Labs и Fusion дублируем на торце с Подарочными наборами\nТ.е. если Гелей осталось 1 шт, то размещаем в категорию. Если ПН остался 1 шт, то его на стойку. Если уже 2 и более шт, то туда и туда\n\nВ ОПРОСНИКЕ по этой задаче, при отсутствии товара, прикладываем ТСД !ОБЯЗАТЕЛЬНО!"},
  {t:"Пятёрочка ТИМ: QR", x:"1) Посчитать системный и фактический остаток без QR — внести в GlazGo\n2) Сделать ротацию товара без QR\n3) Фото ближайшего на крючке товара: видно, что товар без QR или с QR\n\nТИМ засчитывается только если сделаны все три пункта. Все пятёрочки пройти до 20 декабря.\n\nЕсли товар лежит на складе (нет алкошопа) — надо найти место для выкладки на прикассе."},
  {t:"Магнит ДК ТИМ: ПН", x:"Это и есть сезонные скю (ДМП сезонные скю): выкладка подарочных наборов на КСО.\nМинимум 5 фейсов — меньше 5 считается невыполненным.\nПричину невыполнения фиксируем: НТЗ / ЗАПРЕТ ДМ / Другое."},
@@ -1966,7 +1974,9 @@ function showTimInfo(o){
   const box=document.createElement("div"); box.className="menubox infobox";
   const head=document.createElement("div"); head.className="menuhead"; head.innerHTML="<b>"+esc(o.t)+"</b>";
   const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
-  const body=document.createElement("div"); body.className="hint"; body.style.whiteSpace="pre-line"; body.textContent=(o.where?o.where+"\n\n":"")+o.x;
+  const body=document.createElement("div"); body.className="hint"; body.style.whiteSpace="pre-line";
+  if(o.html){ body.style.whiteSpace="normal"; body.innerHTML=o.html; }
+  else body.textContent=(o.where?o.where+"\n\n":"")+o.x;
   if(Array.isArray(o.img)&&o.img.length){
     o.img.forEach(src=>{ const im=document.createElement("img"); im.src=src;
       im.style.cssText="width:100%;max-height:55vh;object-fit:contain;border-radius:12px;margin-top:10px;display:block"; body.appendChild(im); });
