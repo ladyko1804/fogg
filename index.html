@@ -457,7 +457,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v486 -->
+<!-- версия v487 -->
 </head>
 <body>
 <div id="app">
@@ -1228,7 +1228,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="486";
+const APP_VER="487";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2098,38 +2098,43 @@ function openQr(idx){
 function openIn7(idx){
   const p=pts(state.active)[idx]; if(!p)return;
   const rows=rowsOf(idx); if(!rows)return;
-  const cur=rows.some(x=>x.in7Done);
+  const prev=rows.find(r2=>r2.in7Reason)||{};
+  let choice=null, reason=prev.in7Reason||null, note=prev.in7Note||"";
+  if(reason==="Другое"&&note) {}
   const w=document.createElement("div"); w.className="menuwrap on";
   const box=document.createElement("div"); box.className="menubox";
-  const head=document.createElement("div"); head.className="menuhead";
-  head.innerHTML="<b>ТИМ: Инициатива 7</b>";
-  const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
-  const hint=document.createElement("div"); hint.className="hint"; hint.textContent=(p.net||"")+" · "+(p.addr||"");
-  const line=document.createElement("div"); line.className="chkline"; line.style.marginTop="8px";
-  const bYes=document.createElement("button"); bYes.className="chk"; bYes.style.order="1"; bYes.textContent="Да, сделано";
-  const bNo=document.createElement("button"); bNo.className="chk"; bNo.style.order="2"; bNo.textContent="Нет, не сделано";
-  line.appendChild(bYes); line.appendChild(bNo);
-  const why=document.createElement("div"); why.style.display="none";
-  const wl=document.createElement("label"); wl.textContent="Причина"; why.appendChild(wl);
-  const chips=document.createElement("div"); chips.className="chips"; why.appendChild(chips);
-  const foot=document.createElement("div"); foot.className="cmtfoot";
-  const bCancel=document.createElement("button"); bCancel.className="small"; bCancel.textContent="Отмена"; foot.appendChild(bCancel);
-  box.appendChild(head); box.appendChild(hint); box.appendChild(line); box.appendChild(why); box.appendChild(foot);
+  box.innerHTML='<div class="menuhead"><b>ТИМ: Инициатива 7</b><span class="menux">✕</span></div>'+
+    '<div class="hint">'+esc(p.net||"")+' · '+esc(p.addr||"")+'</div>'+
+    '<div class="chkline" style="margin-top:8px"><button class="chk" data-yes="1">Да, сделано</button>'+
+    '<button class="chk" data-no="1">Нет, не сделано</button></div>'+
+    '<div data-why style="display:none"><label>Причина</label><div class="chips" data-chips></div>'+
+    '<label data-nl style="display:none;font-size:12.5px;color:#8b9aab">Что именно</label>'+
+    '<input data-note style="display:none;width:100%;margin:2px 0 8px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:9px" placeholder="напиши своими словами"></div>'+
+    '<div class="cmtfoot"><button class="menubtn ok" data-save="1">Сохранить</button><button class="small" data-cancel="1">Отмена</button></div>';
   w.appendChild(box); document.body.appendChild(w);
   const close=()=>w.remove();
-  x.onclick=close; bCancel.onclick=close;
-  let choice=null, reason=(rows.find(r2=>r2.in7Reason)||{}).in7Reason||null;
-  const paint=()=>{ [...chips.children].forEach(c=>c.classList.toggle("sel", c.textContent===reason)); };
+  const chips=box.querySelector('[data-chips]');
+  const why=box.querySelector('[data-why]');
+  const noteEl=box.querySelector('[data-note]');
+  const noteLbl=box.querySelector('[data-nl]');
+  noteEl.value=note;
+  const showNote=()=>{ const on=(reason==="Другое"); noteEl.style.display=on?"block":"none"; noteLbl.style.display=on?"block":"none"; };
+  const paint=()=>{ [...chips.children].forEach(c=>c.classList.toggle("sel", c.textContent===reason)); showNote(); };
   TIM_REASONS.forEach(rn=>{ const c=document.createElement("div"); c.className="chip"; c.textContent=rn;
     c.onclick=()=>{ reason=rn; paint(); }; chips.appendChild(c); });
   paint();
+  box.querySelector(".menux").onclick=close;
+  box.querySelector('[data-cancel]').onclick=close;
   function apply(){
-    if(choice==="no"&&!reason){ if(window.toastMsg)toastMsg("Выбери причину"); return; }
-    rows.forEach(r2=>{ r2.in7=true; r2.in7Marked=true; r2.in7Done=(choice==="done"); r2.in7Reason=(choice==="done"?null:reason); });
+    if(choice==="no"&&!reason){ toastMsg("Выбери причину"); return; }
+    if(choice==="no"&&reason==="Другое"&&!noteEl.value.trim()){ toastMsg("Напиши, что именно"); noteEl.focus(); return; }
+    rows.forEach(r2=>{ r2.in7=true; r2.in7Marked=true; r2.in7Done=(choice==="done");
+      r2.in7Reason=(choice==="done"?null:reason); r2.in7Note=(choice==="done"?null:(noteEl.value.trim()||null)); });
     save(); renderRoute(); close();
   }
-  bYes.onclick=()=>{ choice="done"; apply(); };
-  bNo.onclick=()=>{ choice="no"; why.style.display="block"; };
+  box.querySelector('[data-yes]').onclick=()=>{ choice="done"; apply(); };
+  box.querySelector('[data-no]').onclick=()=>{ choice="no"; why.style.display="block"; };
+  box.querySelector('[data-save]').onclick=apply;
 }
 function openShopEdit(){
   const p=pts(state.active)[state._infIdx]; if(!p)return;
@@ -3095,7 +3100,7 @@ function _renderRoute(){
             return `<button class="trow s-${st}" ${(started||canEdit())?"":"disabled"} data-tim="${idx0(idxs)}"><span class="cr"></span><span class="tl">${timLabel}</span>${extra?`<span class="tr">${extra}</span>`:""}</button>`;})():""}
           ${p.kind==="km"?(()=>{const dn=rows.some(x=>x.in7Done),mk=rows.some(x=>x.in7Marked);
             const st=dn?"done":(mk?"fail":"todo");
-            const extra=dn?"":(mk?shortReason((rows.find(x=>x.in7Reason)||{}).in7Reason):"");
+            const f7=rows.find(x=>x.in7Reason)||{}; const extra=dn?"":(mk?(f7.in7Note||shortReason(f7.in7Reason)):"");
             return `<button class="trow s-${st}" ${(started||canEdit())?"":"disabled"} data-in7="${idx0(idxs)}"><span class="cr"></span><span class="tl">ТИМ: Инициатива 7</span>${extra?`<span class="tr">${extra}</span>`:""}</button>`;})():""}
           ${(()=>{if(p.kind==="none"||p.kind==="dk")return "";
             const pns=rows.some(x=>x.pnDone),marked=rows.some(x=>x.pnMarked),pf=rows.find(x=>x.pnFaces);
