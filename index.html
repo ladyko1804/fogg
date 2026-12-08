@@ -473,7 +473,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v518 -->
+<!-- версия v519 -->
 </head>
 <body>
 <div id="app">
@@ -1245,7 +1245,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="518";
+const APP_VER="519";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1354,13 +1354,6 @@ function closeUnlock(){
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) try{closeUnlock()}catch(e){} });
 window.addEventListener("pagehide",()=>{ try{closeUnlock()}catch(e){} });
 window.addEventListener("blur",()=>{});
-function applyScen(){ try{
-  const S=state.scen||"during";
-  document.body.classList.toggle("scen-before",S==="before");
-  document.body.classList.toggle("scen-during",S==="during");
-  document.body.classList.toggle("scen-after",S==="after");
-  document.querySelectorAll("#scenbar button").forEach(b=>b.classList.toggle("sel", b.dataset.scen===S));
-}catch(e){} }
 function applyLay(){ try{ const L=state.lay||"scroll"; document.body.classList.toggle("lay-grid",L==="grid"); document.body.classList.toggle("lay-dots",L==="dots"); document.body.classList.toggle("lay-row",L==="row"); document.body.classList.toggle("lay-scroll",L==="scroll"); }catch(e){} }
 function save(){applyLay();localStorage.setItem("moi-day2",JSON.stringify(state)); try{snapMake()}catch(e){}}
 const EMBED_MARKS={"2026-11-27": {"106976": {"pnDone": false, "pnMarked": true, "pnFaces": 10, "pnReason": "Запрет директора"}}, "2026-11-28": {"106977": {"timMarked": true, "timDone": false, "timReason": "Другое", "pnDone": true, "pnMarked": true, "pnFaces": 16}}, "2026-12-01": {"153793": {"commentOral": "Закончила раньше окончания времени — визит не будет оплачен"}, "153537": {"commentOral": "Закончила раньше окончания времени — визит не будет оплачен"}}, "2026-12-02": {"106976": {"timMarked": true, "timDone": true, "pnMarked": true, "pnDone": false, "pnReason": "Запрет директора"}}, "2026-12-04": {"107070": {"ir": true, "inv": true, "invDone": true, "invClosed": true, "done": true, "oralDone": true}, "106975": {"ir": true, "done": true, "oralDone": true}, "106974": {"ir": true, "comment": "Дублей нет, места нет — поэтому Другое.", "done": true, "oralDone": true}, "106977": {"ir": true, "done": true, "oralDone": true}, "107035": {"ir": true, "inv": true}, "107062": {"inv": true, "invDone": true, "invClosed": true, "done": true, "oralDone": true}, "107071": {"inv": true}, "107069": {"inv": true}, "163700": {"inv": true}, "107034": {"inv": true}}, "2026-12-05": {"107035": {"ir": true, "inv": true}, "107034": {"inv": true}, "107069": {"inv": true}, "107071": {"inv": true}, "163700": {"inv": true}}, "2026-12-06": {"121908": {"ir": true, "inv": true}, "121873": {"ir": true, "inv": true}, "139313": {"ir": true, "inv": true}, "120326": {"inv": true}, "132184": {"inv": true, "photoDone": false}, "120309": {"inv": true}, "120581": {"inv": true}, "169176": {"inv": true}, "169674": {"inv": true}}, "2026-12-07": {"133420": {"ir": true, "inv": true, "timMarked": true, "timDone": true, "timReason": null, "shelves": 5}, "107065": {"ir": true, "inv": true, "timMarked": true, "timDone": true, "timReason": null, "shelves": 5}, "106971": {"ir": true}, "107045": {"ir": true, "inv": true}, "169217": {"inv": true, "mvd": true}, "107063": {"inv": true, "mvd": true}, "169674": {"mvdNote": "просила добавить Ольгу, а она не добавила"}}, "2026-12-08": {"107044": {"ir": true, "inv": true}, "107046": {"ir": true, "inv": true}, "169217": {"inv": true}, "166733": {"inv": true}, "123457954": {"inv": true}, "107054": {"inv": true}, "107063": {"inv": true}}};
