@@ -129,6 +129,10 @@ header{position:relative}
 #mapfilters{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 #mapfilters select{background:#12171d;color:#cfd8e3;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12.5px;max-width:40vw}
 #map{flex:1;min-height:0}
+.fraudline{display:flex;gap:7px;align-items:flex-start;background:#3a2c05;border:1px solid #e8b923;color:#f5d76e;border-radius:11px;padding:7px 9px;font-size:12.5px;line-height:1.35;margin:6px 0}
+.fraudline .fi{font-size:15px;line-height:1.1}
+.fraudline .ft{flex:1;min-width:0}
+.fraudline .fd{color:#e8b923;font-weight:700}
 .taskbox{margin:6px 0 4px;border:1px solid #2a333d;border-radius:12px;background:#12171d;overflow:hidden}
 .tbhead{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;color:#9fb0c4;font-size:12.5px;padding:9px 10px;text-align:left}
 .tbhead b{color:#dbe8f6;font-weight:650;font-size:13px}
@@ -481,7 +485,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v525 -->
+<!-- версия v526 -->
 </head>
 <body>
 <div id="app">
@@ -1253,7 +1257,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="525";
+const APP_VER="526";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2191,6 +2195,30 @@ function fraudText(){
   if(!list.length) return "Фродов нет";
   return list.map(f=>f.d+" · "+(f.net||"")+", "+(f.addr||"")+" ("+f.tt+") — "+(f.text||"")).join("\n");
 }
+
+function openFraudsFor(tt){
+  const list=(state.frauds||[]).filter(f=>String(f.tt)===String(tt)).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  const w=document.createElement("div"); w.className="menuwrap on";
+  const box=document.createElement("div"); box.className="menubox infobox";
+  const head=document.createElement("div"); head.className="menuhead"; head.innerHTML="<b>☣ Фроды по точке</b>";
+  const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
+  const body=document.createElement("div"); body.style.cssText="max-height:62vh;overflow:auto";
+  if(!list.length) body.innerHTML='<div class="hint">По этой точке фродов нет.</div>';
+  list.forEach(f=>{
+    const d=document.createElement("div");
+    d.style.cssText="border:1px solid #e8b923;border-radius:12px;padding:10px 12px;margin:8px 0;background:#241d06";
+    d.innerHTML='<div style="font-size:12.5px;color:#e8b923;font-weight:700">'+esc(f.d)+' · '+esc(f.net||"")+' · '+esc(f.addr||"")+'</div>'+
+      '<div style="font-size:14.5px;color:#f5e2a8;margin-top:6px;white-space:pre-wrap">'+esc(f.text||"")+'</div>';
+    body.appendChild(d);
+  });
+  const foot=document.createElement("div"); foot.className="cmtfoot";
+  const ok=document.createElement("button"); ok.className="menubtn ok"; ok.style.margin="0"; ok.style.flex="1"; ok.textContent="Закрыть"; ok.onclick=()=>w.remove();
+  foot.appendChild(ok);
+  box.appendChild(head); box.appendChild(body); box.appendChild(foot);
+  w.appendChild(box); document.body.appendChild(w);
+  x.onclick=()=>w.remove();
+}
+
 function openFrauds(){
   const list=(state.frauds||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)));
   const w=document.createElement("div"); w.className="menuwrap on";
@@ -3027,6 +3055,8 @@ function startVisitByTt(tt){
   save();renderRoute();
 }
 document.addEventListener("click",e=>{
+  const fl=e.target.closest && e.target.closest("[data-fraudlist]");
+  if(fl){ openFraudsFor(fl.dataset.fraudlist); return; }
   const fb=e.target.closest && e.target.closest("[data-fraud]");
   if(fb){ openFraud(+fb.dataset.fraud); return; }
   const mb=e.target.closest && e.target.closest("[data-more]");
@@ -3296,6 +3326,9 @@ function _renderRoute(){
       <div style="flex:1;min-width:0">
         <div class="t">${netBadge(p.net,p.proj)}${p.net}${(!isPers&&/^\d+$/.test(String(p.tt)))?`<span class="code">glz_${p.tt}</span>`:""}</div>
         <div class="addr">${p.addr}</div>
+        ${(()=>{const fr=(state.frauds||[]).filter(f=>String(f.tt)===String(p.tt)).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+          if(!fr.length)return ""; const f=fr[0];
+          return `<div class="fraudline" data-fraudlist="${esc(String(p.tt))}"><span class="fi">☣</span><span class="ft"><span class="fd">Фрод ${esc(f.d)}</span>${fr.length>1?" (ещё "+String(fr.length-1)+")":""} — ${esc(f.text||"")}</span></div>`;})()}
         ${rows.some(x=>x.mvdNote)?`<div class="mvdnote">${esc((rows.find(x=>x.mvdNote)||{}).mvdNote)}</div>`:""}
         ${isPers?(()=>{let items=(p.items||[]); if(!items.length&&p.comment) items=[{id:"c",text:p.comment,done:!!p.persDone}];
           return `<div class="chkline todob" style="display:flex">`+items.map((it,ix)=>
