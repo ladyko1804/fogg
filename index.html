@@ -308,7 +308,7 @@ tr.tot td{color:#cfe3ff}
 .menuhead{display:flex;justify-content:space-between;align-items:center;color:#e6edf5;font-size:15px;margin-bottom:10px}
 .menux{cursor:pointer;color:#9fb0c4;font-size:18px;padding:0 4px}
 .menubtn{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 12px;border-radius:12px;background:#1b2836;border:1px solid #33465c;color:#dbe8f6;font-size:14px;text-align:left;cursor:pointer}
-.menubtn.appupd{background:#17324d;border:1px solid #4493f8;color:#d6e9ff;font-weight:650}
+.menubtn.appupd{background:#1b5fa6;border:1px solid #4da3ff;color:#ffffff;font-weight:700}
 .menubtn.fbtn{background:#e8b923;color:#141414;border-color:#e8b923;font-weight:700;font-size:15px}
 .menubtn:active{background:#24384d}
 .menubig{flex:1 1 0;min-width:0;padding:12px 0;border-radius:12px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:700;font-size:11.8px;cursor:pointer;white-space:nowrap;overflow:visible}
@@ -481,7 +481,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v524 -->
+<!-- версия v525 -->
 </head>
 <body>
 <div id="app">
@@ -1253,7 +1253,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="524";
+const APP_VER="525";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -4009,7 +4009,7 @@ function backupMenuLabel(){
 function openMenuApp(){
   openMenu("Приложение",[
     {t:"Версия приложения: v"+APP_VER, fn:()=>{}},
-    {t:"Обновить приложение", cls:"appupd", fn:()=>hardRefresh()},
+    {t:"↻ Обновить приложение", cls:"appupd", fn:()=>hardRefresh()},
     {t:backupMenuLabel(), fn:()=>openBackup()},
     {t:"Вид кнопок в карточке ▶", fn:openLayMenu}
   ]);
