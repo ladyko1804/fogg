@@ -1982,22 +1982,26 @@ const MAX_GROUP_MAGNIT="https://max.ru/join/shkHrrU76hPHzQWLX8y8Ao1Cuk-phnaPgNnC
 const MAX_GROUP_VERNY="https://max.ru/join/OWm1kmcR6xerwz9oLKAp-r0Za_SSgU-ATVI55Zoi7iY";
 const MAX_GROUP_RIVGOSH="https://max.ru/join/qakx84WDf1GTl9iBlMOiCtPSOOrZKd2rnfgYvedRiIY";
 function maxLinkFor(p){ const n=String(p.net||""); if(/Верн/i.test(n))return MAX_GROUP_VERNY; if(/Рив\s?Гош/i.test(n))return MAX_GROUP_RIVGOSH; return MAX_GROUP_MAGNIT; }
-function navHome(){
-  const u="yandexnavi://build_route_on_map?lat_to="+HOME.la+"&lon_to="+HOME.lo;
-  const fallback="https://yandex.ru/maps/?rtext=~"+HOME.la+","+HOME.lo+"&rtt=auto";
-  let left=false;
-  const onVis=()=>{ if(document.hidden) left=true; };
-  document.addEventListener("visibilitychange",onVis);
-  try{
-    const a=document.createElement("a"); a.href=u; a.rel="noopener"; a.style.display="none";
-    document.body.appendChild(a); a.click(); a.remove();
-  }catch(e){ left=false; }
-  setTimeout(()=>{
-    document.removeEventListener("visibilitychange",onVis);
-    // если приложение так и не открылось — только тогда уходим в карты
-    if(!left && !document.hidden){ try{ window.location.href=fallback; }catch(e){} }
-  },2200);
+function navGoto(lat, lon, label){
+  const web="https://yandex.ru/maps/?rtext=~"+lat+","+lon+"&rtt=auto";
+  const ua=navigator.userAgent||"";
+  const isAndroid=/Android/i.test(ua);
+  const isIOS=/iPhone|iPad|iPod/i.test(ua);
+  if(isAndroid){
+    // intent уводит прямо в приложение Навигатора, а если его нет — сам откроет веб
+    const fb=encodeURIComponent(web);
+    const intent="intent://build_route_on_map?lat_to="+lat+"&lon_to="+lon+
+      "#Intent;scheme=yandexnavi;package=ru.yandex.yandexnavi;S.browser_fallback_url="+fb+";end";
+    try{ window.location.href=intent; return; }catch(e){}
+  }
+  if(isIOS){
+    try{ window.location.href="yandexnavi://build_route_on_map?lat_to="+lat+"&lon_to="+lon; }catch(e){}
+    setTimeout(()=>{ if(!document.hidden){ try{ window.location.href=web; }catch(e){} } },1500);
+    return;
+  }
+  try{ window.location.href=web; }catch(e){}
 }
+function navHome(){ navGoto(HOME.la, HOME.lo, "домой"); }
 function photoText(p){
   return (p.net||"")+", Санкт-Петербург, "+(p.addr||"")+", "+String(p.tt||"");
 }
