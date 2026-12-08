@@ -481,7 +481,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v523 -->
+<!-- версия v524 -->
 </head>
 <body>
 <div id="app">
@@ -1253,7 +1253,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="523";
+const APP_VER="524";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2115,6 +2115,48 @@ function openMoreMenu(btn){
     {t:"🗑 Удалить визит (обнулить отметки)", fn:click("[data-void]","удалить визит")},
     {t:"✕ Удалить точку из маршрута", fn:click("[data-del]","удалить точку")}
   ]);
+}
+
+
+const STOYKA_REASONS=["Запрет директора / ЛПР","Нет стойки (нет такой задачи)","Нет места","Другое"];
+function openStoyka(idx){
+  const p=pts(state.active)[idx]; if(!p)return;
+  const rows=rowsOf(idx); if(!rows)return;
+  const prev=rows.find(x=>x.stoykaReason)||{};
+  let choice=null, reason=prev.stoykaReason||null;
+  const w=document.createElement("div"); w.className="menuwrap on";
+  const box=document.createElement("div"); box.className="menubox";
+  box.innerHTML='<div class="menuhead"><b>Стойка АП (LABS + Fusion)</b><span class="menux">✕</span></div>'+
+    '<div class="hint">'+esc(p.net||"")+' · '+esc(p.addr||"")+'</div>'+
+    '<div class="chkline" style="margin-top:8px"><button class="chk" data-yes="1">Да, сделано</button>'+
+    '<button class="chk" data-no="1">Нет, не сделано</button></div>'+
+    '<div data-why style="display:none"><label>Почему</label><div class="chips" data-chips></div>'+
+    '<label data-nl style="display:none;font-size:12.5px;color:#8b9aab">Что именно</label>'+
+    '<input data-note style="display:none;width:100%;margin:2px 0 8px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:9px" placeholder="напиши своими словами"></div>'+
+    '<div class="cmtfoot"><button class="menubtn ok" data-save="1">Сохранить</button><button class="small" data-cancel="1">Отмена</button></div>';
+  w.appendChild(box); document.body.appendChild(w);
+  const close=()=>w.remove();
+  const chips=box.querySelector("[data-chips]"), why=box.querySelector("[data-why]");
+  const noteEl=box.querySelector("[data-note]"), noteLbl=box.querySelector("[data-nl]");
+  noteEl.value=prev.stoykaNote||"";
+  const showNote=()=>{ const on=(reason==="Другое"); noteEl.style.display=on?"block":"none"; noteLbl.style.display=on?"block":"none"; };
+  const paint=()=>{ [...chips.children].forEach(c=>c.classList.toggle("sel", c.textContent===reason)); showNote(); };
+  STOYKA_REASONS.forEach(rn=>{ const c=document.createElement("div"); c.className="chip"; c.textContent=rn;
+    c.onclick=()=>{ reason=rn; paint(); }; chips.appendChild(c); });
+  paint();
+  box.querySelector(".menux").onclick=close;
+  box.querySelector("[data-cancel]").onclick=close;
+  function apply(){
+    if(choice==="no"&&!reason){ toastMsg("Выбери причину"); return; }
+    if(choice==="no"&&reason==="Другое"&&!noteEl.value.trim()){ toastMsg("Напиши, что именно"); noteEl.focus(); return; }
+    rows.forEach(r2=>{ r2.stoykaMarked=true; r2.stoykaDone=(choice==="done");
+      r2.stoykaReason=(choice==="done"?null:reason);
+      r2.stoykaNote=(choice==="done"?null:(noteEl.value.trim()||null)); });
+    save(); renderRoute(); close();
+  }
+  box.querySelector("[data-yes]").onclick=()=>{ choice="done"; apply(); };
+  box.querySelector("[data-no]").onclick=()=>{ choice="no"; why.style.display="block"; };
+  box.querySelector("[data-save]").onclick=apply;
 }
 
 function fraudStore(){ if(!Array.isArray(state.frauds)) state.frauds=[]; return state.frauds; }
@@ -2990,8 +3032,7 @@ document.addEventListener("click",e=>{
   const mb=e.target.closest && e.target.closest("[data-more]");
   if(mb){ openMoreMenu(mb); return; }
   const sb=e.target.closest && e.target.closest("[data-stoyka]");
-  if(sb){ const g=rowsOf(+sb.dataset.stoyka)||[]; const on=!g.some(x=>x.stoykaDone);
-    g.forEach(x=>{ x.stoykaDone=on; }); save(); renderRoute(); return; }
+  if(sb){ openStoyka(+sb.dataset.stoyka); return; }
 
   const st=e.target.closest("[data-start]"), gt=e.target.closest("[data-goto]");
   if(st){ const tt=st.dataset.start; if(!canEdit()){alert("День закрыт — нажми «править» в шапке");return;} startVisitByTt(tt); gotoCard(tt); }
@@ -3300,8 +3341,11 @@ function _renderRoute(){
             const st=pns?"done":(marked?"fail":"todo");
             const extra=pns?(pf?pf.pnFaces+" фейсов":""):(marked?shortReason((rows.find(x=>x.pnReason)||{}).pnReason):"");
             return `<button class="trow s-${st}" ${(started||canEdit())?"":"disabled"} data-pn="${idx0(idxs)}"><span class="cr"></span><span class="tl">ТИМ: ПН</span>${extra?`<span class="tr">${extra}</span>`:""}</button>`;})()}
-          ${/Перекр[её]сток/i.test(p.net||"")?(()=>{const dn=rows.some(x=>x.stoykaDone);
-            return `<button class="trow s-${dn?"done":"todo"}" ${(started||canEdit())?"":"disabled"} data-stoyka="${idx0(idxs)}"><span class="cr"></span><span class="tl">Стойка АП (LABS + Fusion)</span></button>`;})():""}
+          ${/Перекр[её]сток/i.test(p.net||"")?(()=>{const dn=rows.some(x=>x.stoykaDone), mk=rows.some(x=>x.stoykaMarked);
+            const st=dn?"done":(mk?"fail":"todo");
+            const f=rows.find(x=>x.stoykaReason)||{};
+            const extra=dn?"":(mk?shortReason(f.stoykaNote||f.stoykaReason):"");
+            return `<button class="trow s-${st}" ${(started||canEdit())?"":"disabled"} data-stoyka="${idx0(idxs)}"><span class="cr"></span><span class="tl">Стойка АП (LABS + Fusion)</span>${extra?`<span class="tr">${extra}</span>`:""}</button>`;})():""}
           ${/Пят[её]рочка/i.test(p.net||"")?(()=>{const dn=rows.some(x=>x.qrDone),mk=rows.some(x=>x.qrMarked);
             const st=dn?"done":(mk?"fail":"todo");
             const extra=dn?"":(mk?shortReason((rows.find(x=>x.qrReason)||{}).qrReason):"");
