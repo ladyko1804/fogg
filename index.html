@@ -335,6 +335,9 @@ tr.tot td{color:#cfe3ff}
 .card{position:relative;padding-right:56px !important;padding-bottom:12px !important}
 .card .rptbtn{width:calc(100% - 44px) !important}
 .card{min-height:160px}
+body.lay-grid .rightcol{width:78px}
+body.lay-grid .rctop,body.lay-grid .rcbot{flex-direction:row;flex-wrap:wrap;gap:6px;width:78px}
+body.lay-grid .rcbot{margin-top:0}
 .rightcol{position:absolute;right:8px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
 .rctop{display:flex;flex-direction:column;gap:6px}
 .rcbot{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -460,7 +463,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v508 -->
+<!-- версия v510 -->
 </head>
 <body>
 <div id="app">
@@ -1230,8 +1233,9 @@ function refreshStoreInfo(){
   return ch;
 }
 let state=load();
+try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="508";
+const APP_VER="510";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1340,7 +1344,8 @@ function closeUnlock(){
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) try{closeUnlock()}catch(e){} });
 window.addEventListener("pagehide",()=>{ try{closeUnlock()}catch(e){} });
 window.addEventListener("blur",()=>{});
-function save(){localStorage.setItem("moi-day2",JSON.stringify(state)); try{snapMake()}catch(e){}}
+function applyLay(){ try{ document.body.classList.toggle("lay-grid", state.lay==="grid"); }catch(e){} }
+function save(){applyLay();localStorage.setItem("moi-day2",JSON.stringify(state)); try{snapMake()}catch(e){}}
 const EMBED_MARKS={"2026-11-27": {"106976": {"pnDone": false, "pnMarked": true, "pnFaces": 10, "pnReason": "Запрет директора"}}, "2026-11-28": {"106977": {"timMarked": true, "timDone": false, "timReason": "Другое", "pnDone": true, "pnMarked": true, "pnFaces": 16}}, "2026-12-01": {"153793": {"commentOral": "Закончила раньше окончания времени — визит не будет оплачен"}, "153537": {"commentOral": "Закончила раньше окончания времени — визит не будет оплачен"}}, "2026-12-02": {"106976": {"timMarked": true, "timDone": true, "pnMarked": true, "pnDone": false, "pnReason": "Запрет директора"}}, "2026-12-04": {"107070": {"ir": true, "inv": true, "invDone": true, "invClosed": true, "done": true, "oralDone": true}, "106975": {"ir": true, "done": true, "oralDone": true}, "106974": {"ir": true, "comment": "Дублей нет, места нет — поэтому Другое.", "done": true, "oralDone": true}, "106977": {"ir": true, "done": true, "oralDone": true}, "107035": {"ir": true, "inv": true}, "107062": {"inv": true, "invDone": true, "invClosed": true, "done": true, "oralDone": true}, "107071": {"inv": true}, "107069": {"inv": true}, "163700": {"inv": true}, "107034": {"inv": true}}, "2026-12-05": {"107035": {"ir": true, "inv": true}, "107034": {"inv": true}, "107069": {"inv": true}, "107071": {"inv": true}, "163700": {"inv": true}}, "2026-12-06": {"121908": {"ir": true, "inv": true}, "121873": {"ir": true, "inv": true}, "139313": {"ir": true, "inv": true}, "120326": {"inv": true}, "132184": {"inv": true, "photoDone": false}, "120309": {"inv": true}, "120581": {"inv": true}, "169176": {"inv": true}, "169674": {"inv": true}}, "2026-12-07": {"133420": {"ir": true, "inv": true, "timMarked": true, "timDone": true, "timReason": null, "shelves": 5}, "107065": {"ir": true, "inv": true, "timMarked": true, "timDone": true, "timReason": null, "shelves": 5}, "106971": {"ir": true}, "107045": {"ir": true, "inv": true}, "169217": {"inv": true, "mvd": true}, "107063": {"inv": true, "mvd": true}, "169674": {"mvdNote": "просила добавить Ольгу, а она не добавила"}}, "2026-12-08": {"107044": {"ir": true, "inv": true}, "107046": {"ir": true, "inv": true}, "169217": {"inv": true}, "166733": {"inv": true}, "123457954": {"inv": true}, "107054": {"inv": true}, "107063": {"inv": true}}};
 const SENT_LOG={"2026-12-06": {"132184": 1, "169176": 1}, "2026-12-05": {"107071": 1, "163700": 1, "107069": 1}, "2026-12-04": {"107062": 1, "107070": 1, "106977": 3, "106975": 3, "106974": 3}, "2026-11-16": {"107069": 1, "107062": 1, "107061": 1, "177201": 1}, "2026-11-17": {"133420": 1, "106977": 2}, "2026-11-18": {"107070": 1, "107064": 1, "107072": 1, "106974": 2}, "2026-11-19": {"107071": 1, "163719": 2, "107060": 1, "107057": 1, "107065": 1, "166733": 1, "163836": 1, "177198": 1, "106975": 2, "107052": 1}, "2026-11-20": {"107056": 1, "107058": 1, "107073": 1, "106976": 2, "106977": 2}, "2026-11-21": {"123457954": 1, "107051": 1}, "2026-11-22": {"163700": 1}, "2026-11-24": {"107054": 1, "133519": 1, "163822": 1}, "2026-11-25": {"107070": 1, "106974": 2, "107072": 1, "107064": 1}, "2026-11-26": {"107057": 1, "106975": 2, "107071": 1}, "2026-11-27": {"107056": 1, "107058": 1, "107073": 1, "106976": 2}, "2026-11-28": {"106977": 2}, "2026-11-30": {"177201": 1, "107061": 1, "106974": 2, "106975": 2, "107069": 1}, "2026-12-01": {"107055": 1, "107072": 1, "106977": 2}};
 function sentLog(){try{return JSON.parse(localStorage.getItem("moi-sent")||"[]")}catch(e){return []}}
@@ -2058,6 +2063,15 @@ function showTimInfo(o){
   box.appendChild(head); box.appendChild(body); box.appendChild(foot);
   w.appendChild(box); document.body.appendChild(w);
   const close=()=>w.remove(); x.onclick=close; ok.onclick=close;
+}
+
+
+function openLayMenu(){
+  const cur=state.lay||"col";
+  openMenu("Вид кнопок справа",[
+    {t:(cur==="col"?"✓ ":"")+"Столбик (как было)", fn:()=>{ state.lay="col"; save(); renderRoute(); }},
+    {t:(cur==="grid"?"✓ ":"")+"Две колонки", fn:()=>{ state.lay="grid"; save(); renderRoute(); }}
+  ]);
 }
 
 function fraudStore(){ if(!Array.isArray(state.frauds)) state.frauds=[]; return state.frauds; }
@@ -3292,7 +3306,9 @@ function _renderRoute(){
     </div>`;
     { // карточка не должна быть ниже правого столбика кнопок
       const nb=(el.innerHTML.match(/data-info=|data-addmark=|data-chk=|data-fraud=|data-cmt=|data-void=|data-del=/g)||[]).length;
-      if(nb>0) el.style.minHeight=Math.max(140, nb*36+(nb-1)*6+22)+"px";
+      const grid=(state.lay==="grid");
+      const rowsN=grid?Math.ceil(nb/2):nb;
+      if(nb>0) el.style.minHeight=Math.max(140, rowsN*36+Math.max(0,rowsN-1)*6+22)+"px";
     }
     el.querySelectorAll && wireSwipe(el,String(p.tt));
     if(isDone){el.classList.add("dim");doneEls.push(el);}
@@ -3888,6 +3904,7 @@ function openMenuReports(){
   openMenu("Отчёты",[
     {t:"Скопировать итоги дня текстом", fn:copyDayText},
     {t:"☣ Фроды (ошибки)", cls:"fbtn", fn:openFrauds},
+    {t:"Вид кнопок в карточке ▶", fn:openLayMenu},
     {t:"Статистика визитность", fn:()=>openStats()},
     {t:"История работы за месяц", fn:()=>openHistory()}
   ]);
