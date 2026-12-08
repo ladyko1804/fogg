@@ -146,7 +146,7 @@ header{position:relative}
   border-radius:12px;padding:12px 14px;margin:10px 0 6px;font-weight:600;font-size:14px;color:#b8c6d6}
 .card.dim{opacity:.72}
 .card.mvd{filter:grayscale(1) opacity(.62)}
-.rc.fraud{background:rgba(68,147,248,.10);color:#8fbcf7;border:1px solid #4493f8;font-size:19px;line-height:1;padding:0}
+.rc.fraud{background:rgba(68,147,248,.10);color:#8fbcf7;border:1px solid #4493f8;font-size:30px;line-height:1;padding:0;overflow:hidden}
 .rc.fraud.on{background:#e8b923;color:#141414;border-color:#e8b923}
 .card.mvd .chk,.card.mvd .wide,.card.mvd .rptbtn,.card.mvd .photobtn,.card.mvd .rc{pointer-events:none}
 .card.dim .t{font-size:14px;font-weight:600;font-style:italic}
@@ -301,6 +301,7 @@ tr.tot td{color:#cfe3ff}
 .menuhead{display:flex;justify-content:space-between;align-items:center;color:#e6edf5;font-size:15px;margin-bottom:10px}
 .menux{cursor:pointer;color:#9fb0c4;font-size:18px;padding:0 4px}
 .menubtn{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 12px;border-radius:12px;background:#1b2836;border:1px solid #33465c;color:#dbe8f6;font-size:14px;text-align:left;cursor:pointer}
+.menubtn.fbtn{background:#e8b923;color:#141414;border-color:#e8b923;font-weight:700;font-size:15px}
 .menubtn:active{background:#24384d}
 .menubig{flex:1 1 0;min-width:0;padding:12px 0;border-radius:12px;background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff;font-weight:700;font-size:11.8px;cursor:pointer;white-space:nowrap;overflow:visible}
 .chkline .menubig+.menubig{margin-left:6px}
@@ -337,7 +338,7 @@ tr.tot td{color:#cfe3ff}
 .rightcol{position:absolute;right:8px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
 .rctop{display:flex;flex-direction:column;gap:6px}
 .rcbot{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.rightcol .rc{width:32px;height:32px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1;cursor:pointer}
+.rightcol .rc{width:36px;height:36px;padding:0;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;line-height:1;cursor:pointer}
 .rightcol .rc.info{background:#2563c9;border:1px solid #2563c9;color:#ffffff}
 .rightcol .rc.plus{background:#1d3350;border:1px solid #3f7fd0;color:#cfe3ff}
 .rightcol .rc.chk{background:#2a3138;border:1px solid #59636e}
@@ -459,7 +460,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v506 -->
+<!-- версия v507 -->
 </head>
 <body>
 <div id="app">
@@ -1230,7 +1231,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="506";
+const APP_VER="507";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3780,7 +3781,7 @@ window.toastMsg=toastMsg;
 function openMenu(title, items){
   const w=document.createElement("div"); w.className="menuwrap on";
   w.innerHTML='<div class="menubox"><div class="menuhead"><b>'+title+'</b><span class="menux">✕</span></div>'+
-    items.map((it,i)=>'<button class="menubtn" data-mi="'+i+'">'+it.t+'</button>').join("")+'</div>';
+    items.map((it,i)=>'<button class="menubtn'+(it.cls?" "+it.cls:"")+'" data-mi="'+i+'">'+it.t+'</button>').join("")+'</div>';
   document.body.appendChild(w);
   w.querySelector(".menux").onclick=()=>w.remove();
   w.onclick=e=>{ if(e.target===w)w.remove(); };
@@ -3882,7 +3883,7 @@ function openMenuRoute(){
 function openMenuReports(){
   openMenu("Отчёты",[
     {t:"Скопировать итоги дня текстом", fn:copyDayText},
-    {t:"☣ Фроды (ошибки)", fn:openFrauds},
+    {t:"☣ Фроды (ошибки)", cls:"fbtn", fn:openFrauds},
     {t:"Статистика визитность", fn:()=>openStats()},
     {t:"История работы за месяц", fn:()=>openHistory()}
   ]);
