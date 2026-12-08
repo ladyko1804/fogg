@@ -460,7 +460,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v507 -->
+<!-- версия v508 -->
 </head>
 <body>
 <div id="app">
@@ -1231,7 +1231,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="507";
+const APP_VER="508";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3290,6 +3290,10 @@ function _renderRoute(){
         ${rems.map(r=>`<div class="reminder">📌 ${esc(r.text)} <button class="small" data-remdone="${r.id}">✓</button></div>`).join("")}
       </div>
     </div>`;
+    { // карточка не должна быть ниже правого столбика кнопок
+      const nb=(el.innerHTML.match(/data-info=|data-addmark=|data-chk=|data-fraud=|data-cmt=|data-void=|data-del=/g)||[]).length;
+      if(nb>0) el.style.minHeight=Math.max(140, nb*36+(nb-1)*6+22)+"px";
+    }
     el.querySelectorAll && wireSwipe(el,String(p.tt));
     if(isDone){el.classList.add("dim");doneEls.push(el);}
     else wrap.appendChild(el);
