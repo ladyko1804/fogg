@@ -457,7 +457,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v501 -->
+<!-- версия v502 -->
 </head>
 <body>
 <div id="app">
@@ -1228,7 +1228,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="501";
+const APP_VER="502";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1987,6 +1987,41 @@ function helpLabel(t){
   if(/стойка АП/i.test(t)) return "Стойка АП (LABS + Fusion)";
   return t.replace(/^(Магнит ДК|Магнит КМ|Пят[её]рочка)\s*/,"").trim();
 }
+function helpMenu(title, items, backFn){
+  const w=document.createElement("div"); w.className="menuwrap on";
+  const box=document.createElement("div"); box.className="menubox";
+  const head=document.createElement("div"); head.className="menuhead";
+  head.innerHTML="<b>"+esc(title)+"</b>";
+  const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
+  box.appendChild(head);
+  items.forEach(it=>{
+    const b=document.createElement("button"); b.className="menubtn"; b.textContent=it.t;
+    b.onclick=()=>{ w.remove(); try{ it.fn(); }catch(e){ alert(e.message); } };
+    box.appendChild(b);
+  });
+  const foot=document.createElement("div"); foot.className="cmtfoot";
+  if(backFn){ const b=document.createElement("button"); b.className="small"; b.textContent="← Назад";
+    b.onclick=()=>{ w.remove(); backFn(); }; foot.appendChild(b); }
+  const ok=document.createElement("button"); ok.className="menubtn ok"; ok.textContent="Закрыть";
+  ok.style.margin="0"; ok.style.flex="1"; ok.onclick=()=>w.remove(); foot.appendChild(ok);
+  box.appendChild(foot);
+  w.appendChild(box); document.body.appendChild(w);
+  x.onclick=()=>w.remove();   // только по кнопкам, по фону не закрываем
+}
+function helpNetOf(t){
+  if(/Spar/i.test(t)) return "Spar";
+  if(/Магнит ДК/.test(t)) return "Магнит ДК";
+  if(/Магнит КМ|Магнит Косметик/.test(t)) return "Магнит Косметик";
+  if(/Перекр[её]сток/.test(t)) return "Перекрёсток";
+  if(/Пят[её]рочка/.test(t)) return "Пятёрочка";
+  if(/Дикси/.test(t)) return "Дикси";
+  return "Прочее";
+}
+function helpLabel(t){
+  if(/Фокусы месяца/.test(t)) return "★ Фокус месяца";
+  if(/стойка АП/i.test(t)) return "Стойка АП (LABS + Fusion)";
+  return t.replace(/^(Магнит ДК|Магнит КМ|Пят[её]рочка)\s*/,"").trim();
+}
 function openHelp(){
   const order=["Магнит ДК","Магнит Косметик","Пятёрочка","Перекрёсток","Дикси","Spar"];
   const groups={};
@@ -1994,11 +2029,11 @@ function openHelp(){
   const items=[];
   order.forEach(n=>{ if(groups[n]) items.push({t:n+" · "+groups[n].length, fn:()=>openHelpNet(n,groups[n])}); });
   Object.keys(groups).forEach(n=>{ if(!order.includes(n)) items.push({t:n, fn:()=>openHelpNet(n,groups[n])}); });
-  openMenu("Что нужно знать · по сетям", items);
+  helpMenu("Что нужно знать · по сетям", items, null);
 }
 function openHelpNet(n, arr){
   const items=arr.map(o=>({t:helpLabel(o.t), fn:()=>showTimInfo(o)}));
-  openMenu(n, items);
+  helpMenu(n, items, openHelp);
 }
 function showTimInfo(o){
   const w=document.createElement("div"); w.className="menuwrap on";
