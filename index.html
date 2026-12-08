@@ -457,7 +457,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v496 -->
+<!-- версия v497 -->
 </head>
 <body>
 <div id="app">
@@ -1228,7 +1228,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="496";
+const APP_VER="497";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1971,9 +1971,31 @@ const TIM_INFO=[
  {t:"Магнит КМ ТИМ: Инициатива 7 (ЛАБС)", x:"Информация будет заполнена."},
  {t:"Магнит КМ ТИМ: Подарочные наборы (ПН)", x:"Указывается число фейсов. Полки не считаются."}
 ];
+function helpNetOf(t){
+  if(/Spar/i.test(t)) return "Spar";
+  if(/Магнит ДК/.test(t)) return "Магнит ДК";
+  if(/Магнит КМ|Магнит Косметик/.test(t)) return "Магнит Косметик";
+  if(/Перекр[её]сток/.test(t)) return "Перекрёсток";
+  if(/Пят[её]рочка/.test(t)) return "Пятёрочка";
+  return "Прочее";
+}
+function helpLabel(t){
+  if(/Фокусы месяца/.test(t)) return "★ Фокус месяца";
+  if(/стойка АП/i.test(t)) return "Стойка АП (LABS + Fusion)";
+  return t.replace(/^(Магнит ДК|Магнит КМ|Пят[её]рочка)\s*/,"").trim();
+}
 function openHelp(){
-  const items=TIM_INFO.map(o=>({t:o.t, fn:()=>showTimInfo(o)}));
-  openMenu("Что нужно знать", items);
+  const order=["Магнит ДК","Магнит Косметик","Пятёрочка","Перекрёсток","Spar"];
+  const groups={};
+  TIM_INFO.forEach(o=>{ const n=helpNetOf(o.t); (groups[n]=groups[n]||[]).push(o); });
+  const items=[];
+  order.forEach(n=>{ if(groups[n]) items.push({t:n+" · "+groups[n].length, fn:()=>openHelpNet(n,groups[n])}); });
+  Object.keys(groups).forEach(n=>{ if(!order.includes(n)) items.push({t:n, fn:()=>openHelpNet(n,groups[n])}); });
+  openMenu("Что нужно знать · по сетям", items);
+}
+function openHelpNet(n, arr){
+  const items=arr.map(o=>({t:helpLabel(o.t), fn:()=>showTimInfo(o)}));
+  openMenu(n, items);
 }
 function showTimInfo(o){
   const w=document.createElement("div"); w.className="menuwrap on";
