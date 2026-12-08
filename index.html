@@ -470,7 +470,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v513 -->
+<!-- версия v514 -->
 </head>
 <body>
 <div id="app">
@@ -1242,7 +1242,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="513";
+const APP_VER="514";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3928,7 +3928,6 @@ function openMenuReports(){
   openMenu("Отчёты",[
     {t:"Скопировать итоги дня текстом", fn:copyDayText},
     {t:"☣ Фроды (ошибки)", cls:"fbtn", fn:openFrauds},
-    {t:"Вид кнопок в карточке ▶", fn:openLayMenu},
     {t:"Статистика визитность", fn:()=>openStats()},
     {t:"История работы за месяц", fn:()=>openHistory()}
   ]);
@@ -3944,7 +3943,8 @@ function openMenuApp(){
   openMenu("Приложение",[
     {t:"Версия приложения: v"+APP_VER, fn:()=>{}},
     {t:"Обновить приложение", fn:()=>hardRefresh()},
-    {t:backupMenuLabel(), fn:()=>openBackup()}
+    {t:backupMenuLabel(), fn:()=>openBackup()},
+    {t:"Вид кнопок в карточке ▶", fn:openLayMenu}
   ]);
 }
 function checkNewVersion(){
