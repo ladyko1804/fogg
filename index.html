@@ -129,6 +129,13 @@ header{position:relative}
 #mapfilters{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 #mapfilters select{background:#12171d;color:#cfd8e3;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12.5px;max-width:40vw}
 #map{flex:1;min-height:0}
+.taskbox{margin:6px 0 4px;border:1px solid #2a333d;border-radius:12px;background:#12171d;overflow:hidden}
+.tbhead{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;color:#9fb0c4;font-size:12.5px;padding:9px 10px;text-align:left}
+.tbhead b{color:#dbe8f6;font-weight:650;font-size:13px}
+.tbhead .tbmarks{flex:1;color:#8b9aab;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbhead .tbarrow{color:#6f8299}
+.tbbody{padding:2px 8px 8px}
+.tbbody .trow{margin:4px 0;width:100%}
 .projline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0}
 .pname.fin{font-size:13px;color:#93a7bd}
 .right{display:inline-flex;align-items:center;gap:8px}
@@ -473,7 +480,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v520 -->
+<!-- версия v521 -->
 </head>
 <body>
 <div id="app">
@@ -1245,7 +1252,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="520";
+const APP_VER="521";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3342,6 +3349,24 @@ function _renderRoute(){
         ${rems.map(r=>`<div class="reminder">📌 ${esc(r.text)} <button class="small" data-remdone="${r.id}">✓</button></div>`).join("")}
       </div>
     </div>`;
+    { // задачи визита: под строкой проекта, свёрнуты в одну строку с метками
+      const trows=[...el.querySelectorAll(".trow")];
+      if(trows.length){
+        const box=document.createElement("div"); box.className="taskbox";
+        const head=document.createElement("button"); head.type="button"; head.className="tbhead";
+        const marks=trows.map(t=>{ const l=t.querySelector(".tl"); return l?l.textContent.trim():""; }).filter(Boolean).join(" · ");
+        head.innerHTML='<b>Задачи</b><span class="tbmarks">'+esc(marks)+'</span><span class="tbarrow">▸</span>';
+        const cont=document.createElement("div"); cont.className="tbbody"; cont.style.display="none";
+        trows.forEach(t=>cont.appendChild(t));
+        [...el.querySelectorAll("[data-photo]")].forEach(t=>cont.appendChild(t));
+        head.onclick=()=>{ const open=cont.style.display!=="none"; cont.style.display=open?"none":"block";
+          const ar=head.querySelector(".tbarrow"); if(ar) ar.textContent=open?"▸":"▾"; };
+        box.appendChild(head); box.appendChild(cont);
+        const pls=[...el.querySelectorAll(".projline")];
+        const pl=pls.find(x=>!/Oral/i.test(x.textContent))||pls[0];
+        if(pl) pl.after(box); else { const r=el.querySelector(".row"); if(r) r.after(box); }
+      }
+    }
     { // карточка не должна быть ниже правого столбика кнопок
       const nb=(el.innerHTML.match(/data-info=|data-addmark=|data-chk=|data-fraud=|data-cmt=|data-void=|data-del=/g)||[]).length;
       const grid=(state.lay==="grid"), dots=(state.lay==="dots"), roww=(state.lay==="row"), scr=(state.lay==="scroll");
