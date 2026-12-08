@@ -146,8 +146,8 @@ header{position:relative}
   border-radius:12px;padding:12px 14px;margin:10px 0 6px;font-weight:600;font-size:14px;color:#b8c6d6}
 .card.dim{opacity:.72}
 .card.mvd{filter:grayscale(1) opacity(.62)}
-.rc.fraud{background:#e8b923;color:#141414;border-color:#e8b923;font-weight:700}
-.rc.fraud.on{box-shadow:0 0 0 2px #f85149 inset}
+.rc.fraud{background:rgba(68,147,248,.10);color:#8fbcf7;border:1px solid #4493f8;font-size:19px;line-height:1;padding:0}
+.rc.fraud.on{background:#e8b923;color:#141414;border-color:#e8b923}
 .card.mvd .chk,.card.mvd .wide,.card.mvd .rptbtn,.card.mvd .photobtn,.card.mvd .rc{pointer-events:none}
 .card.dim .t{font-size:14px;font-weight:600;font-style:italic}
 .card.dim .addr{font-size:12.5px;font-style:italic}
@@ -459,7 +459,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v505 -->
+<!-- версия v506 -->
 </head>
 <body>
 <div id="app">
@@ -1230,7 +1230,7 @@ function refreshStoreInfo(){
 }
 let state=load();
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="505";
+const APP_VER="506";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2064,7 +2064,7 @@ function openFraud(idx){
   const p=pts(state.active)[idx]; if(!p)return;
   const w=document.createElement("div"); w.className="menuwrap on";
   const box=document.createElement("div"); box.className="menubox";
-  box.innerHTML='<div class="menuhead"><b>☢ Фрауд</b><span class="menux">✕</span></div>'+
+  box.innerHTML='<div class="menuhead"><b>☣ Фрод</b><span class="menux">✕</span></div>'+
     '<div class="hint">'+esc(p.net||"")+' · '+esc(p.addr||"")+' · '+esc(String(p.tt))+'</div>'+
     '<label style="font-size:12.5px;color:#8b9aab;display:block;margin-top:8px">Что случилось</label>'+
     '<textarea data-ft rows="4" style="width:100%;margin:2px 0 8px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:9px"></textarea>'+
@@ -2083,22 +2083,22 @@ function openFraud(idx){
     const ex=list.find(f=>String(f.tt)===String(p.tt)&&f.d===state.active);
     if(ex){ ex.text=t; ex.ts=Date.now(); }
     else list.push({d:state.active, tt:String(p.tt), net:p.net||"", addr:p.addr||"", proj:p.proj||"", text:t, ts:Date.now()});
-    save(); renderRoute(); close(); toastMsg("Фрауд записан");
+    save(); renderRoute(); close(); toastMsg("Фрод записан");
   };
 }
 function fraudText(){
   const list=(state.frauds||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)));
-  if(!list.length) return "Фраудов нет";
+  if(!list.length) return "Фродов нет";
   return list.map(f=>f.d+" · "+(f.net||"")+", "+(f.addr||"")+" ("+f.tt+") — "+(f.text||"")).join("\n");
 }
 function openFrauds(){
   const list=(state.frauds||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)));
   const w=document.createElement("div"); w.className="menuwrap on";
   const box=document.createElement("div"); box.className="menubox infobox";
-  const head=document.createElement("div"); head.className="menuhead"; head.innerHTML="<b>☢ Фрауды</b>";
+  const head=document.createElement("div"); head.className="menuhead"; head.innerHTML="<b>☣ Фроды</b>";
   const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
   const body=document.createElement("div"); body.style.cssText="max-height:62vh;overflow:auto";
-  if(!list.length){ body.innerHTML='<div class="hint">Пока пусто. Фрауд ставится кнопкой ☢ в карточке магазина.</div>'; }
+  if(!list.length){ body.innerHTML='<div class="hint">Пока пусто. Фрод ставится кнопкой ☢ в карточке магазина.</div>'; }
   else list.forEach(f=>{
     const d=document.createElement("div");
     d.style.cssText="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#12161c";
@@ -3178,7 +3178,7 @@ function _renderRoute(){
           <button class="rc info" data-info="${idx0(idxs)}" title="Информация о магазине">i</button>
           <button class="rc plus" data-addmark="${rows[0].tt}" title="Изменить визит: IR, инвентаризация">✎</button>
           <button class="rc chk${rows.some(x=>x.chk)?" on":""}" data-chk="${idx0(idxs)}" title="Отметить: сверила с рабочим приложением"><span class="cdot"></span></button>
-          <button class="rc fraud${fraudToday?" on":""}" data-fraud="${idx0(idxs)}" title="Фрауд — зафиксировать ошибку">☢</button>
+          <button class="rc fraud${fraudToday?" on":""}" data-fraud="${idx0(idxs)}" title="Фрод — зафиксировать ошибку">☣</button>
           ${(()=>{const m=rows.find(x=>x.start&&!x.end)||rows.find(x=>x.start)||rows.find(x=>!/oral/i.test(x.proj||""))||rows[0];
             if(!m)return "";
             const gi=idxs[rows.indexOf(m)]!=null?idxs[rows.indexOf(m)]:idx0(idxs);
@@ -3882,7 +3882,7 @@ function openMenuRoute(){
 function openMenuReports(){
   openMenu("Отчёты",[
     {t:"Скопировать итоги дня текстом", fn:copyDayText},
-    {t:"☢ Фрауды (ошибки)", fn:openFrauds},
+    {t:"☣ Фроды (ошибки)", fn:openFrauds},
     {t:"Статистика визитность", fn:()=>openStats()},
     {t:"История работы за месяц", fn:()=>openHistory()}
   ]);
