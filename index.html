@@ -487,7 +487,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v563 -->
+<!-- версия v564 -->
 </head>
 <body>
 <div id="app">
@@ -1259,7 +1259,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="563";
+const APP_VER="564";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2016,6 +2016,7 @@ function photoText(p){
   return (p.net||"")+", Санкт-Петербург, "+(p.addr||"")+", "+String(p.tt||"");
 }
 const TIM_INFO=[
+{"t": "Шпора", "x": "Здесь будет шпора. Пришли текст — заполню."},
 {"t": "Фокусы месяца: Пятёрочка", "html": "<div class=\"foc\"><div class=\"fh\">ПЯТЁРОЧКА · ФОКУС МЕСЯЦА · Декабрь</div><ol><li><b style=\"color:#f5d76e\">Максимально сохранить выкладку в Алкошопе по старой ПНГ и выставить все СКЮ блоком.</b></li><li>ПН Mach3 + Пена — выставить в место размещения всех ПН наборов.</li><li>QR-код — товар без кода выдвигаем вперёд, приоритет муз-боксы.</li><li>Гель и Пена по акции — задвоить фейсы.</li></ol></div>", "img": ["help/pat_focus.jpg", "help/pat_focus2.jpg"]},
 {"t": "Пятёрочка ПН (подарочные наборы)", "html": "<div class=\"foc\"><div class=\"fh\">ПЯТЁРОЧКА · ПОДАРОЧНЫЕ НАБОРЫ (ПН)</div><p style=\"margin:0 0 8px\">В Пятёрочке отгрузили подарочные наборы. Прошу выставлять вместе с другими наборами в категории (торец/стеллаж) на видном месте, при возможности в несколько фейсов.</p><div style=\"font-size:15px\">Штрихкод набора: <b style=\"color:#f5d76e;font-size:17px;letter-spacing:.5px\">8700216589017</b></div></div>", "img": ["help/pat_pn.jpg"]},
 {"t": "Фокусы месяца: Дикси", "html": "<div class=\"foc\"><div class=\"fh\">ДИКСИ · ФОКУС МЕСЯЦА · Декабрь</div><ol><li><span class=\"f-g\">60 ТЕСТОВЫХ МАГАЗИНОВ</span> — выставить товар на стойки Gillette и сделать инвентаризацию каждый визит.</li><li>QR-код — товар без кода дублируем внутри бокса (как на картинке справа).</li><li>Если в магазине Муз-бокс не на каждой кассе, то договариваемся о доустановке бокса!</li><li>Ситуации, когда можно размещать одноразку внутри бокса <b>(строго на верхних крючках!!!)</b>:<ul style=\"margin:6px 0 0 18px;padding:0\"><li>если нет боковых навесок;</li><li>если вся система внутри бокса висит по одной штуке на крючок и больше нет товара.</li></ul></li></ol></div>"},
@@ -2082,11 +2083,20 @@ function openHelp(){
   const order=["Магнит ДК","Магнит Косметик","Пятёрочка","Перекрёсток","Дикси","Spar"];
   const groups={};
   TIM_INFO.forEach(o=>{ const n=helpNetOf(o.t); (groups[n]=groups[n]||[]).push(o); });
-  const items=[];
+  const tims=TIM_INFO.filter(o=>/ТИМ/i.test(o.t)||/стойка АП/i.test(o.t));
+  const items=[{t:"★ ТИМы · "+tims.length, fn:openHelpTims},
+               {t:"Шпора", fn:()=>showTimInfo(TIM_INFO.find(o=>o.t==="Шпора"))}];
   order.forEach(n=>{ if(groups[n]) items.push({t:n+" · "+groups[n].length, fn:()=>openHelpNet(n,groups[n])}); });
   Object.keys(groups).forEach(n=>{ if(!order.includes(n)) items.push({t:n, fn:()=>openHelpNet(n,groups[n])}); });
   helpMenu("Что нужно знать · по сетям", items, null);
 }
+
+function openHelpTims(){
+  const tims=TIM_INFO.filter(o=>/ТИМ/i.test(o.t)||/стойка АП/i.test(o.t));
+  const items=tims.map(o=>({t:helpNetOf(o.t)+" · "+helpLabel(o.t), fn:()=>showTimInfo(o)}));
+  helpMenu("Все ТИМы", items, openHelp);
+}
+
 function openHelpNet(n, arr){
   const items=arr.map(o=>({t:helpLabel(o.t), fn:()=>showTimInfo(o)}));
   helpMenu(n, items, openHelp);
