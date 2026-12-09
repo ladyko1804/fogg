@@ -485,7 +485,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v530 -->
+<!-- версия v531 -->
 </head>
 <body>
 <div id="app">
@@ -1257,7 +1257,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="530";
+const APP_VER="531";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2016,7 +2016,7 @@ const TIM_INFO=[
  {t:"Пятёрочка ТИМ: QR", x:"1) Посчитать системный и фактический остаток без QR — внести в GlazGo\n2) Сделать ротацию товара без QR\n3) Фото ближайшего на крючке товара: видно, что товар без QR или с QR\n\nТИМ засчитывается только если сделаны все три пункта. Все пятёрочки пройти до 20 декабря.\n\nЕсли товар лежит на складе (нет алкошопа) — надо найти место для выкладки на прикассе."},
  {t:"Магнит ДК ТИМ: ПН", x:"Это и есть сезонные скю (ДМП сезонные скю): выкладка подарочных наборов на КСО.\nМинимум 5 фейсов — меньше 5 считается невыполненным.\nПричину невыполнения фиксируем: НТЗ / ЗАПРЕТ ДМ / Другое."},
  {t:"Магнит КМ ТИМ: Платина-Золото-Серебро", x:"Информация будет заполнена."},
- {t:"Магнит КМ ТИМ: Инициатива 7 (ЛАБС)", x:"Информация будет заполнена."},
+ {t:"Магнит КМ ТИМ: Инициатива 7 (ЛАБС)", x:"Стойка ЛАБС в Магнит Косметик.\n\n1. Выставить наборы «7-й игрок» на стойку ЛАБС, на свои крючки.\n2. Проверить, что все наборы на месте и антикражные бабочки стоят.\n3. Сфотографировать стойку и отправить в группу «ПН + ЛАБС».\n4. Отчёт в форму — программа «МК инициатива 7 игрок - ЛАБС»: Выполнено или Не выполнено (НТЗ / ЗАПРЕТ ДМ / Другое)."},
  {t:"Магнит КМ ТИМ: Подарочные наборы (ПН)", x:"Указывается число фейсов. Полки не считаются."}
 ];
 function helpNetOf(t){
