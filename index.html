@@ -487,7 +487,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v558 -->
+<!-- версия v559 -->
 </head>
 <body>
 <div id="app">
@@ -1259,7 +1259,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="558";
+const APP_VER="559";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3220,7 +3220,7 @@ function _renderRoute(){
     let sentRep=0;
     let needRep=0;
     tts.forEach(t=>{ const g=act.filter(p=>String(p.tt)===t); const w=g.filter(p=>p.kind!=="none");
-      if(!w.length||w.every(p=>p.mvd)) return;  // перенесённые отчёт не требуют
+      if(!w.length||w.every(p=>p.mvd||p.movedTo)) return;  // перенесённые/снятые отчёт не требуют
       needRep += w.some(p=>p.kind==="km")?3:1; });
     const phNeed=tts.filter(t=>{ const g=act.filter(p=>String(p.tt)===t); const p0=g[0]||{};
       return p0.kind==="dk"||p0.kind==="km"||/Верн|Рив\s?Гош/i.test(p0.net||""); });
@@ -3228,7 +3228,7 @@ function _renderRoute(){
     const phDoneN=phNeed.filter(t=>act.some(p=>String(p.tt)===t&&(p.photoDone||p.photoInvDone))).length;
     tts.forEach(t=>{
       const rows2=act.filter(p=>String(p.tt)===t), w=rows2.filter(p=>p.kind!=="none");
-      if(!w.length||w.every(p=>p.mvd))return;
+      if(!w.length||w.every(p=>p.mvd||p.movedTo))return;
       const need=w.some(p=>p.kind==="km")?3:1;
       const code=String(t).replace(/\D/g,"");
       const logN=(SENT_LOG[state.active]||{})[code]||0;
