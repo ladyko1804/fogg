@@ -129,6 +129,7 @@ header{position:relative}
 #mapfilters{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 #mapfilters select{background:#12171d;color:#cfd8e3;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12.5px;max-width:40vw}
 #map{flex:1;min-height:0}
+.trow .tl.staronly{color:#f5d76e;white-space:normal;line-height:1.3}
 .fraudline{display:flex;gap:7px;align-items:flex-start;background:#3a2c05;border:1px solid #e8b923;color:#f5d76e;border-radius:11px;padding:7px 9px;font-size:12.5px;line-height:1.35;margin:6px 0}
 .fraudline .fi{font-size:15px;line-height:1.1}
 .fraudline .ft{flex:1;min-width:0}
@@ -486,7 +487,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v544 -->
+<!-- версия v545 -->
 </head>
 <body>
 <div id="app">
@@ -1258,7 +1259,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="544";
+const APP_VER="545";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3387,7 +3388,7 @@ function _renderRoute(){
             return `<button class="trow s-${st}" ${(started||canEdit())?"":"disabled"} data-qr="${idx0(idxs)}"><span class="cr"></span><span class="tl">ТИМ: QR</span>${extra?`<span class="tr">${extra}</span>`:""}</button>`;})():""}
           ${(()=>{const ti=state.tasks.findIndex(t=>t&&t.tt&&String(t.tt)===String(p.tt)); if(ti<0)return "";
             const T=state.tasks[ti]; const st=T.done?"done":"todo";
-            return `<button class="trow s-${st}" data-task="${ti}" title="${esc(T.text)}"><span class="cr star">★</span><span class="tl">Задача</span><span class="tr">${esc(T.text.slice(0,28))}</span></button>`;})()}
+            return `<button class="trow s-${st}" data-task="${ti}" title="${esc(T.text)}"><span class="tl staronly">★ ${esc(T.text)}</span></button>`;})()}
           ${(()=>{const need=p.kind==="dk"||p.kind==="km"||/Верн|Рив\s?Гош/i.test(p.net||"")||rows.some(x=>x.photo||x.photoInv);
             if(!need)return "";
             const done=rows.some(x=>x.photoDone||x.photoInvDone);
