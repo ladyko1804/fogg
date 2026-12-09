@@ -487,7 +487,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v569 -->
+<!-- версия v570 -->
 </head>
 <body>
 <div id="app">
@@ -1259,7 +1259,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="569";
+const APP_VER="570";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2079,6 +2079,22 @@ function helpLabel(t){
   if(/Фокусы месяца/.test(t)) return "★ Фокус месяца";
   if(/стойка АП/i.test(t)) return "Стойка АП (LABS + Fusion)";
   return t.replace(/^(Магнит ДК|Магнит КМ|Пят[её]рочка)\s*/,"").trim();
+}
+function openShpora(){
+  const items=[
+    {t:"Фроды (критерии)", fn:()=>showTimInfo(TIM_INFO.find(o=>o.t==="Фроды (критерии)"))}
+  ];
+  helpMenu("Шпора", items, openHelp);
+}
+function openHelpTims(){
+  const order=["Магнит ДК","Магнит Косметик","Пятёрочка","Перекрёсток","Дикси","Spar"];
+  const groups={};
+  TIM_INFO.filter(o=>/ТИМ|Фокусы месяца|стойка АП/i.test(o.t))
+    .forEach(o=>{ const n=helpNetOf(o.t); (groups[n]=groups[n]||[]).push(o); });
+  const items=[];
+  order.forEach(n=>{ if(groups[n]) items.push({t:n+" · "+groups[n].length, fn:()=>openHelpNet(n,groups[n],openHelpTims)}); });
+  Object.keys(groups).forEach(n=>{ if(!order.includes(n)) items.push({t:n, fn:()=>openHelpNet(n,groups[n],openHelpTims)}); });
+  helpMenu("ТИМы и Фокусы месяца · по сетям", items, openHelp);
 }
 function openHelp(){
   helpMenu("Что нужно знать", [
