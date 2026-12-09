@@ -487,7 +487,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v545 -->
+<!-- версия v546 -->
 </head>
 <body>
 <div id="app">
@@ -1259,7 +1259,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="545";
+const APP_VER="546";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1989,16 +1989,24 @@ function navGoto(lat, lon, label){
   const ua=navigator.userAgent||"";
   const isAndroid=/Android/i.test(ua);
   const isIOS=/iPhone|iPad|iPod/i.test(ua);
+  const navi="yandexnavi://build_route_on_map?lat_to="+lat+"&lon_to="+lon;
+  const goWeb=()=>{ if(!document.hidden){ try{ window.location.href=web; }catch(e){} } };
   if(isAndroid){
-    // intent уводит прямо в приложение Навигатора, а если его нет — сам откроет веб
-    const fb=encodeURIComponent(web);
     const intent="intent://build_route_on_map?lat_to="+lat+"&lon_to="+lon+
-      "#Intent;scheme=yandexnavi;package=ru.yandex.yandexnavi;S.browser_fallback_url="+fb+";end";
-    try{ window.location.href=intent; return; }catch(e){}
+      "#Intent;scheme=yandexnavi;package=ru.yandex.yandexnavi;S.browser_fallback_url="+encodeURIComponent(web)+";end";
+    try{ const a=document.createElement("a"); a.href=intent; a.style.display="none";
+      document.body.appendChild(a); a.click(); a.remove(); }catch(e){}
+    // вторая попытка: прямая схема приложения (если intent не подхватился)
+    setTimeout(()=>{ if(document.hidden) return;
+      try{ const f=document.createElement("iframe"); f.style.display="none"; f.src=navi;
+        document.body.appendChild(f); setTimeout(()=>{ try{f.remove()}catch(e){} },1200); }catch(e){}
+    },900);
+    setTimeout(goWeb, 2700);
+    return;
   }
   if(isIOS){
-    try{ window.location.href="yandexnavi://build_route_on_map?lat_to="+lat+"&lon_to="+lon; }catch(e){}
-    setTimeout(()=>{ if(!document.hidden){ try{ window.location.href=web; }catch(e){} } },1500);
+    try{ window.location.href=navi; }catch(e){}
+    setTimeout(goWeb, 1600);
     return;
   }
   try{ window.location.href=web; }catch(e){}
@@ -3637,7 +3645,7 @@ function renderRoute(){
     const oldH=document.getElementById("home-tail"); if(oldH)oldH.remove();
     if(state.routeStart==="me"){
       const d=document.createElement("button"); d.id="home-tail"; d.className="homebtn";
-      d.style.cssText="margin:0 0 10px;padding:14px 16px;width:100%;text-align:left;font-size:14px";
+      d.style.cssText="margin:0 0 28px;padding:14px 16px;width:100%;text-align:left;font-size:14px";
       d.innerHTML='🏠 <b>Домой</b> · Мурино, б. Менделеева, 16';
       d.onclick=navHome;
       w.appendChild(d);
