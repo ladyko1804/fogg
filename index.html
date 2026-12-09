@@ -486,7 +486,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v542 -->
+<!-- версия v543 -->
 </head>
 <body>
 <div id="app">
@@ -1258,7 +1258,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="542";
+const APP_VER="543";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3332,9 +3332,7 @@ function _renderRoute(){
       <div style="flex:1;min-width:0">
         <div class="t">${netBadge(p.net,p.proj)}${p.net}${(!isPers&&/^\d+$/.test(String(p.tt)))?`<span class="code">glz_${p.tt}</span>`:""}</div>
         <div class="addr">${p.addr}</div>
-        ${(()=>{const fr=(state.frauds||[]).filter(f=>String(f.tt)===String(p.tt)).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
-          if(!fr.length)return ""; const f=fr[0];
-          return `<div class="fraudline" data-fraudlist="${esc(String(p.tt))}"><span class="fi">☣</span><span class="ft"><span class="fd">Фрод ${esc(f.d)}</span>${fr.length>1?" (ещё "+String(fr.length-1)+")":""} — ${esc(f.text||"")}</span></div>`;})()}
+
         ${rows.some(x=>x.mvdNote)?`<div class="mvdnote">${esc((rows.find(x=>x.mvdNote)||{}).mvdNote)}</div>`:""}
         ${isPers?(()=>{let items=(p.items||[]); if(!items.length&&p.comment) items=[{id:"c",text:p.comment,done:!!p.persDone}];
           return `<div class="chkline todob" style="display:flex">`+items.map((it,ix)=>
