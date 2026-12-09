@@ -485,7 +485,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v532 -->
+<!-- версия v533 -->
 </head>
 <body>
 <div id="app">
@@ -1257,7 +1257,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="532";
+const APP_VER="533";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2016,7 +2016,7 @@ const TIM_INFO=[
  {t:"Пятёрочка ТИМ: QR", x:"1) Посчитать системный и фактический остаток без QR — внести в GlazGo\n2) Сделать ротацию товара без QR\n3) Фото ближайшего на крючке товара: видно, что товар без QR или с QR\n\nТИМ засчитывается только если сделаны все три пункта. Все пятёрочки пройти до 20 декабря.\n\nЕсли товар лежит на складе (нет алкошопа) — надо найти место для выкладки на прикассе."},
  {t:"Магнит ДК ТИМ: ПН", x:"Это и есть сезонные скю (ДМП сезонные скю): выкладка подарочных наборов на КСО.\nМинимум 5 фейсов — меньше 5 считается невыполненным.\nПричину невыполнения фиксируем: НТЗ / ЗАПРЕТ ДМ / Другое."},
  {t:"Магнит КМ ТИМ: Платина-Золото-Серебро", x:"Информация будет заполнена."},
- {t:"Магнит КМ ТИМ: Инициатива 7 (ЛАБС)", html:"<div class=\"foc\"><div class=\"fh\">МАГНИТ КОСМЕТИК · ИНИЦИАТИВА 7-Й ИГРОК</div><p style=\"margin:0 0 8px\">В ближайшее время агентство будет размещать POSM-материалы по инициативе 7-й игрок в МК.</p><ol><li>Установка POSM-материалов будет осуществляться силами агентства Глобал Инстор (ГИ).</li><li>Размещение лотков по инициативе будет реализовано на Акционном Стеллаже №3 (АС3).</li><li>У агентства на руках будет доверенность для размещения POSM-материалов, далее в системе будет обновлена плнг на этот АС3.</li><li>Чуть позже ГИ будет так же расширять наш выделитель Лабс + довозить и размещать остальные POSM-материалы, по мере забора со склада и отправки по регионам.</li></ol><div style=\"margin:10px 0 4px;font-weight:700;color:#f5d76e\">Итого размещение POSM-материалов:</div><ul style=\"margin:0 0 0 18px;padding:0\"><li><span class=\"f-g\">Лотки</span> — на АС3.</li><li>Плакат А4 — предварительно в мужской карман.</li><li>Шелфбаннеры — слева и справа на АС3.</li><li>Плакат А3 — в проходимое место (предварительно на дверь, при входе).</li><li>Воблеры — 2 шт. в категорию, 2 шт. на АС3.</li><li>Шелфтокеры — на АС3.</li></ul></div>"},
+ {t:"Магнит КМ ТИМ: Инициатива 7 (ЛАБС)", html:"<div class=\"foc\"><div class=\"fh\">МАГНИТ КОСМЕТИК · ИНИЦИАТИВА 7-Й ИГРОК</div><div style=\"font-weight:700;margin-bottom:6px\">Что делают МЧ</div><p style=\"margin:0 0 6px\"><span class=\"f-g\">МЧ размещает СКЮ по инициативе на лотках, на АС3.</span></p><div style=\"margin:10px 0 4px;font-weight:700;color:#f5d76e\">Какие СКЮ участвуют</div><ul style=\"margin:0 0 0 18px;padding:0\"><li>GILLETTE LABS Бритва безопасная с 1 сменной кассетой — <span style=\"color:#8b9aab\">8006530110365</span></li><li>GILLETTE LABS Gold Бритва безопасная с 1 сменной кассетой — <span style=\"color:#8b9aab\">8006530575836</span></li><li>GS Labs gold 2up & Box — <span style=\"color:#8b9aab\">8006530599689</span></li><li>GILLETTE LABS Гель для бритья 198 мл — <span style=\"color:#8b9aab\">8006530371766</span></li><li>ПН GIL FUSION ProGlide Flexball бритва + гель Series Увлаж. Масло Какао 200 мл — <span style=\"color:#8b9aab\">8700216588713</span></li><li>ПН GILLETTE LABS бритва с 1 сменной кассетой + гель для бритья 198 мл — <span style=\"color:#8b9aab\">8006530522786</span></li><li>GILLETTE BLUE 3 Comfort бритвы одноразовые 3 шт — <span style=\"color:#8b9aab\">7702018489695</span></li></ul></div>", img:["help/labs_lotok.jpg"]},
  {t:"Магнит КМ ТИМ: Подарочные наборы (ПН)", x:"Указывается число фейсов. Полки не считаются."}
 ];
 function helpNetOf(t){
