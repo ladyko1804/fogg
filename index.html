@@ -347,6 +347,7 @@ tr.tot td{color:#cfe3ff}
 .card{position:relative;padding-right:56px !important;padding-bottom:12px !important}
 .card .rptbtn{width:calc(100% - 44px) !important}
 .card{min-height:160px}
+body.lay-scroll .rightcol .rc.more{display:none!important}
 body.lay-scroll .rightcol{top:8px;bottom:8px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 0}
 body.lay-scroll .rightcol::-webkit-scrollbar{width:0;height:0}
 body.lay-scroll .rctop,body.lay-scroll .rcbot{flex:0 0 auto}
@@ -355,8 +356,8 @@ body.lay-row .rightcol{left:12px;right:12px;bottom:10px;top:auto;flex-direction:
 body.lay-row .rctop,body.lay-row .rcbot{flex-direction:row;gap:6px;flex-wrap:wrap}
 body.lay-row .rcbot{margin-top:0;margin-left:auto}
 body.lay-dots .rightcol .cmt2,body.lay-dots .rightcol .rcbot{display:none}
-.rc.more{display:none;font-size:20px}
-body.lay-dots .rc.more{display:flex;background:#2a3138;border:1px solid #59636e;color:#dbe8f6}
+.rightcol .rc.more{display:none;font-size:20px}
+body.lay-dots .rightcol .rc.more{display:flex;background:#2a3138;border:1px solid #59636e;color:#dbe8f6}
 body.lay-grid .rightcol{width:78px}
 body.lay-grid .rctop,body.lay-grid .rcbot{flex-direction:row;flex-wrap:wrap;gap:6px;width:78px}
 body.lay-grid .rcbot{margin-top:0}
@@ -485,7 +486,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v538 -->
+<!-- версия v539 -->
 </head>
 <body>
 <div id="app">
@@ -1257,7 +1258,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="538";
+const APP_VER="539";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
