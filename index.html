@@ -486,7 +486,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v543 -->
+<!-- версия v544 -->
 </head>
 <body>
 <div id="app">
@@ -1258,7 +1258,7 @@ function refreshStoreInfo(){
 let state=load();
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="543";
+const APP_VER="544";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3061,8 +3061,6 @@ function startVisitByTt(tt){
   save();renderRoute();
 }
 document.addEventListener("click",e=>{
-  const fl=e.target.closest && e.target.closest("[data-fraudlist]");
-  if(fl){ openFraudsFor(fl.dataset.fraudlist); return; }
   const fb=e.target.closest && e.target.closest("[data-fraud]");
   if(fb){ openFraud(+fb.dataset.fraud); return; }
   const mb=e.target.closest && e.target.closest("[data-more]");
