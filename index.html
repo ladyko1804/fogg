@@ -439,6 +439,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .projline .cmtbtn{margin-left:8px}
 .rightcol .rc.cmt2{font-size:15px;line-height:1;background:transparent;border:1px solid #3f7fd0;color:#e6f0ff}
 .rightcol .rc.cmt2.has{background:transparent;border-color:#7fb4ff;color:#ffffff}
+.helpbox{display:flex;flex-direction:column;max-height:86vh}
+.helpbox .helplist{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .infobox{max-height:84vh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
 .infobox .menuhead{position:sticky;top:0;background:#1b2836;z-index:2}
 .foc{font-size:15px;line-height:1.5;color:#e6edf5}
@@ -489,7 +491,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v584 -->
+<!-- версия v585 -->
 </head>
 <body>
 <div id="app">
@@ -1262,7 +1264,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="584";
+const APP_VER="585";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2060,16 +2062,18 @@ function helpLabel(t){
 }
 function helpMenu(title, items, backFn){
   const w=document.createElement("div"); w.className="menuwrap on";
-  const box=document.createElement("div"); box.className="menubox";
+  const box=document.createElement("div"); box.className="menubox helpbox";
   const head=document.createElement("div"); head.className="menuhead";
   head.innerHTML="<b>"+esc(title)+"</b>";
   const x=document.createElement("span"); x.className="menux"; x.textContent="✕"; head.appendChild(x);
   box.appendChild(head);
+  const list=document.createElement("div"); list.className="helplist";
   items.forEach(it=>{
     const b=document.createElement("button"); b.className="menubtn"; b.textContent=it.t;
     b.onclick=()=>{ w.remove(); try{ it.fn(); }catch(e){ alert(e.message); } };
-    box.appendChild(b);
+    list.appendChild(b);
   });
+  box.appendChild(list);
   const foot=document.createElement("div"); foot.className="cmtfoot";
   if(backFn){ const b=document.createElement("button"); b.className="small"; b.textContent="← Назад";
     b.onclick=()=>{ w.remove(); backFn(); }; foot.appendChild(b); }
