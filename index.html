@@ -491,7 +491,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v585 -->
+<!-- версия v586 -->
 </head>
 <body>
 <div id="app">
@@ -1264,7 +1264,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="585";
+const APP_VER="586";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3162,6 +3162,10 @@ function startVisitByTt(tt){
   save();renderRoute();
 }
 document.addEventListener("click",e=>{
+  const pl=e.target.closest && e.target.closest("[data-plan]");
+  if(pl){ const g=rowsOf(+pl.dataset.plan)||[]; const on=!g.some(x=>x.planPhoto);
+    g.forEach(x=>{ x.planPhoto=on; }); save(); renderRoute();
+    if(window.toastMsg) toastMsg(on?"Планограмма отмечена":"Отметка снята"); return }
   const gd0=e.target.closest && e.target.closest("[data-goday]");
   if(gd0){ gotoDay(gd0.dataset.goday); return; }
   const fb=e.target.closest && e.target.closest("[data-fraud]");
@@ -3503,6 +3507,8 @@ function _renderRoute(){
               (/Рив\s?Гош/i.test(p.net||"")?"📷 Категория + ПН":
               (p.kind==="km"?"📷 ПН + ЛАБС":"📷 ПН"));
             return `<button class="trow s-${done?"done":"todo"}" ${(started||canEdit())?"":"disabled"} data-photo="${idx0(idxs)}"><span class="cr"></span><span class="tl">${nm}</span></button>`;})()}
+          ${(state.active==="2026-12-10"&&p.kind==="dk")?(()=>{const dn=rows.some(x=>x.planPhoto);
+            return `<button class="trow s-${dn?"done":"todo"}" ${(started||canEdit())?"":"disabled"} data-plan="${idx0(idxs)}"><span class="cr"></span><span class="tl">Фотопланограммы для Ольги</span></button>`;})():""}
         </div>
         <div class="chkline">
           ${rows.map((x,ix)=>{
