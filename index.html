@@ -249,6 +249,8 @@ header{position:relative}
 .sheet{width:100%;max-height:88vh;background:#121a23;border-radius:16px 16px 0 0;display:flex;flex-direction:column;border-top:1px solid #2b3a4a}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid #223040}
 .sheet-head button{background:#1d2b3d;color:#cfe3ff;border:1px solid #2f3d4d;border-radius:9px;padding:6px 10px;font-size:12px}
+.hday{background:#1b2836;border:1px solid #33465c;border-radius:8px;color:#8fc0ff;font-size:12.5px;padding:3px 7px;margin:2px 0;cursor:pointer}
+.hday:active{background:#24405f}
 .st-wrap{overflow:auto;padding:8px 10px}
 table.st{width:100%;border-collapse:collapse;font-size:12.5px}
 table.st th{position:sticky;top:0;background:#121a23;text-align:left;color:#8fa2b6;font-weight:600;padding:8px 6px;border-bottom:1px solid #223040}
@@ -487,7 +489,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v578 -->
+<!-- версия v579 -->
 </head>
 <body>
 <div id="app">
@@ -1260,7 +1262,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="578";
+const APP_VER="579";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3008,6 +3010,20 @@ function histMonths(){
   set.add((state.active||todayISO).slice(0,7));
   return [...set].sort();
 }
+
+function gotoDay(d){
+  if(!d)return;
+  if(!state.days[d]||!state.days[d].length){
+    try{ const pre=(typeof PRESETS!=="undefined")?PRESETS[d]:null;
+      if(pre&&pre.length) state.days[d]=pre.map(p=>({...p,kind:(typeof kindOf==="function"?kindOf(p.net):p.kind)}));
+    }catch(e){}
+  }
+  state.active=d; state.unlock=false; save(); renderRoute();
+  try{ const w=document.querySelector(".statwrap.on"); if(w) w.remove(); }catch(e){}
+  try{ go("route"); }catch(e){}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
 function openHistory(monArg){
   const mon=monArg||(state.active||todayISO).slice(0,7);
   const data=monthHistory(mon);
@@ -3036,7 +3052,7 @@ function openHistory(monArg){
   };
   w.onclick=e=>{ if(e.target===w)w.remove(); };
   const body=w.querySelector("#h-body"), hints=w.querySelector("#h-hints"), qi=w.querySelector("#h-q");
-  const cell=(arr)=>arr.length?`<span class="h-dates">${arr.map(fmt).join(", ")}</span>`:`<span style="color:#5d6b7a">—</span>`;
+  const cell=(arr)=>arr.length?`<span class="h-dates">${arr.map(d=>`<button class="hday" data-goday="${d}">${fmt(d)}</button>`).join(" ")}</span>`:`<span style="color:#5d6b7a">—</span>`;
   function paint(list){
     if(!list.length){ body.innerHTML='<div class="hint" style="padding:14px">Нет данных за этот месяц.</div>'; return }
     body.innerHTML='<table class="st"><thead><tr><th>Магазин</th><th>Визиты</th><th>Инвент</th><th>IR</th><th>ТИМ</th></tr></thead><tbody>'+
@@ -3135,6 +3151,8 @@ function startVisitByTt(tt){
   save();renderRoute();
 }
 document.addEventListener("click",e=>{
+  const gd0=e.target.closest && e.target.closest("[data-goday]");
+  if(gd0){ gotoDay(gd0.dataset.goday); return; }
   const fb=e.target.closest && e.target.closest("[data-fraud]");
   if(fb){ openFraud(+fb.dataset.fraud); return; }
   const mb=e.target.closest && e.target.closest("[data-more]");
