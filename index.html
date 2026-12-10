@@ -489,7 +489,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v583 -->
+<!-- версия v584 -->
 </head>
 <body>
 <div id="app">
@@ -1262,7 +1262,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="583";
+const APP_VER="584";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1784,6 +1784,13 @@ async function reorderDay(kind){
   const last=done.length?done[done.length-1]:null;
   let start=(last&&last.la!=null)?[last.la,last.lo]:[HOME.la,HOME.lo];
   if(kind==="home"){ start=[HOME.la,HOME.lo]; state.routeStart="home"; }
+  if(kind==="from"){
+    const g=groups.find(gr=>String(gr[0].tt)===String(state.fromTt));
+    if(!g){ if(window.toastMsg)toastMsg("Точка не найдена в этом дне"); return }
+    const c=groupCoord(g);
+    if(c){ start=c; } else { if(window.toastMsg)toastMsg("У точки нет координат"); return }
+    state.routeStart="point";
+  }
   if(kind==="near"){ state.routeStart="me"; }
   if(kind==="near"){
     const me=await new Promise(res=>{
@@ -1812,7 +1819,7 @@ async function reorderDay(kind){
       if(kind==="time"){
         const d=hoursCloseMin(A.g[0].hours)-hoursCloseMin(B.g[0].hours);
         if(Math.abs(d)>0.5)return d;
-      }else if(kind==="near"||kind==="home"){
+      }else if(kind==="near"||kind==="home"||kind==="from"){
         /* только расстояние */
       }else{
         const d=storeRank(A.g)-storeRank(B.g);
@@ -4055,11 +4062,23 @@ function copyDayText(){
     navigator.clipboard.writeText(t).then(()=>{ if(window.toastMsg)toastMsg("Итоги скопированы") }).catch(()=>prompt("Скопируй:",t));
   } else prompt("Скопируй:",t);
 }
+
+function openPickStart(){
+  const list=(pts(state.active)||[]).filter(p=>!p.done&&p.la!=null);
+  const uniq=[]; const seen=new Set();
+  list.forEach(p=>{ const k=String(p.tt); if(seen.has(k))return; seen.add(k); uniq.push(p); });
+  if(!uniq.length){ toastMsg("Нет непройденных точек с координатами"); return }
+  const items=uniq.map(p=>({t:(p.net||"")+" · "+(p.addr||""),
+    fn:()=>{ state.fromTt=String(p.tt); reorderDay("from"); }}));
+  helpMenu("Собрать от точки", items, null);
+}
+
 function openMapReorderMenu(){
   openMenu("Пересобрать маршрут",[
     {t:"🕒 По времени работы", fn:()=>reorderDay("time")},
     {t:"⭐ По приоритетности", fn:()=>reorderDay("prio")},
     {t:"📍 По удалённости от меня", fn:()=>reorderDay("near")},
+    {t:"🎯 От выбранной точки", fn:openPickStart},
     {t:"🏠 От дома", fn:()=>reorderDay("home")},
     {t:"🧭 Первые 5 точек — в Навигатор", fn:()=>openYandexFirst(5)},
     {t:"🧭 Первые 10 точек — в Навигатор", fn:()=>openYandexFirst(10)}
@@ -4123,6 +4142,7 @@ function openMenuReorder(){
     {t:"🕒 По времени работы", fn:()=>reorderDay("time")},
     {t:"⭐ По приоритетности", fn:()=>reorderDay("prio")},
     {t:"📍 По удалённости от меня", fn:()=>reorderDay("near")},
+    {t:"🎯 От выбранной точки", fn:openPickStart},
     {t:"🏠 От дома", fn:()=>reorderDay("home")}
   ]);
 }
