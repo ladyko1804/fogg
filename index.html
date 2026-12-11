@@ -498,7 +498,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v612 -->
+<!-- версия v613 -->
 </head>
 <body>
 <div id="app">
@@ -1271,7 +1271,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="612";
+const APP_VER="613";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1404,7 +1404,7 @@ document.querySelectorAll("nav a").forEach(a=>a.onclick=e=>{
 function streetOf(a){return String(a||"").split(",")[0].trim()}
 function groupRows(list){
   const map=new Map();
-  list.forEach((p,i)=>{const k=String(p.tt);if(!map.has(k))map.set(k,[]);map.get(k).push(i)});
+  list.forEach((p,i)=>{const k=String(p.tt)+(/^p9000/i.test(String(p.tt))?"|"+String(p.proj):"");if(!map.has(k))map.set(k,[]);map.get(k).push(i)});
   return [...map.values()];
 }
 function gDone(rows){return rows.every(p=>p.done)}
