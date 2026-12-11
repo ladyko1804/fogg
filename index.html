@@ -326,6 +326,9 @@ tr.tot td{color:#cfe3ff}
 
 .menulabel{margin:12px 0 4px;color:#8b9aab;font-size:12px}
 .menubtn.on{background:#1f4d2b;border-color:#2e7d32;color:#d6f5d6}
+.fsec{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fsec-t{padding:10px 12px;background:#171e26;color:#cfe0f2;font-weight:700;font-size:13px}
+.fsec-b{padding:8px}
 .menubtn.danger{background:#4a2a2f;border-color:#a04a54;color:#ffd0d6}
 .menubtn.ok{background:#2563c9;border-color:#2563c9;color:#fff}
 
@@ -498,7 +501,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v620 -->
+<!-- версия v621 -->
 </head>
 <body>
 <div id="app">
@@ -1271,7 +1274,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="620";
+const APP_VER="621";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1473,6 +1476,12 @@ function passFilter(p){
   const nets=f.nets||(f.net?[f.net]:[]);
   if(nets.length&&!nets.includes(String(p.net)))return false;
   if(f.inv&&!(p.inv&&!p.invClosed))return false;
+  if(f.stOpen&&p.done)return false;
+  if(f.stDone&&!p.done)return false;
+  { const hh=String(p.hours||"");
+    const is24=/круглосут|24\s*ч|00:00\s*[–-]\s*00:00/i.test(hh);
+    if(f.h24&&!is24)return false;
+    if(f.hRest&&is24)return false; }
   if(f.ir&&!p.ir)return false;
   if(f.tim&&!/ДК|КМ/.test(String(p.net||"")))return false;
   return true;
@@ -4170,27 +4179,35 @@ function openMapFilters(){
   document.body.appendChild(w);
   const render=()=>{
     const f=state.filter=state.filter||{};
-    const nets=[...new Set(pts(state.active).map(p=>p.net).filter(Boolean))].sort();
+    const all=pts(state.active).filter(p=>/^\d+$/.test(String(p.tt)));
+    const nets=[...new Set(all.map(p=>p.net).filter(Boolean))].sort();
     const sel=f.nets||(f.net?[f.net]:[]);
-    w.innerHTML='<div class="menubox"><div class="menuhead"><b>Фильтры</b><span class="menux">✕</span></div>'+
-      '<div class="menulabel">Сети — можно несколько</div>'+
-      nets.map(n=>'<button class="menubtn '+(sel.includes(n)?"on":"")+'" data-net="'+n+'">'+n+(sel.includes(n)?" ✓":"")+'</button>').join("")+
-      '<div class="menulabel">Отметки</div>'+
-      [["inv","Инвент"],["ir","IR"],["tim","ТИМ"]].map(([k,t])=>'<button class="menubtn '+(f[k]?"on":"")+'" data-f="'+k+'">'+t+(f[k]?" ✓":"")+'</button>').join("")+
-      '<button class="menubtn danger" data-reset="1">Сбросить всё</button>'+
-      '<button class="menubtn ok" data-done="1">Готово</button></div>';
+    const sec=(title,body)=>`<div class="fsec"><div class="fsec-t">${title}</div><div class="fsec-b">${body}</div></div>`;
+    const btn=(k,t,on)=>`<button class="menubtn ${on?"on":""}" data-f="${k}">${t}${on?" ✓":""}</button>`;
+    w.innerHTML=`<div class="menubox"><div class="menuhead"><b>Фильтры</b><span class="menux">✕</span></div>
+      ${sec("Сети — можно несколько", nets.map(n=>btn("net:"+n,n,sel.includes(n))).join(""))}
+      ${sec("По статусу", btn("st:open","Непройденные",!!f.stOpen)+btn("st:done","Закрытые",!!f.stDone))}
+      ${sec("По времени работы", btn("h:24","Круглосуточные",!!f.h24)+btn("h:rest","Остальные",!!f.hRest))}
+      ${sec("Отметки", btn("a:inv","Инвент",!!f.inv)+btn("a:ir","IR",!!f.ir)+btn("a:tim","ТИМ",!!f.tim))}
+      <button class="menubtn danger" data-reset="1">Сбросить всё</button>
+      <button class="menubtn ok" data-done="1">Готово</button></div>`;
     w.querySelector(".menux").onclick=()=>w.remove();
     w.querySelector("[data-done]").onclick=()=>w.remove();
     w.querySelector("[data-reset]").onclick=()=>{ state.filter={}; save(); renderRoute(); drawMap(); render(); };
-    w.querySelectorAll("[data-net]").forEach(b=>b.onclick=()=>{
-      const f2=state.filter=state.filter||{}; const n=b.dataset.net;
-      const cur=f2.nets||(f2.net?[f2.net]:[]); f2.net=null;
-      f2.nets=cur.includes(n)?cur.filter(x=>x!==n):cur.concat([n]);
-      if(!f2.nets.length)delete f2.nets;
-      save(); renderRoute(); drawMap(); render();
-    });
     w.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
-      const k=b.dataset.f; state.filter[k]=!state.filter[k];
+      const f2=state.filter=state.filter||{}; const k=b.dataset.f;
+      if(k.indexOf("net:")===0){
+        const n=k.slice(4);
+        const cur=f2.nets||(f2.net?[f2.net]:[]); f2.net=null;
+        f2.nets=cur.includes(n)?cur.filter(x=>x!==n):cur.concat([n]);
+        if(!f2.nets.length) delete f2.nets;
+      } else if(k==="st:open") f2.stOpen=!f2.stOpen;
+      else if(k==="st:done") f2.stDone=!f2.stDone;
+      else if(k==="h:24") f2.h24=!f2.h24;
+      else if(k==="h:rest") f2.hRest=!f2.hRest;
+      else if(k==="a:inv") f2.inv=!f2.inv;
+      else if(k==="a:ir") f2.ir=!f2.ir;
+      else if(k==="a:tim") f2.tim=!f2.tim;
       save(); renderRoute(); drawMap(); render();
     });
   };
