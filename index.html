@@ -498,7 +498,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v615 -->
+<!-- версия v616 -->
 </head>
 <body>
 <div id="app">
@@ -1271,7 +1271,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="615";
+const APP_VER="616";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -4258,9 +4258,13 @@ function checkNewVersion(){
     }
   }).catch(()=>{});
 }
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden)setTimeout(checkNewVersion,800) });
-setTimeout(checkNewVersion,1500);
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && navigator.onLine)setTimeout(checkNewVersion,800) });
+setTimeout(()=>{ if(navigator.onLine) checkNewVersion(); },1500);
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(reg=>{ try{ reg.update(); }catch(e){} }).catch(()=>{});
+  window.addEventListener("online",()=>{ try{ if(navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({type:"refresh"});}catch(e){} });
+}
+window.addEventListener("offline",()=>{ try{ if(window.toastMsg) toastMsg("Нет интернета — работаем с сохранёнными данными"); }catch(e){} });
 
 document.getElementById("btn-map").onclick=openMap;
 
