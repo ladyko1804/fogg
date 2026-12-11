@@ -498,7 +498,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v609 -->
+<!-- версия v610 -->
 </head>
 <body>
 <div id="app">
@@ -1271,7 +1271,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="609";
+const APP_VER="610";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1981,8 +1981,28 @@ async function backupCopy(){
 }
 function applyBackup(t){
   try{
+    try{ snapMake(true); }catch(e){}
     const o=JSON.parse(t);
-    if(o.days){state.days=o.days;}
+    if(o.days){
+      const cur=state.days||{};
+      Object.keys(o.days).forEach(function(d){
+        const mine=cur[d], theirs=o.days[d];
+        const hasMine=Array.isArray(mine)&&mine.some(function(x){return x&&(x.done||x.timDone||x.timMarked||x.invDone||x.inv||x.pnDone||x.skuDone||x.irDone||x.shelves!=null||x.comment||x.start);});
+        const hasTheirs=Array.isArray(theirs)&&theirs.some(function(x){return x&&(x.done||x.timDone||x.timMarked||x.invDone||x.inv||x.pnDone||x.skuDone||x.irDone||x.shelves!=null||x.comment||x.start);});
+        if(hasMine&&!hasTheirs){ /* в файле по этому дню пусто, а здесь есть отметки — оставляем как есть */ return; }
+        if(hasMine&&hasTheirs&&mine.length>theirs.length){ /* здесь строк больше — мержим по коду */ 
+          const byKey={}; theirs.forEach(function(x){byKey[String(x.tt)+"|"+x.proj]=x;});
+          cur[d]=mine.map(function(x){const t=byKey[String(x.tt)+"|"+x.proj]; if(!t)return x;
+            const out=Object.assign({},x);
+            Object.keys(t).forEach(function(k){ if((out[k]===undefined||out[k]===null||out[k]===false||out[k]==="")&&t[k]!==undefined&&t[k]!==null&&t[k]!==""&&t[k]!==false) out[k]=t[k]; });
+            return out;});
+          if(!theirs.length) cur[d]=mine;
+          return;
+        }
+        cur[d]=theirs;
+      });
+      state.days=cur;
+    }
     if(o.tasks)state.tasks=o.tasks;
     if(o.sent){localStorage.setItem("moi-sent",JSON.stringify(o.sent));}
     save();renderRoute();renderTasks();renderCal();
