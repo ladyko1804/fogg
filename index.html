@@ -479,6 +479,13 @@ try{
 }catch(e){}
 try{document.getElementById("bkp-save").onclick=backupSave;}catch(e){}
 try{document.getElementById("bkp-load").onclick=backupLoad;}catch(e){}
+document.addEventListener("click",function(ev){
+  const b=ev.target&&ev.target.closest?ev.target.closest("#bkp-load, #bkp-paste, #bkp-save"):null;
+  if(!b) return;
+  if(b.id==="bkp-load"){ ev.preventDefault(); try{backupLoad();}catch(e){ document.getElementById("bkp-status").textContent="Ошибка загрузки: "+e.message; } }
+  if(b.id==="bkp-paste"){ ev.preventDefault(); try{backupPaste();}catch(e){} }
+  if(b.id==="bkp-save"){ ev.preventDefault(); try{backupSave();}catch(e){} }
+}, true);
 document.getElementById("bkp-paste").onclick=backupPaste;
 document.getElementById("bkp-close").onclick=()=>document.getElementById("bkpwrap").classList.remove("on");
 document.getElementById("inf-close").onclick=()=>document.getElementById("infwrap").classList.remove("on");
@@ -491,7 +498,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v608 -->
+<!-- версия v609 -->
 </head>
 <body>
 <div id="app">
@@ -1264,7 +1271,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="608";
+const APP_VER="609";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
