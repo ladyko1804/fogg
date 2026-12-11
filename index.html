@@ -491,7 +491,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v605 -->
+<!-- версия v606 -->
 </head>
 <body>
 <div id="app">
@@ -1264,7 +1264,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="605";
+const APP_VER="606";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1948,10 +1948,21 @@ function backupSave(){
 }
 function backupLoad(){
   const f=document.getElementById("bkp-file");
-  if(!f)return; f.value=""; f.onchange=()=>{
-    const file=f.files&&f.files[0]; if(!file)return;
+  const st=document.getElementById("bkp-status");
+  if(!f){ if(st)st.textContent="Нет поля для файла."; return; }
+  f.value="";
+  f.onchange=()=>{
+    const file=f.files&&f.files[0];
+    if(!file){ if(st)st.textContent="Файл не выбран."; return; }
+    if(st)st.textContent="Читаю файл "+file.name+" …";
     const rd=new FileReader();
-    rd.onload=()=>{ const txt=String(rd.result||""); document.getElementById("bkp-text").value=txt; applyBackup(txt); };
+    rd.onerror=()=>{ if(st)st.textContent="Не смог прочитать файл."; };
+    rd.onload=()=>{
+      const txt=String(rd.result||"");
+      document.getElementById("bkp-text").value=txt;
+      const ok=applyBackup(txt);
+      if(ok===true){ setTimeout(()=>{ try{document.getElementById("bkpwrap").classList.remove("on");}catch(e){} },600); }
+    };
     rd.readAsText(file);
   };
   f.click();
