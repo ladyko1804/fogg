@@ -491,7 +491,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v607 -->
+<!-- версия v608 -->
 </head>
 <body>
 <div id="app">
@@ -545,7 +545,7 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
     <input id="bkp-url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;margin-top:6px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:9px;font:12px monospace">
     <div class="cmtfoot"><button id="bkp-gdrive" class="primary small">Отправить на Диск</button><button id="bkp-urlsave" class="small">Запомнить адрес</button></div>
     <div class="cmtfoot"><button id="bkp-copy" class="small">Скопировать</button><button id="bkp-paste" class="small">Вставить</button><button id="bkp-close" class="small">Закрыть</button></div>
-    <input id="bkp-file" type="file" accept=".json,application/json" style="display:none">
+    <input id="bkp-file" type="file" style="display:none">
   </div>
 </div>
 
@@ -1264,7 +1264,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="607";
+const APP_VER="608";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
