@@ -498,7 +498,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v619 -->
+<!-- версия v620 -->
 </head>
 <body>
 <div id="app">
@@ -1271,7 +1271,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="619";
+const APP_VER="620";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2917,7 +2917,7 @@ function openMap(){
 function fillMapFilters(){
   const sel=document.getElementById("map-f-net"); if(!sel)return;
   const f=state.filter||{};
-  const nets=[...new Set(pts(state.active).map(p=>p.net).filter(Boolean))].sort();
+  const nets=[...new Set(pts(state.active).filter(p=>/^\d+$/.test(String(p.tt))).map(p=>p.net).filter(Boolean))].sort();
   sel.innerHTML=`<option value="">Сеть: все</option>`+nets.map(n=>`<option value="${n}"${f.net===n?" selected":""}>${n}</option>`).join("");
   sel.onchange=e=>{state.filter=state.filter||{};state.filter.net=e.target.value||null;save();drawMap()};
   const inv=document.getElementById("map-f-inv");
