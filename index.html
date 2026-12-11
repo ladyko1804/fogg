@@ -498,7 +498,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v617 -->
+<!-- версия v618 -->
 </head>
 <body>
 <div id="app">
@@ -1271,7 +1271,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="617";
+const APP_VER="618";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -4236,11 +4236,74 @@ function backupMenuLabel(){
   if(d>=7) return "Сделать копию данных ⚠ давно не делала";
   return "Копия данных (сделана "+d+" дн. назад)";
 }
+
+/* ---------- сохранение маршрута ---------- */
+function routePointsOrdered(){
+  const all=pts(state.active);
+  const done=all.filter(p=>p.done&&p.la!=null);
+  const rest=all.filter(p=>!p.done&&p.la!=null);
+  const start=(state.me&&state.me.la!=null)?{la:state.me.la,lo:state.me.lo}:((done.length?done[done.length-1]:null)||{la:HOME.la,lo:HOME.lo});
+  return {start, rest};
+}
+function routeYandexUrl(limit){
+  const {start,rest}=routePointsOrdered();
+  const chunk=rest.slice(0, limit||30);
+  if(!chunk.length) return null;
+  const seq=[start].concat(chunk);
+  return "https://yandex.ru/maps/?rtext="+seq.map(p=>`${p.la},${p.lo}`).join("~")+"&rtt=auto&z=12";
+}
+function routeText(){
+  const {rest}=routePointsOrdered();
+  const lines=rest.map((p,i)=>`${i+1}. ${p.net}, ${p.addr}`+(p.proj?` (${p.proj})`:""));
+  return "Маршрут "+state.active+"\n"+lines.join("\n");
+}
+function saveRouteLink(){
+  const url=routeYandexUrl(30);
+  if(!url){ toastMsg("Непройденных точек нет"); return; }
+  state.savedRoute={date:state.active, ts:Date.now(), url:url};
+  try{ localStorage.setItem("moi-saved-route", JSON.stringify(state.savedRoute)); }catch(e){}
+  save();
+  const box=document.createElement("div"); box.className="menuwrap on";
+  box.innerHTML=`<div class="menubox"><div class="menuhead"><b>Ссылка на маршрут сохранена</b><span class="menux">✕</span></div>
+    <div style="font-size:12.5px;color:#9fb0c4;margin:4px 0 8px">Она работает в Яндекс Картах и без нашего приложения. Пришли её себе в Telegram — открывать можно в любой момент.</div>
+    <textarea id="rt-link" style="width:100%;min-height:80px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:9px;font:11px monospace">${url}</textarea>
+    <div class="cmtfoot"><button id="rt-send" class="primary small">Отправить в Telegram</button><button id="rt-copy" class="small">Скопировать</button><button id="rt-close" class="small">Закрыть</button></div></div>`;
+  document.body.appendChild(box);
+  const close=()=>box.remove();
+  box.querySelector(".menux").onclick=close;
+  box.querySelector("#rt-close").onclick=close;
+  box.querySelector("#rt-copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(url); toastMsg("Ссылка скопирована"); }catch(e){ document.getElementById("rt-link").select(); } };
+  box.querySelector("#rt-send").onclick=()=>{
+    const t=encodeURIComponent("Маршрут на "+state.active+"\n"+url);
+    window.open("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent("Маршрут на "+state.active),"_blank");
+  };
+}
+function openSavedRoute(){
+  let r=state.savedRoute;
+  if(!r){ try{ r=JSON.parse(localStorage.getItem("moi-saved-route")||"null"); }catch(e){ r=null; } }
+  if(!r||!r.url){ toastMsg("Сохранённого маршрута нет"); return; }
+  window.open(r.url,"_blank");
+}
+function listRouteText(){
+  const t=routeText();
+  const box=document.createElement("div"); box.className="menuwrap on";
+  box.innerHTML=`<div class="menubox"><div class="menuhead"><b>Список точек по порядку</b><span class="menux">✕</span></div>
+    <textarea style="width:100%;min-height:240px;background:#0f141a;color:#e6edf5;border:1px solid var(--line);border-radius:10px;padding:9px;font:12.5px/1.5 system-ui">${t}</textarea>
+    <div class="cmtfoot"><button id="lt-copy" class="primary small">Скопировать</button><button id="lt-close" class="small">Закрыть</button></div></div>`;
+  document.body.appendChild(box);
+  box.querySelector(".menux").onclick=()=>box.remove();
+  box.querySelector("#lt-close").onclick=()=>box.remove();
+  box.querySelector("#lt-copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(t); toastMsg("Скопировано"); }catch(e){ box.querySelector("textarea").select(); } };
+}
+
 function openMenuApp(){
   openMenu("Приложение",[
     {t:"Версия приложения: v"+APP_VER, fn:()=>{}},
     {t:"↻ Обновить приложение", cls:"appupd", fn:()=>hardRefresh()},
     {t:backupMenuLabel(), fn:()=>openBackup()},
+    {t:"🔗 Сохранить ссылку на маршрут", cls:"appupd", fn:saveRouteLink},
+    {t:"Открыть сохранённый маршрут", fn:openSavedRoute},
+    {t:"Список точек по порядку", fn:listRouteText},
     {t:"Вид кнопок в карточке ▶", fn:openLayMenu}
   ]);
 }
