@@ -326,6 +326,9 @@ tr.tot td{color:#cfe3ff}
 
 .menulabel{margin:12px 0 4px;color:#8b9aab;font-size:12px}
 .menubtn.on{background:#1f4d2b;border-color:#2e7d32;color:#d6f5d6}
+.frow{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}
+.frow-v{color:#8fc0ff;font-size:12.5px;font-weight:400;margin-left:10px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.backbtn{width:auto!important;min-width:0;padding:0 10px;margin-right:8px;font-size:13px}
 .fsec{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .fsec-t{padding:10px 12px;background:#171e26;color:#cfe0f2;font-weight:700;font-size:13px}
 .fsec-b{padding:8px}
@@ -501,7 +504,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v621 -->
+<!-- версия v622 -->
 </head>
 <body>
 <div id="app">
@@ -1274,7 +1277,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="621";
+const APP_VER="622";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -4174,45 +4177,81 @@ function openYandexFirst(limit){
     ()=>build(null),{enableHighAccuracy:true,timeout:9000,maximumAge:60000}
   );
 }
+function filterSummary(k){
+  const f=state.filter||{};
+  if(k==="net"){ const n=f.nets||(f.net?[f.net]:[]); return n.length?n.join(", ")+" · "+n.length:"все"; }
+  if(k==="status"){ const a=[]; if(f.stOpen)a.push("непройденные"); if(f.stDone)a.push("закрытые"); return a.length?a.join(", "):"все"; }
+  if(k==="hours"){ const a=[]; if(f.h24)a.push("круглосуточные"); if(f.hRest)a.push("остальные"); return a.length?a.join(", "):"все"; }
+  if(k==="marks"){ const a=[]; if(f.inv)a.push("инвент"); if(f.ir)a.push("IR"); if(f.tim)a.push("ТИМ"); return a.length?a.join(", "):"нет"; }
+  return "";
+}
 function openMapFilters(){
   const w=document.createElement("div"); w.className="menuwrap on";
   document.body.appendChild(w);
   const render=()=>{
     const f=state.filter=state.filter||{};
-    const all=pts(state.active).filter(p=>/^\d+$/.test(String(p.tt)));
-    const nets=[...new Set(all.map(p=>p.net).filter(Boolean))].sort();
-    const sel=f.nets||(f.net?[f.net]:[]);
-    const sec=(title,body)=>`<div class="fsec"><div class="fsec-t">${title}</div><div class="fsec-b">${body}</div></div>`;
-    const btn=(k,t,on)=>`<button class="menubtn ${on?"on":""}" data-f="${k}">${t}${on?" ✓":""}</button>`;
+    const row=(k,t)=>`<button class="menubtn frow" data-open="${k}"><span>${t}</span><span class="frow-v">${filterSummary(k)} ›</span></button>`;
     w.innerHTML=`<div class="menubox"><div class="menuhead"><b>Фильтры</b><span class="menux">✕</span></div>
-      ${sec("Сети — можно несколько", nets.map(n=>btn("net:"+n,n,sel.includes(n))).join(""))}
-      ${sec("По статусу", btn("st:open","Непройденные",!!f.stOpen)+btn("st:done","Закрытые",!!f.stDone))}
-      ${sec("По времени работы", btn("h:24","Круглосуточные",!!f.h24)+btn("h:rest","Остальные",!!f.hRest))}
-      ${sec("Отметки", btn("a:inv","Инвент",!!f.inv)+btn("a:ir","IR",!!f.ir)+btn("a:tim","ТИМ",!!f.tim))}
+      ${row("net","Сеть")}
+      ${row("status","Статус")}
+      ${row("hours","Время работы")}
+      ${row("marks","Отметки")}
       <button class="menubtn danger" data-reset="1">Сбросить всё</button>
       <button class="menubtn ok" data-done="1">Готово</button></div>`;
     w.querySelector(".menux").onclick=()=>w.remove();
     w.querySelector("[data-done]").onclick=()=>w.remove();
     w.querySelector("[data-reset]").onclick=()=>{ state.filter={}; save(); renderRoute(); drawMap(); render(); };
-    w.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
-      const f2=state.filter=state.filter||{}; const k=b.dataset.f;
-      if(k.indexOf("net:")===0){
-        const n=k.slice(4);
-        const cur=f2.nets||(f2.net?[f2.net]:[]); f2.net=null;
-        f2.nets=cur.includes(n)?cur.filter(x=>x!==n):cur.concat([n]);
-        if(!f2.nets.length) delete f2.nets;
-      } else if(k==="st:open") f2.stOpen=!f2.stOpen;
-      else if(k==="st:done") f2.stDone=!f2.stDone;
-      else if(k==="h:24") f2.h24=!f2.h24;
-      else if(k==="h:rest") f2.hRest=!f2.hRest;
-      else if(k==="a:inv") f2.inv=!f2.inv;
-      else if(k==="a:ir") f2.ir=!f2.ir;
-      else if(k==="a:tim") f2.tim=!f2.tim;
-      save(); renderRoute(); drawMap(); render();
-    });
+    w.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openFilterGroup(b.dataset.open,w,render));
   };
   render();
   w.onclick=e=>{ if(e.target===w)w.remove(); };
+}
+function openFilterGroup(k, parent, back){
+  const pop=document.createElement("div"); pop.className="menuwrap on";
+  document.body.appendChild(pop);
+  const paint=()=>{
+    const f=state.filter=state.filter||{};
+    let title="", body="";
+    if(k==="net"){
+      title="Сеть";
+      const all=pts(state.active).filter(p=>/^\d+$/.test(String(p.tt)));
+      const nets=[...new Set(all.map(p=>p.net).filter(Boolean))].sort();
+      const sel=f.nets||(f.net?[f.net]:[]);
+      body=nets.map(n=>`<button class="menubtn ${sel.includes(n)?"on":""}" data-net="${n}">${n}${sel.includes(n)?" ✓":""}</button>`).join("");
+    }else if(k==="status"){
+      title="Статус";
+      body=`<button class="menubtn ${f.stOpen?"on":""}" data-k="stOpen">Непройденные${f.stOpen?" ✓":""}</button>`+
+           `<button class="menubtn ${f.stDone?"on":""}" data-k="stDone">Закрытые${f.stDone?" ✓":""}</button>`;
+    }else if(k==="hours"){
+      title="Время работы";
+      body=`<button class="menubtn ${f.h24?"on":""}" data-k="h24">Круглосуточные${f.h24?" ✓":""}</button>`+
+           `<button class="menubtn ${f.hRest?"on":""}" data-k="hRest">Остальные${f.hRest?" ✓":""}</button>`;
+    }else if(k==="marks"){
+      title="Отметки";
+      body=`<button class="menubtn ${f.inv?"on":""}" data-k="inv">Инвент${f.inv?" ✓":""}</button>`+
+           `<button class="menubtn ${f.ir?"on":""}" data-k="ir">IR${f.ir?" ✓":""}</button>`+
+           `<button class="menubtn ${f.tim?"on":""}" data-k="tim">ТИМ${f.tim?" ✓":""}</button>`;
+    }
+    pop.innerHTML=`<div class="menubox"><div class="menuhead"><button class="menubtn small backbtn" id="fg-back">‹ Назад</button><b>${title}</b><span class="menux">✕</span></div>`+
+      body+
+      `<button class="menubtn ok" id="fg-done">Готово</button></div>`;
+    pop.querySelector(".menux").onclick=()=>pop.remove();
+    pop.querySelector("#fg-done").onclick=()=>pop.remove();
+    pop.querySelector("#fg-back").onclick=()=>{ pop.remove(); try{ back(); }catch(e){} };
+    pop.querySelectorAll("[data-net]").forEach(b=>b.onclick=()=>{
+      const f2=state.filter=state.filter||{}; const n=b.dataset.net;
+      const cur=f2.nets||(f2.net?[f2.net]:[]); f2.net=null;
+      f2.nets=cur.includes(n)?cur.filter(x=>x!==n):cur.concat([n]);
+      if(!f2.nets.length)delete f2.nets;
+      save(); renderRoute(); drawMap(); paint();
+    });
+    pop.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
+      const key=b.dataset.k; state.filter[key]=!state.filter[key];
+      save(); renderRoute(); drawMap(); paint();
+    });
+  };
+  paint();
+  pop.onclick=e=>{ if(e.target===pop)pop.remove(); };
 }
 function wireMapButtons(){
   const q=id=>document.getElementById(id);
