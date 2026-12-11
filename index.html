@@ -157,6 +157,7 @@ header{position:relative}
 .donehead{display:flex;justify-content:space-between;align-items:center;background:#141a21;border:1px solid var(--line);
   border-radius:12px;padding:12px 14px;margin:10px 0 6px;font-weight:600;font-size:14px;color:#b8c6d6}
 .card.dim{opacity:.72}
+.card.marked{box-shadow:inset 3px 0 0 #3f7fd0}
 .card.mvd{filter:grayscale(1) opacity(.62)}
 .rc.fraud{background:rgba(68,147,248,.10);color:#8fbcf7;border:1px solid #4493f8;font-size:30px;line-height:1;padding:0;overflow:hidden}
 .rc.fraud.on{background:#e8b923;color:#141414;border-color:#e8b923}
@@ -491,7 +492,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v601 -->
+<!-- версия v602 -->
 </head>
 <body>
 <div id="app">
@@ -1264,7 +1265,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="601";
+const APP_VER="602";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3588,7 +3589,7 @@ function _renderRoute(){
     el.querySelectorAll && wireSwipe(el,String(p.tt));
     if(rows.some(x=>x.mvd||x.movedTo)){ el.classList.add("mvd"); mvdEls.push(el); }
     else if(isDone){el.classList.add("dim");doneEls.push(el);}
-    else wrap.appendChild(el);
+    else { if(rows.some(x=>x.start&&!x.end||x.done||x.timDone||x.timMarked||x.invDone||x.inv||x.pnDone||x.skuDone||x.irDone||x.shelves!=null||x.comment||x.fraudNote)) el.classList.add("marked"); wrap.appendChild(el); }
   });
   if(doneEls.length){
     const h=document.createElement("div");h.className="donehead";
