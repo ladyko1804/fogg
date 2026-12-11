@@ -491,7 +491,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v594 -->
+<!-- версия v595 -->
 </head>
 <body>
 <div id="app">
@@ -1264,7 +1264,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="594";
+const APP_VER="595";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3488,7 +3488,7 @@ function _renderRoute(){
           ${(tim!==null&&p.kind!=="dk")?(()=>{const mk=rows.some(x=>x.timMarked),dn=rows.filter(x=>x.kind!=="none").every(x=>x.timDone&&x.timMarked);
             const sh=rows.find(x=>x.shelves&&x.shelves>0);
             const st=dn?"done":(mk?"fail":"todo");
-            const extra=dn?(sh?sh.shelves:""):(mk?shortReason((rows.find(x=>x.timReason)||{}).timReason):"");
+            const extra=dn?(sh?sh.shelves:(rows[0].kind==="dk"?"фейсы?":"полок?")):(mk?shortReason((rows.find(x=>x.timReason)||{}).timReason):"");
             return `<button class="trow s-${st}" ${(started||canEdit())?"":"disabled"} data-tim="${idx0(idxs)}"><span class="cr"></span><span class="tl">${timLabel}</span>${extra?`<span class="tr">${extra}</span>`:""}</button>`;})():""}
           ${p.kind==="km"?(()=>{const dn=rows.some(x=>x.in7Done),mk=rows.some(x=>x.in7Marked);
             const st=dn?"done":(mk?"fail":"todo");
