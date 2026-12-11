@@ -504,7 +504,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v622 -->
+<!-- версия v623 -->
 </head>
 <body>
 <div id="app">
@@ -1277,7 +1277,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="622";
+const APP_VER="623";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3442,7 +3442,7 @@ function _renderRoute(){
   const flt=state.filter=state.filter||{};
   {
     const bar=document.createElement("div");bar.className="filters";
-    const nets=[...new Set(all.map(p=>p.net).filter(Boolean))].sort();
+    const nets=[...new Set(all.filter(p=>!p.note&&!/Личн/i.test(String(p.proj||"")+" "+String(p.net||""))).map(p=>p.net).filter(Boolean))].sort();
     bar.innerHTML=`<select id="f-net"><option value="">Сеть: все</option>`+
       nets.map(n=>`<option value="${n}"${flt.net===n?" selected":""}>${n}</option>`).join("")+`</select>`+
       `<span class="chip2" id="f-reset">Сбросить</span>`+
