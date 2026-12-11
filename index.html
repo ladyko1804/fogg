@@ -491,7 +491,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v606 -->
+<!-- версия v607 -->
 </head>
 <body>
 <div id="app">
@@ -1264,7 +1264,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="606";
+const APP_VER="607";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1985,7 +1985,13 @@ function applyBackup(t){
 }
 async function backupPaste(){
   const box=document.getElementById("bkp-text");
-  if(box&&box.value.trim()&&applyBackup(box.value.trim()))return;
+  if(box&&box.value.trim()){
+    const st=document.getElementById("bkp-status");
+    if(st) st.textContent="Проверяю текст…";
+    const ok=applyBackup(box.value.trim());
+    if(ok===true){ setTimeout(()=>{ try{document.getElementById("bkpwrap").classList.remove("on");}catch(e){} },600); }
+    return;
+  }
   let t="";
   try{ t=await navigator.clipboard.readText(); }catch(e){}
   if(!t){ box.focus(); document.getElementById("bkp-status").textContent="Вставь текст в поле и нажми «Вставить» ещё раз."; return; }
