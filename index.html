@@ -514,7 +514,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v634 -->
+<!-- версия v636 -->
 </head>
 <body>
 <div id="app">
@@ -668,7 +668,8 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
 </div>
 
 <div id="mapwrap">
-  <div id="mapbar"><button class="mbtn fil" id="map-filters">Фильтры</button><button class="mbtn re" id="map-reorder">Пересобрать</button><button id="map-close">Закрыть</button></div>
+  <div id="mapbar"><button class="mbtn fil" id="map-filters">Фильтры</button><button class="mbtn re" id="map-reorder">Пересобрать</button>
+    <button class="mbtn" id="map-fact">Как я ехала</button><button id="map-close">Закрыть</button></div>
   <div id="mapfilters" style="display:none">
   <select id="map-f-net"></select>
   <span class="chip2" id="map-f-inv">Инвент</span>
@@ -1288,7 +1289,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="634";
+const APP_VER="636";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3297,6 +3298,40 @@ function drawMe(){
     state.me={la,lo};
   },()=>{}, {enableHighAccuracy:true,timeout:8000,maximumAge:60000});
 }
+
+/* ---------- фактический маршрут: как она ехала на самом деле ---------- */
+function buildFactTrack(){
+  const arr=pts(state.active)||[];
+  const vis=arr.filter(x=>x.start&&x.end);
+  vis.sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+  const track=[];
+  vis.forEach(x=>{ if(x.la!=null&&x.lo!=null) track.push({la:x.la,lo:x.lo,tt:x.tt,net:x.net,addr:x.addr,start:x.start,end:x.end}); });
+  const run=arr.find(x=>x.start&&!x.end);
+  return {track, running:run||null, count:vis.length};
+}
+function drawFactTrack(){
+  if(!mapObj) return;
+  const {track, running}=buildFactTrack();
+  if(!track.length && !running) return;
+  const pts=track.map(t=>[t.la,t.lo]);
+  const isHome=t=>Math.abs(t.la-HOME.la)<0.0012&&Math.abs(t.lo-HOME.lo)<0.0018;
+  if(!track.length || !isHome(track[0])) pts.unshift([HOME.la,HOME.lo]);   // от дома
+  if(running&&running.la!=null) pts.push([running.la,running.lo]);
+  if(pts.length>1) L.polyline(pts,{color:"#b0006d",weight:4.5,opacity:.95,dashArray:null}).addTo(mapObj);
+  track.forEach((t,i)=>{
+    const n=i+1;
+    const ic=L.divIcon({html:`<div style="width:22px;height:22px;border-radius:50%;background:#b0006d;color:#fff;font:700 12px Arial;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px #0008">${n}</div>`,
+      className:"",iconSize:[22,22],iconAnchor:[11,11]});
+    L.marker([t.la,t.lo],{icon:ic,zIndexOffset:1200}).addTo(mapObj)
+      .bindPopup("<b>"+n+". "+esc(t.net||"")+"</b><br>"+esc(t.addr||"")+"<br>визит "+String(t.start).slice(11,16)+"–"+String(t.end).slice(11,16));
+  });
+  if(running&&running.la!=null){
+    const ic=L.divIcon({html:`<div style="width:22px;height:22px;border-radius:50%;background:#39d353;color:#06210c;font:800 12px Arial;display:flex;align-items:center;justify-content:center;border:2px solid #fff">▶</div>`,
+      className:"",iconSize:[22,22],iconAnchor:[11,11]});
+    L.marker([running.la,running.lo],{icon:ic,zIndexOffset:1300}).addTo(mapObj).bindPopup("<b>Идёт визит</b><br>"+esc(running.net||""));
+  }
+}
+
 function drawMap(){
   if(!mapObj)return;
   try{ wireMapButtons(); }catch(e){}
@@ -3323,7 +3358,8 @@ function drawMap(){
   else if(state.start&&state.start.la!=null){ st0=state.start; }
   else { st0={la:HOME.la,lo:HOME.lo,label:"дом"}; }
   // линия одна и та же: пройденные участки не исчезают, просто серые
-  const chain=ps;
+  const factOnly=(state.routeMode==="fact");
+  const chain=factOnly?[]:ps;
   const numMap=new Map(); chain.forEach((p,i)=>numMap.set(p,i+1));
   const ll=(st0?[[st0.la,st0.lo]]:[]).concat(chain.map(p=>[p.la,p.lo]));
   if(ll.length>1) L.polyline(ll,{color:"#000",weight:3.5,opacity:.9}).addTo(mapObj);
@@ -3356,6 +3392,7 @@ function drawMap(){
       }
     }
   }
+  try{ drawFactTrack(); }catch(e){}
   ps.forEach((p,i)=>{
     const st=netStyle(p.net,p.proj), inv=p.inv, ap=p.approx;
     const lg = netLogo(p.net,p.proj,18);
@@ -4309,6 +4346,7 @@ function wireMapButtons(){
   const q=id=>document.getElementById(id);
   if(q("map-filters")&&!q("map-filters")._w){ q("map-filters")._w=1; q("map-filters").onclick=openMapFilters; }
   if(q("map-reorder")&&!q("map-reorder")._w){ q("map-reorder")._w=1; q("map-reorder").onclick=openMapReorderMenu; }
+  if(q("map-fact")&&!q("map-fact")._w){ q("map-fact")._w=1; q("map-fact").onclick=()=>{ state.routeMode=(state.routeMode==="fact")?"plan":"fact"; save(); drawMap(); try{toastMsg(state.routeMode==="fact"?"Только как я ехала":"План + как я ехала")}catch(e){} }; }
 }
 function openMenuReorder(){
   openMenu("Пересобрать маршрут",[
