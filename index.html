@@ -156,6 +156,15 @@ header{position:relative}
   font:700 11px/1 system-ui;margin-right:7px;vertical-align:middle;flex:0 0 auto}
 .donehead{display:flex;justify-content:space-between;align-items:center;background:#141a21;border:1px solid var(--line);
   border-radius:12px;padding:12px 14px;margin:10px 0 6px;font-weight:600;font-size:14px;color:#b8c6d6}
+.runbar{position:sticky;top:0;z-index:20;margin:8px 0;padding:10px 12px;border-radius:14px;border:1px solid #2f6fb5;background:linear-gradient(180deg,#15304d,#101a26);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.runbar-top{display:flex;align-items:center;gap:8px}
+.runbar-i{color:#39d353;font-size:15px}
+.runbar-t{font-weight:800;font-size:14.5px;color:#e6f0ff;flex:1}
+.runbar-time{font-size:12px;color:#8fc0ff}
+.runbar-a{font-size:12.5px;color:#a8bccf;margin:3px 0 8px 23px}
+.runbar-b{display:flex;gap:8px;margin-left:23px}
+.runbtn{flex:1;padding:9px 10px;border-radius:10px;border:1px solid #3f7fd0;background:#1d3350;color:#dbe9ff;font-size:13px;font-weight:700}
+.runbtn.nav{background:#2b7a4b;border-color:#3aa06a}
 .card.dim{opacity:.72}
 .card.mvd{filter:grayscale(1) opacity(.62)}
 .rc.fraud{background:rgba(68,147,248,.10);color:#8fbcf7;border:1px solid #4493f8;font-size:30px;line-height:1;padding:0;overflow:hidden}
@@ -505,7 +514,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v628 -->
+<!-- версия v629 -->
 </head>
 <body>
 <div id="app">
@@ -1279,7 +1288,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="628";
+const APP_VER="629";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3229,7 +3238,31 @@ function startVisitByTt(tt){
   if(!rows.length)return;
   const now=new Date().toISOString();
   rows.filter(x=>!/oral/i.test(x.proj||"")).forEach(x=>{ if(!x.start){x.start=now;x.end=null;x.done=false;} });
+  state.keepTt=String(tt);
   save();renderRoute();
+}
+
+/* визит «в работе» — отдельной карточкой сверху, чтобы не искать в списке */
+function renderRunningBar(){
+  const old=document.getElementById("runningbar"); if(old) old.remove();
+  const arr=pts(state.active)||[];
+  const run=arr.find(x=>x.start&&!x.end);
+  if(!run) return;
+  const rows=arr.filter(x=>String(x.tt)===String(run.tt));
+  const started=new Date(run.start);
+  const pad=n=>String(n).padStart(2,"0");
+  const box=document.createElement("div");
+  box.id="runningbar";
+  box.className="runbar";
+  box.innerHTML=`<div class="runbar-top"><span class="runbar-i">●</span><span class="runbar-t">${esc(run.net||"")}</span><span class="runbar-time">идёт с ${pad(started.getHours())}:${pad(started.getMinutes())}</span></div>
+    <div class="runbar-a">${esc(run.addr||"")}</div>
+    <div class="runbar-b"><button class="runbtn" data-goto="${run.tt}">К карточке</button><button class="runbtn nav" data-nav="${run.tt}">Навигатор</button></div>`;
+  const host=document.getElementById("s-route")||document.body;
+  const head=host.querySelector("header");
+  if(head) head.insertAdjacentElement("afterend", box); else host.insertBefore(box, host.firstChild);
+  box.querySelector("[data-goto]").onclick=()=>gotoCard(run.tt);
+  const nb=box.querySelector("[data-nav]");
+  if(nb) nb.onclick=()=>{ if(window.navGoto) navGoto(run.la, run.lo, run.net); };
 }
 document.addEventListener("click",e=>{
   const pl=e.target.closest && e.target.closest("[data-plan]");
@@ -3830,6 +3863,7 @@ function enrichFromBase(date){
 }
 function renderRoute(){
   try{ _renderRoute() }
+  finally{ try{ renderRunningBar(); }catch(e){} }
   catch(e){
     const w=document.getElementById("s-route");
     if(w)w.innerHTML='<div class="card"><div class="hint" style="color:#ff9a9a">Ошибка списка: '+((e&&e.message)||e)+'</div>'+
@@ -4078,6 +4112,7 @@ document.getElementById("t-add").onclick=()=>{
 };
 
 renderRoute();renderTasks();renderCal();fillReport();
+try{ renderRunningBar(); }catch(e){}
 async function hardRefresh(){
   try{
     const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k)));
