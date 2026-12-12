@@ -514,7 +514,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v636 -->
+<!-- версия v637 -->
 </head>
 <body>
 <div id="app">
@@ -1289,7 +1289,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="636";
+const APP_VER="637";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1726,8 +1726,9 @@ function dayText(){
     const bits=[];
     bits.push((p.net||"")+" "+p.addr+" ("+p.tt+")");
     const isDone=rows.every(x=>x.done);
+    const isMoved=rows.some(x=>x.mvd||x.movedTo);
     cnt.visits++; if(isDone)cnt.done++;
-    bits.push(isDone?"ВИЗИТ ВЫПОЛНЕН":"ВИЗИТ НЕ ВЫПОЛНЕН");
+    bits.push(isDone?"ВИЗИТ ВЫПОЛНЕН":(isMoved?("ВИЗИТ ПЕРЕНЕСЕН"+(rows.find(x=>x.movedTo)?(" на "+rows.find(x=>x.movedTo).movedTo):"")):"ВИЗИТ НЕ ВЫПОЛНЕН"));
     const tim=rows.filter(x=>x.kind!=="none");
     if(tim.length){
       const t=rows.find(x=>x.timDone), anyT=tim.some(x=>x.timDone), noted=tim.some(x=>x.timDone)||tim.some(x=>x.timDone===false&&x.timMarked);
