@@ -514,7 +514,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v632 -->
+<!-- версия v633 -->
 </head>
 <body>
 <div id="app">
@@ -1288,7 +1288,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="632";
+const APP_VER="633";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -3322,13 +3322,17 @@ function drawMap(){
   else if(state.me&&state.me.la!=null){ st0={la:state.me.la,lo:state.me.lo,label:"где я"}; }
   else if(state.start&&state.start.la!=null){ st0=state.start; }
   else { st0={la:HOME.la,lo:HOME.lo,label:"дом"}; }
-  const openPs=ps.filter(p=>!p.done);
-  const base=(openPs.length?openPs:ps);
-  // порядок линии — как в списке маршрута, без пересортировки
-  const chain=base;
+  // линия одна и та же: пройденные участки не исчезают, просто серые
+  const chain=ps;
   const numMap=new Map(); chain.forEach((p,i)=>numMap.set(p,i+1));
   const ll=(st0?[[st0.la,st0.lo]]:[]).concat(chain.map(p=>[p.la,p.lo]));
   if(ll.length>1) L.polyline(ll,{color:"#000",weight:3.5,opacity:.9}).addTo(mapObj);
+  // серым — участки до последней пройденной точки
+  const lastDoneIx=(()=>{ let k=0; chain.forEach((p,i)=>{ if(p.done) k=i; }); return k; })();
+  if(chain.length){
+    const doneLl=(st0?[[st0.la,st0.lo]]:[]).concat(chain.slice(0,lastDoneIx+1).map(p=>[p.la,p.lo]));
+    if(doneLl.length>1) L.polyline(doneLl,{color:"#8a939c",weight:4,opacity:.95}).addTo(mapObj);
+  }
   if(state.routeStart==="me"&&chain.length){
     const lp=chain[chain.length-1];
     if(lp&&lp.la!=null) L.polyline([[lp.la,lp.lo],[HOME.la,HOME.lo]],{color:"#1e6fd9",weight:3,dashArray:"6 8",opacity:.9}).addTo(mapObj);
