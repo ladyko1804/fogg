@@ -3862,8 +3862,7 @@ function enrichFromBase(date){
   });
 }
 function renderRoute(){
-  try{ _renderRoute() }
-  finally{ try{ renderRunningBar(); }catch(e){} }
+  try{ _renderRoute(); try{ renderRunningBar(); }catch(e){} }
   catch(e){
     const w=document.getElementById("s-route");
     if(w)w.innerHTML='<div class="card"><div class="hint" style="color:#ff9a9a">Ошибка списка: '+((e&&e.message)||e)+'</div>'+
