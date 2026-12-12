@@ -466,7 +466,8 @@ document.getElementById("btn-map").onclick=openMap;
 document.getElementById("cmt-ok").onclick=saveCmt;
 document.getElementById("rpt-send").onclick=sendRpt;
 document.getElementById("inv-ok").onclick=saveInv;
-document.getElementById("tim-ok").onclick=saveTim;
+document.getElementById("tim-ok").onclick=()=>{ try{ saveTim(); }catch(e){ try{ document.getElementById("tim-who").textContent="ОШИБКА: "+e.message; }catch(_){alert(e.message);} } };
+document.addEventListener("click",function(ev){ const b=ev.target&&ev.target.closest?ev.target.closest("#tim-ok"):null; if(!b||b._dw)return; b._dw=1; setTimeout(()=>{},0); },true);
 document.getElementById("add-ok").onclick=saveAdd;
 document.getElementById("opt-ok").onclick=runOpt;
 document.getElementById("todo-ok").onclick=saveTodo;
@@ -504,7 +505,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v627 -->
+<!-- версия v628 -->
 </head>
 <body>
 <div id="app">
@@ -1278,7 +1279,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="627";
+const APP_VER="628";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1524,6 +1525,7 @@ const TIM_REASONS=["Нет наборов (не привезли)","НТЗ","З�
 let timIdx=null,timChoice=null,timReason=null,timShelves=null,timChecks={};
 function openTim(i){
   timIdx=+i; const p=pts(state.active)[timIdx];
+  if(p) window._timTt=String(p.tt);
   document.getElementById("tim-who").textContent=(p.net||"")+" · "+p.addr;
   timChoice=null;timReason=null;timShelves=null;
   const ch=document.getElementById("tim-choice");ch.innerHTML="";
@@ -1575,7 +1577,9 @@ function openTim(i){
   document.getElementById("timwrap").classList.add("on");
 }
 function saveTim(){
-  const p=pts(state.active)[timIdx];
+  const arr=pts(state.active);
+  const p=arr[timIdx]||arr.find(x=>String(x.tt)===String(window._timTt||""));
+  if(!p){ alert("Не нашёл точку — закрой окно и открой заново"); return; }
   if(p.kind==="km"){
     const items=TIM_ITEMS[p.tim]||TIM_ITEMS["КМ1"];
     const doneCount=items.filter(it=>timChecks[it.k]).length;
@@ -1597,13 +1601,14 @@ function saveTim(){
     }});
     save();document.getElementById("timwrap").classList.remove("on");renderRoute();return;
   }
+  if(!timChoice&&timReason){ timChoice="no"; }
   if(!timChoice){alert("Выбери: сделано или нет");return}
   if(timChoice==="no"&&!timReason){alert("Выбери причину");return}
   if(timChoice==="done"&&p.kind!=="km"&&!timShelves){alert("Выбери, сколько фейсов (3–8)");return}
   if(timChoice==="no"&&p.kind==="dk"&&!timShelves){ /* причина важнее числа фейсов */ }
   let why=timReason;
   if(timChoice==="no"&&timReason==="Другое"){const t=document.getElementById("tim-other").value.trim();if(t)why=t;}
-  pts(state.active).forEach(x=>{ if(String(x.tt)===String(p.tt)&&x.kind!=="none"){
+  pts(state.active).forEach(x=>{ if(String(x.tt)===String(p.tt)){
     x.timMarked=true; x.timDone=(timChoice==="done"); x.timReason=(timChoice==="no"?why:null);
     if(timChoice==="done"&&timShelves)x.shelves=timShelves;
     if(p.kind==="dk"){ const f=+timShelves||0;
