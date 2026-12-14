@@ -514,7 +514,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v642 -->
+<!-- версия v643 -->
 </head>
 <body>
 <div id="app">
@@ -1290,7 +1290,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="642";
+const APP_VER="643";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -1820,6 +1820,10 @@ async function roadMatrix(coords){
   return null;
 }
 async function reorderDay(kind){
+  try{ return await _reorderDay(kind); }
+  catch(e){ if(window.toastMsg)toastMsg("Пересборка не удалась: "+(e&&e.message||e)); }
+}
+async function _reorderDay(kind){
   if(window.toastMsg)toastMsg("Пересобираю маршрут…");
   const arr=pts(state.active);
   if(arr.length<2)return;
@@ -1884,7 +1888,8 @@ async function reorderDay(kind){
   state.reorderNext=out[0]&&out[0][0]?(out[0][0].net+" "+out[0][0].addr):"";
   save(); renderRoute(); try{ if(mapObj)drawMap(); }catch(e){}
   const names=out.slice(0,3).map(g=>g[0]?g[0].net:"").filter(Boolean).join(" → ");
-  toastMsg((kind==="time"?"По времени":(kind==="near"?"От тебя":"По важности"))+": "+names+(out.length>3?" …":"")+(m?"":" (по прямой)"));
+  const kindName=(kind==="time"?"По времени":(kind==="near"?"От тебя":(kind==="home"?"От дома":(kind==="from"?"От точки":"По важности"))));
+  toastMsg(kindName+": "+names+(out.length>3?" …":"")+(m?"":" (по прямой)"));
 }
 function autoReorder(){
   const arr=pts(state.active);
