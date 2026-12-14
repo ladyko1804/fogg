@@ -514,7 +514,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v643 -->
+<!-- версия v644 -->
 </head>
 <body>
 <div id="app">
@@ -599,6 +599,11 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
       <label>Сеть</label>
       <input id="add-net" placeholder="начни вводить: М" autocomplete="off">
       <div id="net-sugg" class="sugg"></div>
+    </div>
+
+    <div id="add-name-box" style="display:none">
+      <label>Название точки</label>
+      <input id="add-name" placeholder="например: Аптека, Друзья, Майя" autocomplete="off">
     </div>
 
     <label>Адрес</label>
@@ -1290,7 +1295,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="643";
+const APP_VER="644";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -2799,7 +2804,7 @@ function renderAddrSugg(q){
 }
 function openAdd(){
   addKind=null;addBase=null;addMarks={inv:false,ir:false,oral:false};
-  ["add-net","add-addr","add-coord","add-comment","add-hours"].forEach(id=>{const el=document.getElementById(id); if(el)el.value=""});
+  ["add-net","add-addr","add-coord","add-comment","add-hours","add-name"].forEach(id=>{const el=document.getElementById(id); if(el)el.value=""});
   document.getElementById("add-status").textContent="";
   document.getElementById("net-sugg").innerHTML="";
   document.getElementById("addr-sugg").innerHTML="";
@@ -2813,6 +2818,7 @@ function openAdd(){
       if(hl)hl.style.display=(v==="private")?"block":"none";
       if(hi){hi.style.display=(v==="private")?"block":"none"; if(v!=="private")hi.value="";}
       document.getElementById("add-marks").style.display=(v==="work")?"block":"none";
+      try{ document.getElementById("add-name-box").style.display=(v==="private")?"block":"none"; }catch(e){}
       document.getElementById("add-net").placeholder=(v==="work")?"начни вводить: М":"Аптека / Личное";
       document.getElementById("add-addr").placeholder=(v==="work")?"улица, дом":"улица, дом";
       addBase=null;};
@@ -2839,6 +2845,7 @@ async function saveAdd(){
   const net=(document.getElementById("add-net").value||"").trim();
   const addr=(document.getElementById("add-addr").value||"").trim();
   const cmt=(document.getElementById("add-comment").value||"").trim();
+  const pname=(((document.getElementById("add-name")||{}).value)||"");
 
   if(!addKind){st.innerHTML='<span class="warn">Выбери: Работа или Личное дело</span>';return}
   if(!addr){st.innerHTML='<span class="warn">Нужен адрес</span>';return}
@@ -2852,7 +2859,7 @@ async function saveAdd(){
   if(addKind==="private"){
     const tt="p"+Date.now().toString().slice(-6);
     const ph=(document.getElementById("add-hours")||{}).value||"";
-    list.push({net:net||"Личное дело", lvl:"—", addr, tt, proj:"Личное дело", hours:(ph.trim()||"—"), tim:"—",
+    list.push({net:(pname.trim()||net||"Личное дело"), lvl:"—", addr, tt, proj:"Личное дело", hours:(ph.trim()||"—"), tim:"—",
                t:null, la, lo, kind:"none", done:false, ...(cmt?{comment:cmt}:{})});
   }else{
     let b=addBase;
