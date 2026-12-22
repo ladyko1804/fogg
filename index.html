@@ -514,7 +514,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v645 -->
+<!-- версия v646 -->
 </head>
 <body>
 <div id="app">
@@ -4236,7 +4236,8 @@ function toastMsg(text){
   if(!el){ el=document.createElement("div"); el.id="toastbox"; document.body.appendChild(el); }
   el.textContent=text; el.classList.add("on");
   clearTimeout(window.__toastT);
-  window.__toastT=setTimeout(()=>el.classList.remove("on"),2800);
+  const _ms=/Яндекс\.Диске|Диск:|Отправляю|Собираю/.test(text)?8000:2800;
+  window.__toastT=setTimeout(()=>el.classList.remove("on"),_ms);
 }
 window.toastMsg=toastMsg;
 function openMenu(title, items){
