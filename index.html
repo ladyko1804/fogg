@@ -2008,12 +2008,12 @@ function ydSave(name,txt){
 
 function backupSave(){
   const t=document.getElementById("bkp-text").value||JSON.stringify({days:state.days,tasks:state.tasks,pVer:PRESET_VER,sent:sentLog()});
+  if(ydToken()){ var yn=ydName('Fogg'); toastMsg('Отправляю на Яндекс.Диск…'); ydSave(yn,t).then(function(nm){toastMsg('На Яндекс.Диске: '+nm);}).catch(function(e){toastMsg('Диск: '+e.message);}); localStorage.setItem("moi-lastbackup", String(Date.now())); return; }
   const d=new Date(), pad=n=>String(n).padStart(2,"0");
   const name="fogg-kopiya-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".json";
   const blob=new Blob([t],{type:"application/json"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
   document.body.appendChild(a); a.click(); a.remove();
-  if(ydToken()){ var yn=ydName('Fogg'); toastMsg('Отправляю на Яндекс.Диск…'); ydSave(yn,t).then(function(nm){toastMsg('На Яндекс.Диске: '+nm);}).catch(function(e){toastMsg('Диск: '+e.message);}); localStorage.setItem("moi-lastbackup", String(Date.now())); return; }
   localStorage.setItem("moi-lastbackup", String(Date.now()));
   document.getElementById("bkp-status").textContent="Файл "+name+" сохранён в загрузки телефона.";
 }
