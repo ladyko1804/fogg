@@ -514,7 +514,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v644 -->
+<!-- версия v645 -->
 </head>
 <body>
 <div id="app">
@@ -1996,7 +1996,7 @@ function ydToken(){try{return localStorage.getItem('ya_disk_token')||''}catch(e)
 function ydName(app){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return app+'_'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())+'.json';}
 function ydSave(name,txt){
   var tok=ydToken(); if(!tok) return Promise.reject(new Error('нет токена'));
-  var dir='/МойАгент_бэкап/Приложения'; var H={Authorization:'OAuth '+tok};
+  var dir='/МойАгент_бэкап/Копии данных приложений'; var H={Authorization:'OAuth '+tok};
   function jerr(r,what){ return r.text().then(function(t){var m='';try{m=JSON.parse(t).message||''}catch(e){m=String(t).slice(0,120)}throw new Error(what+' ['+r.status+'] '+(m||''));});}
   return fetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(dir),{method:'PUT',headers:H})
     .then(function(r){ if(r.status===409||r.ok)return; return jerr(r,'папка'); })
