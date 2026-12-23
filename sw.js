@@ -1,5 +1,5 @@
 /* Fogg — работа без интернета */
-const CACHE = "fogg-v619";
+const CACHE = "fogg-v620";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-192.png",
