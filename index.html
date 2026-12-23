@@ -469,7 +469,8 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 .mvdnote{margin:8px 0 4px;font-size:17px;font-weight:800;line-height:1.25;color:#ff9a9a}
 </style>
 <link rel="stylesheet" href="./leaflet/leaflet.css">
-<script src="./leaflet/leaflet.js">
+<script src="./leaflet/leaflet.js"></script>
+<script>
 document.getElementById("btn-map").onclick=openMap;
 
 document.getElementById("cmt-ok").onclick=saveCmt;
@@ -514,7 +515,7 @@ document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwr
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
 </script>
-<!-- версия v646 -->
+<!-- версия v647 -->
 </head>
 <body>
 <div id="app">
@@ -4411,10 +4412,10 @@ function openMenuReports(){
 }
 function backupMenuLabel(){
   const last=parseInt(localStorage.getItem("moi-lastbackup")||"0",10);
-  if(!last) return "Сделать копию данных";
+  if(!last) return "💾 Сделать копию данных";
   const d=Math.floor((Date.now()-last)/86400000);
-  if(d>=7) return "Сделать копию данных ⚠ давно не делала";
-  return "Копия данных (сделана "+d+" дн. назад)";
+  if(d>=7) return "💾 Сделать копию данных ⚠ давно не делала";
+  return "💾 Копия данных (сделана "+d+" дн. назад)";
 }
 
 /* ---------- сохранение маршрута ---------- */
