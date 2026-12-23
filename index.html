@@ -471,6 +471,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:60}
 <link rel="stylesheet" href="./leaflet/leaflet.css">
 <script src="./leaflet/leaflet.js"></script>
 <script>
+document.addEventListener('DOMContentLoaded',function(){
 document.getElementById("btn-map").onclick=openMap;
 
 document.getElementById("cmt-ok").onclick=saveCmt;
@@ -514,8 +515,10 @@ document.getElementById("inv-cancel").onclick=()=>document.getElementById("invwr
 document.getElementById("rpt-cancel").onclick=()=>document.getElementById("rptwrap").classList.remove("on");
 document.getElementById("cmt-cancel").onclick=()=>document.getElementById("cmtwrap").classList.remove("on");
 document.getElementById("map-close").onclick=()=>document.getElementById("mapwrap").classList.remove("on");
+
+});
 </script>
-<!-- версия v647 -->
+<!-- версия v648 -->
 </head>
 <body>
 <div id="app">
