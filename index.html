@@ -323,7 +323,9 @@ tr.tot td{color:#cfe3ff}
 .menubox{background:#111a22;border:1px solid #2b3846;border-radius:16px;padding:14px;width:100%;max-width:360px}
 .menuhead{display:flex;justify-content:space-between;align-items:center;color:#e6edf5;font-size:15px;margin-bottom:10px}
 .menux{cursor:pointer;color:#9fb0c4;font-size:18px;padding:0 4px}
-.menubtn{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 12px;border-radius:12px;background:#1b2836;border:1px solid #33465c;color:#dbe8f6;font-size:14px;text-align:left;cursor:pointer}
+.menubtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 12px;border-radius:12px;background:#1b2836;border:1px solid #33465c;color:#dbe8f6;font-size:14px;text-align:left;cursor:pointer}
+.micon{display:inline-flex;align-items:center;flex:none;margin-left:auto;color:#fff}
+.micon svg{display:block;stroke:#fff}
 .menubtn.appupd{background:#1b5fa6;border:1px solid #4da3ff;color:#ffffff;font-weight:700}
 .menubtn.fbtn{background:#e8b923;color:#141414;border-color:#e8b923;font-weight:700;font-size:15px}
 .menubtn:active{background:#24384d}
@@ -518,7 +520,7 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
 
 });
 </script>
-<!-- версия v648 -->
+<!-- версия v649 -->
 </head>
 <body>
 <div id="app">
@@ -4247,7 +4249,7 @@ window.toastMsg=toastMsg;
 function openMenu(title, items){
   const w=document.createElement("div"); w.className="menuwrap on";
   w.innerHTML='<div class="menubox"><div class="menuhead"><b>'+title+'</b><span class="menux">✕</span></div>'+
-    items.map((it,i)=>'<button class="menubtn'+(it.cls?" "+it.cls:"")+'" data-mi="'+i+'">'+it.t+'</button>').join("")+'</div>';
+    items.map((it,i)=>'<button class="menubtn'+(it.cls?" "+it.cls:"")+'" data-mi="'+i+'">'+it.t+(it.ic?'<span class="micon">'+it.ic+'</span>':'')+'</button>').join("")+'</div>';
   document.body.appendChild(w);
   w.querySelector(".menux").onclick=()=>w.remove();
   w.onclick=e=>{ if(e.target===w)w.remove(); };
@@ -4415,10 +4417,10 @@ function openMenuReports(){
 }
 function backupMenuLabel(){
   const last=parseInt(localStorage.getItem("moi-lastbackup")||"0",10);
-  if(!last) return "💾 Сделать копию данных";
+  if(!last) return "Сделать копию данных";
   const d=Math.floor((Date.now()-last)/86400000);
-  if(d>=7) return "💾 Сделать копию данных ⚠ давно не делала";
-  return "💾 Копия данных (сделана "+d+" дн. назад)";
+  if(d>=7) return "Сделать копию данных ⚠ давно не делала";
+  return "Копия данных (сделана "+d+" дн. назад)";
 }
 
 /* ---------- сохранение маршрута ---------- */
@@ -4481,11 +4483,13 @@ function listRouteText(){
   box.querySelector("#lt-copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(t); toastMsg("Скопировано"); }catch(e){ box.querySelector("textarea").select(); } };
 }
 
+const IC_FLOPPY='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>';
+const IC_REFRESH='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
 function openMenuApp(){
   openMenu("Приложение",[
-    {t:"Версия приложения: v"+APP_VER, fn:()=>{}},
+    {t:"Версия приложения: v"+APP_VER, ic:IC_REFRESH, fn:()=>hardRefresh()},
     {t:"↻ Обновить приложение", cls:"appupd", fn:()=>hardRefresh()},
-    {t:backupMenuLabel(), fn:()=>openBackup()},
+    {t:backupMenuLabel(), ic:IC_FLOPPY, fn:()=>openBackup()},
     {t:"🔗 Сохранить ссылку на маршрут", cls:"appupd", fn:saveRouteLink},
     {t:"Открыть сохранённый маршрут", fn:openSavedRoute},
     {t:"Список точек по порядку", fn:listRouteText},
