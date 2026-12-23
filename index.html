@@ -520,7 +520,7 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
 
 });
 </script>
-<!-- версия v649 -->
+<!-- версия v650 -->
 </head>
 <body>
 <div id="app">
@@ -1301,7 +1301,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="649";
+const APP_VER="650";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -4404,6 +4404,9 @@ function openMenuRoute(){
   }
   items.push({t:"＋ Добавить точку", fn:openAdd});
   items.push({t:"↻ Пересобрать маршрут", fn:openMenuReorder});
+  items.push({t:"🔗 Сохранить ссылку на маршрут", fn:saveRouteLink});
+  items.push({t:"Открыть сохранённый маршрут", fn:openSavedRoute});
+  items.push({t:"Список точек по порядку", fn:listRouteText});
   openMenu("Маршрут", items);
 }
 function openMenuReports(){
@@ -4490,9 +4493,6 @@ function openMenuApp(){
     {t:"Версия приложения: v"+APP_VER, ic:IC_REFRESH, fn:()=>hardRefresh()},
     {t:"↻ Обновить приложение", cls:"appupd", fn:()=>hardRefresh()},
     {t:backupMenuLabel(), ic:IC_FLOPPY, fn:()=>openBackup()},
-    {t:"🔗 Сохранить ссылку на маршрут", cls:"appupd", fn:saveRouteLink},
-    {t:"Открыть сохранённый маршрут", fn:openSavedRoute},
-    {t:"Список точек по порядку", fn:listRouteText},
     {t:"Вид кнопок в карточке ▶", fn:openLayMenu}
   ]);
 }
