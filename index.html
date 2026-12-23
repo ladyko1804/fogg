@@ -326,6 +326,7 @@ tr.tot td{color:#cfe3ff}
 .menubtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;margin:8px 0;padding:14px 12px;border-radius:12px;background:#1b2836;border:1px solid #33465c;color:#dbe8f6;font-size:14px;text-align:left;cursor:pointer}
 .micon{display:inline-flex;align-items:center;flex:none;margin-left:auto;color:#fff}
 .micon svg{display:block;stroke:#fff}
+.menubtn.noop{cursor:default}
 .menubtn.appupd{background:#1b5fa6;border:1px solid #4da3ff;color:#ffffff;font-weight:700}
 .menubtn.fbtn{background:#e8b923;color:#141414;border-color:#e8b923;font-weight:700;font-size:15px}
 .menubtn:active{background:#24384d}
@@ -520,7 +521,7 @@ document.getElementById("map-close").onclick=()=>document.getElementById("mapwra
 
 });
 </script>
-<!-- версия v650 -->
+<!-- версия v651 -->
 </head>
 <body>
 <div id="app">
@@ -1301,7 +1302,7 @@ let state=load();
 try{ if(!Array.isArray(state.cancels)) state.cancels=CANCELS.slice(); }catch(e){}
 try{ applyLay(); }catch(e){}
 try{ if(!snapList().length) setTimeout(()=>snapMake(true),1500); }catch(e){}
-const APP_VER="650";
+const APP_VER="651";
 if(state.appVer!==APP_VER){state.filter={};state.appVer=APP_VER;refreshStoreInfo();try{localStorage.setItem("moi-day2",JSON.stringify(state))}catch(e){}}
 function dedupeDay(list){
   if(!Array.isArray(list))return list||[];
@@ -4249,11 +4250,11 @@ window.toastMsg=toastMsg;
 function openMenu(title, items){
   const w=document.createElement("div"); w.className="menuwrap on";
   w.innerHTML='<div class="menubox"><div class="menuhead"><b>'+title+'</b><span class="menux">✕</span></div>'+
-    items.map((it,i)=>'<button class="menubtn'+(it.cls?" "+it.cls:"")+'" data-mi="'+i+'">'+it.t+(it.ic?'<span class="micon">'+it.ic+'</span>':'')+'</button>').join("")+'</div>';
+    items.map((it,i)=>it.noop?'<div class="menubtn noop">'+it.t+'</div>':'<button class="menubtn'+(it.cls?" "+it.cls:"")+'" data-mi="'+i+'">'+it.t+(it.ic?'<span class="micon">'+it.ic+'</span>':'')+'</button>').join("")+'</div>';
   document.body.appendChild(w);
   w.querySelector(".menux").onclick=()=>w.remove();
   w.onclick=e=>{ if(e.target===w)w.remove(); };
-  w.querySelectorAll(".menubtn").forEach(b=>b.onclick=()=>{ const it=items[+b.dataset.mi]; w.remove(); try{it.fn()}catch(e){alert(e.message)} });
+  w.querySelectorAll(".menubtn[data-mi]").forEach(b=>b.onclick=()=>{ const it=items[+b.dataset.mi]; w.remove(); try{it.fn()}catch(e){alert(e.message)} });
 }
 function toggleEditDay(){
   if(!isPastDay()&&!state.unlock){ toastMsg("Этот день ещё не закрыт — правки доступны и так"); return; }
@@ -4490,8 +4491,8 @@ const IC_FLOPPY='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" str
 const IC_REFRESH='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
 function openMenuApp(){
   openMenu("Приложение",[
-    {t:"Версия приложения: v"+APP_VER, ic:IC_REFRESH, fn:()=>hardRefresh()},
-    {t:"↻ Обновить приложение", cls:"appupd", fn:()=>hardRefresh()},
+    {t:"Версия приложения: v"+APP_VER, noop:true},
+    {t:"Обновить приложение", cls:"appupd", ic:IC_REFRESH, fn:()=>hardRefresh()},
     {t:backupMenuLabel(), ic:IC_FLOPPY, fn:()=>openBackup()},
     {t:"Вид кнопок в карточке ▶", fn:openLayMenu}
   ]);
